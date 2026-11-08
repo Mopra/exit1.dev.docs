@@ -3,4 +3,5 @@ export default {
   "creating-a-status-page": "Creating a Status Page",
   widgets: "Widgets",
   branding: "Branding",
+  incidents: "Incidents",
 };
