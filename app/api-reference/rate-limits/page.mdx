@@ -4,17 +4,20 @@ The exit1.dev API enforces rate limits to ensure fair usage and platform stabili
 
 ## Read Limits
 
-| Scope | Limit |
-|---|---|
-| Pre-authentication | 20 requests/minute per IP |
-| Per API key | 5 requests/minute |
-| Per endpoint (per key) | 1 request/minute |
-| Daily per key | 500 requests |
-| Daily per user | 2,000 requests |
+Read limits depend on your plan:
+
+| Scope | Free | Indie | Nano | Pro |
+|---|---|---|---|---|
+| Per API key | 5/minute | 20/minute | 30/minute | 60/minute |
+| Per endpoint (per key) | 1/minute | 5/minute | 10/minute | 20/minute |
+| Daily per key | 500 | 2,000 | 3,000 | 5,000 |
+| Daily per user | 2,000 | 5,000 | 8,000 | 15,000 |
+
+Every plan also has a pre-authentication limit of 60 requests/minute per IP. A plan change takes up to 15 minutes to reach the rate limits.
 
 "Per endpoint" means per route, not per check: `GET /v1/public/checks/a` and `GET /v1/public/checks/b` share one bucket, and so do toggling two different checks. This is on purpose. It keeps a script looping over many checks from turning into a burst of requests. These limits count every request, including writes.
 
-To act on several checks in a row with an API key, space the calls a minute apart. For live status of every check, use [`/checks/status`](/api-reference/check-status) instead of fetching checks one by one.
+To act on several checks in a row with an API key, space the calls to fit your plan's per-endpoint limit (a minute apart on Free). To read every check, use one [`GET /v1/public/checks?limit=1000`](/api-reference/list-checks) call: a page holds up to 1,000 checks, which covers the monitor cap of every plan. For live status of every check, use [`/checks/status`](/api-reference/check-status) instead of fetching checks one by one.
 
 Daily quotas are 24-hour windows that start with the first request counted against them, not calendar days.
 
@@ -54,11 +57,11 @@ separate from your plan's monitor cap.
 
 ### OAuth (MCP) Sessions
 
-Requests made with an OAuth access token from the [hosted MCP server](/integrations/mcp) use a more generous profile, since agent sessions are interactive:
+Requests made with an OAuth access token from the [hosted MCP server](/integrations/mcp) use a more generous profile, since agent sessions are interactive. On a paid plan, the read limits are whichever is higher: this profile or your plan's.
 
 | Scope | Limit |
 |---|---|
-| Pre-authentication | 20 requests/minute per IP |
+| Pre-authentication | 60 requests/minute per IP |
 | Per credential | 30 requests/minute |
 | Per endpoint (per credential) | 10 requests/minute |
 | Daily per credential | 1,500 requests |
@@ -113,7 +116,7 @@ Write limit `429`s include `retryAfter` but not `quotaLimit` or `quotaReset`. Th
 - Honor `Retry-After` (or `retryAfter` in the body) instead of retrying blindly
 - Monitor the `RateLimit-Remaining` header to stay within limits
 - Spread requests evenly over time rather than bursting
-- Use `limit=100` on list requests to reduce the number of pages you fetch
+- Use `limit=1000` on list requests so all your checks come back in one page
 - Poll [`/checks/status`](/api-reference/check-status) for live status instead of paging through the list
 - Use `ranges=` on the stats endpoint to fetch several windows in one request
 - Use idempotency keys when retrying failed create requests

@@ -12,7 +12,7 @@ GET /v1/public/checks
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `limit` | integer | 25 | Number of results per page (max 100) |
+| `limit` | integer | 25 | Number of results per page (max 1000) |
 | `page` | integer | 1 | Page number for offset pagination |
 | `cursor` | string | - | `nextCursor` value from a previous response, for cursor pagination |
 | `status` | string | `all` | Filter by status: `all`, `online`, `offline`, `degraded` or `unknown`. Any other value returns `400` |
