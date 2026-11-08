@@ -143,10 +143,11 @@ Once connected, you can ask your AI assistant things like:
 - **"Show me the last 10 failures for production"**: fetches recent errors from history
 - **"Compare response times this week vs last week"**: multi-range stats comparison
 - **"What does my status page show right now?"**: current status page snapshot
+- **"Is Acme on track for its SLA this month?"**: availability against target and error budget (Pro)
 
 ## Available Tools
 
-Both connection methods expose the same 14 tools: 7 read, 7 write.
+Both connection methods expose the same 15 tools: 8 read, 7 write. `get_sla_report` needs `exit1-mcp` 0.5.0 or later on the npm package.
 
 | Tool | What it does |
 |------|-------------|
@@ -157,6 +158,7 @@ Both connection methods expose the same 14 tools: 7 read, 7 write.
 | `get_check_stats` | Uptime %, average/min/max response time over time ranges (1h, 1d, 7d, 30d, etc.). |
 | `get_status_page` | Current snapshot of a public status page. |
 | `get_alert_settings` | Which alert channels are configured. |
+| `get_sla_report` | [SLA reports](/analytics/sla-reports) (Pro): list them, or get one month's availability against target, error budget and longest incidents. |
 | `create_check` | Create an HTTP, TCP, heartbeat, or domain check. |
 | `update_check` | Change a check's URL, interval, or assertions. |
 | `toggle_check` | Pause or resume a check. |

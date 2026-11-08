@@ -74,6 +74,7 @@ Every error response is a JSON object with a single `error` string:
 - API key missing the required [scope](/api-reference/scopes) for the operation
 - The check belongs to a different account (`{"error": "Forbidden"}`)
 - The check type is not available on your plan, for example `DNS monitoring requires a paid plan.`
+- The endpoint is not on your plan, for example [SLA reports](/api-reference/sla-reports) outside Pro (`{"error": "feature_not_in_plan", "feature": "slaReporting"}`)
 - The key is [restricted](/api-reference/authentication#restricting-a-key-to-checks-or-folders) and tried to create a check outside its folders, or to use an `/alerts` route
 
 ### 404 Not Found

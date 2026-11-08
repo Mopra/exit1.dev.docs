@@ -4,4 +4,5 @@ export default {
   widgets: "Widgets",
   branding: "Branding",
   incidents: "Incidents",
+  "custom-domain": "Custom Domain",
 };

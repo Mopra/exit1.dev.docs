@@ -33,11 +33,9 @@ The ladder is **monotonic**: every tier is a strict superset of the one below it
 | **Response validation** | Yes | Yes | Yes | Yes |
 | **Bulk import / edit** | Yes | Yes | Yes | Yes |
 | **Data retention** | 60 days | 90 days | 365 days | 1,095 days (3 yr) |
-| **Team seats** 🕐 | n/a | n/a | n/a | 10 |
-| **SLA reporting** 🕐 | No | No | No | Yes |
-| **Custom status domain** 🕐 | No | No | No | Yes |
-
-🕐 Coming soon. Flagged on Pro but not yet generally available.
+| **Team members** | n/a | n/a | n/a | 10 |
+| **SLA reports** | No | No | No | Yes |
+| **Custom status page domain** | No | No | No | Up to 10 |
 
 Annual billing saves 17 to 25% depending on the plan, about 20% on average. Prices are in US dollars, and any tax is added at checkout.
 
@@ -107,7 +105,9 @@ Everything exit1 does, at the highest limits.
 - CSV bulk export
 - Per-log comments and extra email recipients (per-check and per-folder)
 - 1,095 days (3 years) of history
-- Coming soon: 10 team seats, SLA reporting, custom status page domain
+- Up to 10 [team members](/team), as editors or viewers
+- [SLA reports](/analytics/sla-reports) with a branded monthly email for your clients
+- [Custom domains](/status-pages/custom-domain) for status pages, up to 10
 
 ## Retired plans
 
@@ -152,6 +152,15 @@ beyond it are disabled (not deleted), check intervals are widened to the new
 floor, and extra webhooks, API keys and status pages are disabled. Status-page
 branding and pinned regions are cleared if the new plan doesn't include them.
 Everything comes back if you re-subscribe.
+
+Leaving Pro also affects the Pro-only features:
+
+- **Custom status page domains** are disabled. The status page stays available
+  on its exit1 address. For 14 days, reconnecting after you upgrade again is
+  instant; after that the domain goes through verification again. See
+  [Custom domain](/status-pages/custom-domain#downgrading-from-pro).
+- **SLA reports** stay readable but stop refreshing, and monthly emails pause.
+  Emails resume with the next month after you upgrade again.
 
 ## Cancelling
 
