@@ -10,9 +10,9 @@ Available on the **Nano** and **Pro** tiers.
 
 When you're deploying, migrating DNS, upgrading servers, or doing any planned work that will take your service down temporarily, maintenance mode prevents:
 
-- **False alarms** — No email, webhook, or SMS alerts during the window
-- **Polluted uptime stats** — Planned downtime doesn't count against your uptime percentage
-- **Noisy logs** — No down/up status flapping while you work
+- **False alarms**: no email, webhook, SMS or WhatsApp alerts during the window
+- **Polluted uptime stats**: planned downtime doesn't count against your uptime percentage
+- **Noisy logs**: no down/up status flapping while you work
 
 You still get full visibility. Checks continue to execute, response times are recorded, and status codes are logged. You just don't get woken up at 3 AM for something you already know about.
 
@@ -50,7 +50,7 @@ Set a repeating maintenance window on specific days of the week. The check autom
 | Check execution | Runs normally | Runs normally |
 | Response time / status code | Recorded | Recorded |
 | Status transitions (up/down) | Frozen | Active |
-| Email, webhook, SMS alerts | Suppressed | Active |
+| Email, webhook, SMS and WhatsApp alerts | Suppressed | Active |
 | SSL certificate alerts | Suppressed | Active |
 | Domain expiry alerts | Suppressed | Active |
 | Downtime counter | Not incremented | Incremented |

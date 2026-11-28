@@ -42,9 +42,9 @@ SMS numbers must be in **E.164 international format**:
 ### Adding Phone Numbers
 
 1. Open [app.exit1.dev/sms](https://app.exit1.dev/sms), or click **SMS & WhatsApp** in the sidebar
-2. Enter the phone number in E.164 format
-3. Verify the number via a confirmation code
-4. Save the configuration
+2. Under **Phone Numbers**, enter the number in E.164 format and press Enter
+3. The page saves automatically. There is no confirmation code to enter.
+4. Press **Test SMS**. A test text arrives on every saved number.
 
 ## How It Works
 
@@ -57,21 +57,27 @@ SMS alerts are sent through **Twilio**. When a check status change triggers an a
 
 ## SMS Content
 
-SMS messages are concise due to character limits:
+Each alert is one short line: what happened, the check name, the status and the URL.
+
+A check goes down:
 
 ```
-[exit1.dev] Production Website is DOWN
-Status: 503 | Region: US Central
-Time: 2025-01-15 14:30 UTC
+Exit1 DOWN: Production Website [HTTP 503] https://example.com
 ```
 
-Recovery messages:
+It comes back up:
 
 ```
-[exit1.dev] Production Website is UP
-Response: 200 (245ms) | Region: US Central
-Time: 2025-01-15 14:35 UTC
+Exit1 UP: Production Website [HTTP 200] (was offline) https://example.com
 ```
+
+An SSL certificate is about to expire:
+
+```
+Exit1 SSL warning: Production Website https://example.com Expires in 7d
+```
+
+When there is no HTTP status, the brackets say `Timeout` or `Connection Error`. For ping and WebSocket checks they hold the reason the check failed.
 
 ## Limitations
 
