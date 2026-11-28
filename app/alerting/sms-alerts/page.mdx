@@ -4,11 +4,28 @@ SMS alerts deliver text message notifications for check status changes.
 
 > **Note:** SMS alerts are available on the **Pro** plan.
 
+> **Number outside the countries below?** Use [WhatsApp alerts](/alerting/whatsapp-alerts) instead. They are on the same plan, on the same page in the app, and work in almost every country.
+
+## Where SMS Works
+
+SMS alerts work for numbers in:
+
+- The US and Canada
+- The UK
+- The EU, except Belgium
+- Norway, Iceland, Liechtenstein and Switzerland
+
+For any other country (for example Belgium, Japan, South Africa or Brazil), use [WhatsApp alerts](/alerting/whatsapp-alerts).
+
+If you already saved an SMS number in a country exit1 does not text, the **SMS & WhatsApp Alerts** page shows a notice under that number with a **Move to WhatsApp** button. One click moves it. See [Switching a number from SMS to WhatsApp](/alerting/whatsapp-alerts#switching-a-number-from-sms-to-whatsapp).
+
 ## Quotas
 
 | Plan | Hourly Limit | Monthly Limit |
 |---|---|---|
 | Pro | 25 SMS/hour | 50 SMS/month |
+
+WhatsApp alerts count against the same monthly budget as texts.
 
 ## Setup
 
@@ -21,18 +38,17 @@ SMS numbers must be in **E.164 international format**:
 | US/Canada | `+14155551234` |
 | UK | `+447911123456` |
 | Germany | `+4915112345678` |
-| Australia | `+61412345678` |
 
 ### Adding Phone Numbers
 
-1. Navigate to **Settings** > **Alerting** > **SMS**
+1. Open [app.exit1.dev/sms](https://app.exit1.dev/sms), or click **SMS & WhatsApp** in the sidebar
 2. Enter the phone number in E.164 format
 3. Verify the number via a confirmation code
 4. Save the configuration
 
 ## How It Works
 
-SMS alerts are powered by **Twilio** for reliable global delivery. When a check status change triggers an alert:
+SMS alerts are sent through **Twilio**. When a check status change triggers an alert:
 
 1. The alert system generates an SMS message
 2. The message is sent via Twilio's API
@@ -60,7 +76,7 @@ Time: 2025-01-15 14:35 UTC
 ## Limitations
 
 - SMS delivery depends on carrier availability
-- International delivery times vary by region
+- SMS only works in the countries listed under [Where SMS Works](#where-sms-works)
 - Message length is limited (SMS character limits apply)
 - SMS alerts count toward your plan's alert quotas
 

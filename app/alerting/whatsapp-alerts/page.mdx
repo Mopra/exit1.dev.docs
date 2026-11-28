@@ -1,0 +1,95 @@
+# WhatsApp Alerts
+
+WhatsApp alerts send a WhatsApp message to your phone when a check changes status.
+
+> **Note:** WhatsApp alerts are available on the **Pro** plan, the same plan as [SMS alerts](/alerting/sms-alerts). There is no extra cost.
+
+## Where It Works
+
+WhatsApp alerts work in every country except Cuba, Iran, North Korea and Syria.
+
+| Channel | Works for numbers in |
+|---|---|
+| WhatsApp | Every country except Cuba, Iran, North Korea and Syria |
+| SMS | The US, Canada, the UK, the EU (except Belgium), Norway, Iceland, Liechtenstein and Switzerland |
+
+If your number is in a country that SMS does not cover (for example Belgium, Japan, South Africa or Brazil), use WhatsApp.
+
+## Quotas
+
+WhatsApp alerts count against the same budget as SMS alerts. A WhatsApp message and a text each use one from the same monthly total.
+
+| Plan | Hourly Limit | Monthly Limit |
+|---|---|---|
+| Pro | 25 messages/hour | 50 messages/month (SMS and WhatsApp combined) |
+
+## Setup
+
+1. Open [app.exit1.dev/sms](https://app.exit1.dev/sms), or click **SMS & WhatsApp** in the sidebar. The page is titled **SMS & WhatsApp Alerts**.
+2. Under **WhatsApp Numbers**, add your number in international format (see below).
+3. Tick **I agree to receive exit1 alerts on WhatsApp at these numbers**.
+4. The page saves automatically.
+5. Press **Send test WhatsApp**. A test message arrives in WhatsApp.
+
+The number must have WhatsApp installed and active. If it does not, nothing arrives.
+
+### Phone Number Format
+
+WhatsApp numbers must be in **E.164 international format**: a plus sign, the country code, then the number. No spaces, and no leading 0 after the country code.
+
+| Format | Example |
+|---|---|
+| Correct | `+27821234567` |
+| Wrong (leading 0 after the country code) | `+270821234567` |
+| Wrong (spaces) | `+27 82 123 4567` |
+
+## Switching a Number From SMS to WhatsApp
+
+If a saved SMS number is in a country exit1 does not text, the **SMS & WhatsApp Alerts** page shows a notice under that number with a **Move to WhatsApp** button.
+
+1. Open [app.exit1.dev/sms](https://app.exit1.dev/sms).
+2. Find the notice under the SMS number.
+3. Click **Move to WhatsApp**.
+
+One click moves the number to the WhatsApp list, records your consent and saves. It also removes a stray 0 after the country code.
+
+After that, press **Send test WhatsApp** to check that messages arrive.
+
+### Using Both
+
+A number can be in both lists. Add it under SMS and under **WhatsApp Numbers** if you want alerts on both.
+
+## What You Get Alerted About
+
+WhatsApp alerts use the same settings as SMS alerts:
+
+- The same alert types: down, up, SSL error and SSL warning
+- The same per-check and per-folder settings
+- The same limits
+
+Domain expiry alerts are not sent by WhatsApp yet. They go by SMS and email.
+
+## WhatsApp Content
+
+Messages come from the business account **Exit1.dev**, number **+1 844 623 5510**.
+
+| Message | What it says |
+|---|---|
+| Down | The check name, the status reported and the URL. It says another message follows when the check is back up. |
+| Up | The check name, the status and the URL. |
+| SSL | The check name, the problem (for example "expires in 7 days") and the URL. |
+
+Each message ends with the footer "Manage alerts at app.exit1.dev".
+
+## Stopping WhatsApp Alerts
+
+Remove the number on the **SMS & WhatsApp Alerts** page at [app.exit1.dev/sms](https://app.exit1.dev/sms).
+
+Replying STOP in WhatsApp does not unsubscribe you.
+
+## Troubleshooting
+
+- **No test message arrives:** check that WhatsApp is installed and active on that number.
+- **The number is rejected or nothing arrives:** check the format. It needs the plus sign and country code, no spaces, and no 0 after the country code.
+- **Alerts stopped during the month:** you may have used the monthly budget, which SMS and WhatsApp share.
+- **No domain expiry alerts in WhatsApp:** these are not sent by WhatsApp yet. They go by SMS and email.
