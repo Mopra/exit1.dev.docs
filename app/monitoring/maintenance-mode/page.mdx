@@ -1,6 +1,6 @@
 # Maintenance Mode
 
-Maintenance mode lets you temporarily suppress all alerts and status changes for a check during planned maintenance windows. Unlike disabling a check, maintenance mode keeps the check running so you still collect response time and status code data — but no alerts fire, no downtime is recorded, and your uptime percentage stays clean.
+Maintenance mode lets you temporarily suppress all alerts and status changes for a check during planned maintenance windows. Unlike disabling a check, maintenance mode keeps the check running so you still collect response time and status code data, but no alerts fire, no downtime is recorded, and your uptime percentage stays clean.
 
 Available on the **Nano** and **Pro** tiers.
 
@@ -77,7 +77,7 @@ These fields are **frozen** during maintenance:
 
 ### Verification check on exit
 
-When maintenance ends — whether manually, by timer expiry, or when a recurring window closes — an immediate verification check is triggered. This establishes the real status right away and fires any necessary alerts if the service didn't come back up after maintenance.
+When maintenance ends (manually, by timer expiry, or when a recurring window closes), an immediate verification check is triggered. This establishes the real status right away and fires any necessary alerts if the service didn't come back up after maintenance.
 
 ---
 
@@ -128,10 +128,10 @@ Checks in maintenance mode are clearly marked throughout the UI:
 
 Maintenance mode creates log entries that appear on your Logs page:
 
-- **Maintenance started** — logged when entering maintenance (includes the reason if provided)
-- **Maintenance ended** — logged when exiting (includes total duration)
-- **Maintenance scheduled** — logged when a future window is set
-- **Maintenance cancelled** — logged when a scheduled window is cancelled
+- **Maintenance started**: logged when entering maintenance (includes the reason if provided)
+- **Maintenance ended**: logged when exiting (includes total duration)
+- **Maintenance scheduled**: logged when a future window is set
+- **Maintenance cancelled**: logged when a scheduled window is cancelled
 
 In BigQuery history exports, check results recorded during maintenance carry a `maintenance: true` flag so you can filter or include them in custom reports.
 
@@ -169,7 +169,7 @@ Active maintenance windows continue to function and will auto-expire normally. Y
 The check scheduler runs every ~2 minutes per region. In the worst case, maintenance may expire up to 2 minutes after the configured end time. The first check after expiry acts as the verification check.
 
 **Does maintenance affect my uptime percentage?**
-No. Maintenance periods count as uptime in all uptime calculations. This is intentional — planned maintenance is a good operational practice, not downtime.
+No. Maintenance periods count as uptime in all uptime calculations. This is intentional. Planned maintenance is a good operational practice, not downtime.
 
 **Can I extend an active maintenance window?**
 Not directly. Exit maintenance and re-enter with a new duration. Extending in-place is planned for a future release.

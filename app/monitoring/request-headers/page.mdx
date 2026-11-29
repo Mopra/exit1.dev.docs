@@ -1,6 +1,6 @@
 # Request Headers & User Agent
 
-Every HTTP/HTTPS check sends a `User-Agent` header that identifies the request. Some services — particularly those behind Cloudflare, AWS WAF, or similar protection layers — may block requests from unrecognized user agents.
+Every HTTP/HTTPS check sends a `User-Agent` header that identifies the request. Some services (particularly those behind Cloudflare, AWS WAF, or similar protection layers) may block requests from unrecognized user agents.
 
 ## Default User Agent
 
@@ -86,11 +86,11 @@ See [API Checks](/monitoring/api-checks) for more details on custom headers and 
 
 ## Best Practices
 
-- **Start with the default** — only change the user agent if your checks are being blocked
+- **Start with the default**: only change the user agent if your checks are being blocked
 - **Try an identifiable bot string first** (like `Exit1Bot/1.0`) before switching to a full browser string
-- **Whitelist instead when possible** — if you control the server, whitelist `Exit1-Website-Monitor/1.0` in your firewall rules rather than masking the user agent
+- **Whitelist instead when possible**: if you control the server, whitelist `Exit1-Website-Monitor/1.0` in your firewall rules rather than masking the user agent
 - **Cloudflare users** can add a WAF exception rule for the `Exit1-Website-Monitor/1.0` user agent instead of changing it on the exit1 side
-- **Keep it realistic** — if you use a browser user agent, use a recent version string to avoid being flagged as outdated
+- **Keep it realistic**: if you use a browser user agent, use a recent version string to avoid being flagged as outdated
 
 ## Whitelisting exit1.dev
 

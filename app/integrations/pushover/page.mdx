@@ -2,7 +2,7 @@
 
 Send exit1.dev monitoring alerts as push notifications to your phone, tablet, or desktop via [Pushover](https://pushover.net).
 
-Pushover is a one-time-purchase notification service that delivers alerts to your devices over their own native push channels — no chat workspace required. Unlike Slack, Discord, or Teams, Pushover is API-based rather than webhook-based, so exit1.dev connects with your **API token** and **user key** instead of a webhook URL.
+Pushover is a one-time-purchase notification service that delivers alerts to your devices over their own native push channels, with no chat workspace required. Unlike Slack, Discord, or Teams, Pushover is API-based rather than webhook-based, so exit1.dev connects with your **API token** and **user key** instead of a webhook URL.
 
 ## Setup
 
@@ -11,11 +11,11 @@ Pushover is a one-time-purchase notification service that delivers alerts to you
 1. Sign in at [pushover.net](https://pushover.net)
 2. Open [pushover.net/apps/build](https://pushover.net/apps/build)
 3. Fill in:
-   - **Name** — e.g. `exit1.dev Alerts`
-   - **Type** — Application
-   - **Description** — optional, e.g. `Uptime monitoring notifications`
-   - **URL** — optional
-   - **Icon** — optional
+   - **Name**: e.g. `exit1.dev Alerts`
+   - **Type**: Application
+   - **Description**: optional, e.g. `Uptime monitoring notifications`
+   - **URL**: optional
+   - **Icon**: optional
 4. Click **Create Application**
 5. Copy the **API Token/Key** shown at the top of the next page (30 characters, letters and digits)
 
@@ -32,8 +32,8 @@ If you want notifications delivered to a shared team, create a [Delivery Group](
 2. Click **Add Webhook**
 3. Pick **Pushover** as the platform
 4. Paste:
-   - **App API Token** — from Step 1
-   - **User or Group Key** — from Step 2
+   - **App API Token**: from Step 1
+   - **User or Group Key**: from Step 2
 5. (Optional) Pick a **Default priority**, **Sound**, or limit delivery to a specific **Device**
 6. Choose which events should send notifications
 7. Click **Create Webhook**, then **Test webhook** to confirm
@@ -83,21 +83,21 @@ Your chosen *Default priority* is the starting point, then the ceilings above ap
 
 Critical events are additionally *floored* at **High**, so quiet hours can't swallow an outage even on an integration you set to Low. Picking Emergency pages you for real outages only.
 
-### Per-check severity (P1–P5)
+### Per-check severity (P1 to P5)
 
-The *Default priority* above applies to every check the integration alerts on. To page differently for different sites — wake me for the production VPS, stay quiet for a dev box — give each check a **severity** instead of running multiple integrations.
+The *Default priority* above applies to every check the integration alerts on. To page differently for different sites (wake me for the production VPS, stay quiet for a dev box), give each check a **severity** instead of running multiple integrations.
 
-Each check has a severity slider under **Alert behavior** in its settings, from **P1 (Critical)** to **P5 (Minimal)**. It's greyed out behind a **Use default priority** switch, which is on by default. Turn the switch off to set an explicit severity; that severity then *replaces* the integration's Default priority for that check entirely — including **P3**, which is not a "neutral" setting:
+Each check has a severity slider under **Alert behavior** in its settings, from **P1 (Critical)** to **P5 (Minimal)**. It's greyed out behind a **Use default priority** switch, which is on by default. Turn the switch off to set an explicit severity; that severity then *replaces* the integration's Default priority for that check entirely. That includes **P3**, which is not a "neutral" setting:
 
 | Check severity | Critical | Warning | Recovery |
 |---|---|---|---|
-| **P1 — Critical** | **Emergency (2)** | Normal (0) | Normal (0) |
-| P2 — High | High (1) | Normal (0) | Normal (0) |
-| P3 — Normal | Normal (0) | Normal (0) | Normal (0) |
-| P4 — Low | Low (-1) | Low (-1) | Low (-1) |
-| P5 — Minimal | Lowest (-2) | Lowest (-2) | Lowest (-2) |
+| **P1 (Critical)** | **Emergency (2)** | Normal (0) | Normal (0) |
+| P2 (High) | High (1) | Normal (0) | Normal (0) |
+| P3 (Normal) | Normal (0) | Normal (0) | Normal (0) |
+| P4 (Low) | Low (-1) | Low (-1) | Low (-1) |
+| P5 (Minimal) | Lowest (-2) | Lowest (-2) | Lowest (-2) |
 
-An explicit severity is a **hard ceiling on everything that check emits** — a P3 check never sends anything above Normal, so it never bypasses quiet hours, not even for an outage. That's the point: it's how you mark a check "tell me, but don't interrupt me". If you want the High floor that critical events normally get, leave **Use default priority** switched on rather than setting P3.
+An explicit severity is a **hard ceiling on everything that check emits**. A P3 check never sends anything above Normal, so it never bypasses quiet hours, not even for an outage. That's the point: it's how you mark a check "tell me, but don't interrupt me". If you want the High floor that critical events normally get, leave **Use default priority** switched on rather than setting P3.
 
 This lets one Pushover integration page you at Emergency for a P1 outage while a P4/P5 dev box stays quiet. Bulk edit can set severity across many checks at once, or clear it back to the default.
 
@@ -107,7 +107,7 @@ This lets one Pushover integration page you at Emergency for a P1 outage while a
 
 Pushover emergency notifications repeat at the **Retry Interval** until you tap acknowledge in the Pushover app, then stop after **Retry Expiration** seconds whether you acknowledge or not. Both parameters are required by Pushover for priority=2 and exit1.dev sends safe defaults (60s / 3600s) if you leave the fields blank.
 
-Emergency cannot be combined with **Time to live** — Pushover rejects the request. The form hides the TTL field when Emergency is selected.
+Emergency cannot be combined with **Time to live**. Pushover rejects the request. The form hides the TTL field when Emergency is selected.
 
 ### Time to live (non-Emergency)
 
@@ -124,7 +124,7 @@ A typical down notification looks like this on your device:
 > Error: Upstream timed out
 > Previous Status: UP
 
-The title is prefixed with an emoji for the event type — 🚨 down, ✅ up, 🔒 SSL error, ⚠️ SSL warning — and the body includes the previous status.
+The title is prefixed with an emoji for the event type (🚨 down, ✅ up, 🔒 SSL error, ⚠️ SSL warning), and the body includes the previous status.
 
 Each notification carries a **Go to Incident** link that opens the check's incident page in the exit1.dev app. (This replaces the old "open the monitored URL" behaviour, which couldn't open non-HTTP checks like `ping://`, `tcp://`, or `udp://`.) The monitored URL is still shown in the body and remains tappable for HTTP checks.
 
@@ -140,14 +140,14 @@ Delete the webhook from exit1.dev. To revoke access on Pushover's side, delete t
 
 ## Troubleshooting
 
-- **Test webhook returns HTTP 400** — Double-check both the API token and user key are exactly 30 characters. Pushover responds with `{"status":0,"errors":[...]}` describing which field failed.
-- **Test webhook returns HTTP 429** — You've hit the Pushover monthly message quota (10,000/month on the free tier). Reset is at 00:00 UTC-6 (Central Time) on the 1st of the month.
-- **Notifications stop arriving silently** — Make sure the Pushover app on your device is signed in and notifications are allowed at the OS level. Pushover also has a 7-day device timeout on the free tier.
-- **Wrong sound or device** — Sound names are case-sensitive (`pushover`, not `Pushover`). Device names must match exactly as shown in your Pushover dashboard.
-- **Critical alerts arrive at Normal priority** — the High floor only applies to checks using the integration default. If the check has an explicit severity of **P3**, Normal is its hard ceiling for every event including outages. Turn **Use default priority** back on for that check, or raise it to P1/P2. Otherwise, confirm the webhook is subscribed to a critical event type (e.g. `website_down`) rather than a warning.
-- **Recoveries arrive at Normal, not High** — intended. A `website_up` notification is capped at Normal at every severity and every default priority, so the all-clear can't bypass quiet hours. Outages are unaffected.
-- **Warnings arrive at Normal on a P1/P2 check** — intended. With an explicit severity, warnings like `ssl_warning` never bypass quiet hours; the event that pages you is the outage or the actual expiry, at the check's full severity. If you want warnings at High, use the integration's default priority (set to High) instead of a per-check severity.
+- **Test webhook returns HTTP 400**: double-check both the API token and user key are exactly 30 characters. Pushover responds with `{"status":0,"errors":[...]}` describing which field failed.
+- **Test webhook returns HTTP 429**: you've hit the Pushover monthly message quota (10,000/month on the free tier). Reset is at 00:00 UTC-6 (Central Time) on the 1st of the month.
+- **Notifications stop arriving silently**: make sure the Pushover app on your device is signed in and notifications are allowed at the OS level. Pushover also has a 7-day device timeout on the free tier.
+- **Wrong sound or device**: sound names are case-sensitive (`pushover`, not `Pushover`). Device names must match exactly as shown in your Pushover dashboard.
+- **Critical alerts arrive at Normal priority**: the High floor only applies to checks using the integration default. If the check has an explicit severity of **P3**, Normal is its hard ceiling for every event including outages. Turn **Use default priority** back on for that check, or raise it to P1/P2. Otherwise, confirm the webhook is subscribed to a critical event type (e.g. `website_down`) rather than a warning.
+- **Recoveries arrive at Normal, not High**: this is intended. A `website_up` notification is capped at Normal at every severity and every default priority, so the all-clear can't bypass quiet hours. Outages are unaffected.
+- **Warnings arrive at Normal on a P1/P2 check**: this is intended. With an explicit severity, warnings like `ssl_warning` never bypass quiet hours; the event that pages you is the outage or the actual expiry, at the check's full severity. If you want warnings at High, use the integration's default priority (set to High) instead of a per-check severity.
 
 ## Pricing notes
 
-Pushover is a one-time purchase per platform (~$5 USD for iOS, Android, or desktop) after a 30-day free trial. exit1.dev does not bundle Pushover delivery — you pay Pushover directly. exit1.dev sends one Pushover message per event per configured webhook; the [free tier](https://pushover.net/pricing) of 10,000 messages/month per application is more than enough for typical uptime monitoring.
+Pushover is a one-time purchase per platform (~$5 USD for iOS, Android, or desktop) after a 30-day free trial. exit1.dev does not bundle Pushover delivery. You pay Pushover directly. exit1.dev sends one Pushover message per event per configured webhook; the [free tier](https://pushover.net/pricing) of 10,000 messages/month per application is more than enough for typical uptime monitoring.

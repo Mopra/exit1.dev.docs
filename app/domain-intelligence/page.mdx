@@ -10,8 +10,8 @@ You can monitor a domain's expiry in two ways, depending on whether you're alrea
 
 | Mode | When to use | How it counts |
 |---|---|---|
-| **Domain-only check** (`type: domain`) | The domain isn't hosting anything you want to probe — e.g. a parked domain, a future-use name, a trademark you're sitting on. | Counts as one check toward your tier's limit, but never executes an uptime probe. |
-| **Add-on to an existing check** | You already monitor uptime for a check on this domain. | The DI add-on is free — it doesn't count separately. |
+| **Domain-only check** (`type: domain`) | The domain isn't hosting anything you want to probe, e.g. a parked domain, a future-use name, a trademark you're sitting on. | Counts as one check toward your tier's limit, but never executes an uptime probe. |
+| **Add-on to an existing check** | You already monitor uptime for a check on this domain. | The DI add-on is free. It doesn't count separately. |
 
 ## How It Works
 
@@ -41,5 +41,5 @@ For TLDs without RDAP support, exit1.dev automatically falls back to WHOIS where
 
 ## Getting Started
 
-1. [Set up Domain Intelligence](/domain-intelligence/setup) — either as a domain-only check, or as an add-on to existing checks
+1. [Set up Domain Intelligence](/domain-intelligence/setup), either as a domain-only check, or as an add-on to existing checks
 2. [Configure alert thresholds](/domain-intelligence/alert-thresholds) for expiration warnings

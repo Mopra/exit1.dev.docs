@@ -8,13 +8,14 @@ Webhooks let you receive real-time notifications about check events at any HTTP 
 
 1. Open **Webhooks** in the sidebar
 2. Click **Add Webhook**
-3. Enter the webhook URL
-4. Choose which events the webhook should receive
-5. Optionally add custom headers and a signing secret
-6. Save the webhook
+3. Give it a **Name** and pick the **Platform** (**Generic Webhook** for your own endpoint)
+4. Enter the URL under **Endpoint URL**
+5. Under **Events**, choose which events the webhook should receive
+6. Optionally add custom headers and a signing secret
+7. Click **Create Webhook**
 
-How many webhooks you can configure depends on your plan — Free 1, Indie 3, Nano 10,
-Pro 50.
+How many webhooks you can configure depends on your plan: Free 1, Indie 3, Nano 10,
+Pro 100.
 
 ### Custom Headers
 
@@ -26,7 +27,7 @@ X-Webhook-Source: exit1-dev
 ```
 
 For verifying that a request genuinely came from exit1.dev, prefer a signing secret
-over a static header — see
+over a static header. See
 [Verifying the Signature](/alerting/webhook-alerts#verifying-the-signature).
 
 ## Destination Formats
@@ -49,7 +50,7 @@ if you are writing your own handler.
 ## Event Payload
 
 Webhook events are sent as `POST` requests with a JSON body. The shape depends on the
-event family — uptime and SSL events wrap the check in a `website` object, while
+event family. Uptime and SSL events wrap the check in a `website` object, while
 domain and DNS events use a flatter shape:
 
 ```json
@@ -76,7 +77,7 @@ domain and DNS events use a flatter shape:
 Note `website.status` uses `online`/`offline`/`unknown`, and `timestamp` is Unix epoch
 milliseconds. Optional fields are omitted when unknown rather than sent as `null`.
 
-For every payload family — uptime, SSL, domain and DNS — with field-level notes, see
+For every payload family (uptime, SSL, domain and DNS) with field-level notes, see
 [Webhook Alerts](/alerting/webhook-alerts#payload-format).
 
 ### Event Types

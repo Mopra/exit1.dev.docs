@@ -13,13 +13,14 @@ Webhook limits by plan:
 | Free | 1 |
 | Indie | 3 |
 | Nano | 10 |
-| Pro | 50 |
+| Pro | 100 |
 
-1. Open **Webhooks** in the sidebar
-2. Enter the webhook URL
-3. Choose which events the webhook should receive
-4. Optionally add custom headers (e.g. authorization tokens) and a signing secret
-5. Save the webhook
+1. Open **Webhooks** in the sidebar and click **Add Webhook**
+2. Give it a **Name** and leave **Platform** on **Generic Webhook**
+3. Enter your URL under **Endpoint URL**
+4. Under **Events**, choose which events the webhook should receive. None are selected by default.
+5. Optionally add custom headers (e.g. authorization tokens) and a signing secret
+6. Click **Create Webhook**, then use **Test webhook** in the row menu to send a sample payload
 
 ### Custom Headers
 
@@ -38,7 +39,7 @@ Every delivery includes:
 |---|---|
 | `Content-Type` | `application/json` |
 | `User-Agent` | `Exit1-Website-Monitor/1.0` |
-| `X-Exit1-Signature` | `sha256=<hmac>` — only when a signing secret is set |
+| `X-Exit1-Signature` | `sha256=<hmac>`, only when a signing secret is set |
 
 ### Verifying the Signature
 
@@ -58,14 +59,14 @@ function verify(rawBody, signatureHeader, secret) {
 }
 ```
 
-Verify against the raw bytes you received, not a re-serialized object — re-encoding
+Verify against the raw bytes you received, not a re-serialized object. Re-encoding
 JSON can reorder keys and change the digest.
 
 ## Payload Format
 
 The payloads below are what a plain **webhook** endpoint receives. Slack, Discord,
 Microsoft Teams, Pumble, PagerDuty and Opsgenie destinations receive that
-provider's own message format instead — see [Integrations](/integrations/webhooks).
+provider's own message format instead. See [Integrations](/integrations/webhooks).
 
 `timestamp` is **Unix epoch milliseconds** on every payload.
 
@@ -99,7 +100,7 @@ provider's own message format instead — see [Integrations](/integrations/webho
 
 | Field | Notes |
 |---|---|
-| `website.status` | `online`, `offline` or `unknown` — not `up`/`down` |
+| `website.status` | `online`, `offline` or `unknown` (not `up`/`down`) |
 | `website.error` | Present only on `website_down` |
 | `website.statusCodeInfo` | Human-readable form of the status code: `HTTP 503`, or `Timeout` (-1), `Connection Error` (0), `WS Connected` (101). Never sent for `ping` and `websocket` checks |
 | `website.lastStatusCode` | The raw numeric code. Present only when the probe recorded one, so absent for check types that have no HTTP status |
@@ -298,7 +299,7 @@ blips and flapping endpoints. See [Alert Events](/alerting/alert-events).
 - Use HTTPS endpoints for webhook URLs
 - Set a signing secret and verify `X-Exit1-Signature` rather than relying on a static header
 - Respond with a 2xx status code within 10 seconds; process the payload asynchronously
-- Implement idempotent handlers — deliveries may be retried
+- Implement idempotent handlers, because deliveries may be retried
 - Branch on `event`, and treat unknown event types as a no-op so new events don't break your handler
 - Read status from `website.status` / `previousStatus`, and remember optional fields may be absent
 - Monitor webhook health in the dashboard

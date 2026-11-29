@@ -50,12 +50,12 @@ When exit1.dev detects that a domain's expiration date has been extended (indica
 
 ## Alert Channels
 
-Domain Intelligence alerts are sent through your configured alert channels:
+Domain Intelligence alerts go out through these channels:
 
-- **Email** - Domain expiration warnings in your inbox
-- **SMS** - Urgent expiration alerts via text (Pro plan)
-- **Webhooks** - Domain events in your webhook payload
-- **Slack** - Notifications in your connected Slack channel
-- **Discord** - Notifications in your connected Discord channel
+- **Email**: expiry warnings, expiry and renewal notices in your inbox
+- **SMS**: a short text for `domain_expiring` and `domain_expired` (Pro plan). Renewals are not texted.
+- **Webhooks and integrations**: every domain event, sent to each enabled webhook that has the domain events selected. That covers plain webhooks and Slack, Discord and Microsoft Teams (added on the **Webhooks** page), plus Pushover, Telegram, PagerDuty and Opsgenie (added on the **Integrations** page).
+
+WhatsApp does not send domain alerts.
 
 Configure alert channels in the [Alerting](/alerting) section.

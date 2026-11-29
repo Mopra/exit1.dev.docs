@@ -15,44 +15,42 @@ Receive exit1.dev monitoring alerts in your Discord server.
 
 ### Step 2: Connect in exit1.dev
 
-1. Navigate to **Settings** > **Integrations** > **Discord**
-2. Paste the Discord webhook URL
-3. Click **Save**
+1. Open [app.exit1.dev/webhooks](https://app.exit1.dev/webhooks), or click **Webhooks** in the sidebar
+2. Click **Add Webhook**
+3. Give it a **Name** and set **Platform** to **Discord**
+4. Paste the Discord webhook URL into **Endpoint URL**
+5. Under **Events**, pick what should post to the channel (for example down, up and SSL events). None are selected by default.
+6. Leave **Apply to** on **All checks**, or choose specific checks or folders
+7. Click **Create Webhook**
 
 ### Step 3: Test
 
-Click **Send Test Notification** to verify the connection. A test message will appear in your Discord channel.
+Open the menu on the webhook's row and click **Test webhook**. A test message will appear in your Discord channel.
 
 ## Notification Format
 
-Discord notifications are sent as rich embeds:
+Discord notifications are a short text message:
 
-- **Color-coded** - Red for down, green for recovery, yellow for warnings
-- **Check name** as the embed title
-- **Status details** in embed fields
-- **Timestamp** in the embed footer
+- An emoji and the status (🚨 DOWN, ✅ UP, 🔒 SSL ERROR, ⚠️ SSL WARNING)
+- **Check name** and URL
+- **Time** of the event, in the check's alert timezone
+- **Response time**, status code and error message in bold, when there is one
 
-### Down Notification
+### Down Notification Example
 
-A red-colored embed with:
-- Title: "Production Website is DOWN"
-- Fields: URL, Status Code, Error, Region
-- Timestamp
-
-### Recovery Notification
-
-A green-colored embed with:
-- Title: "Production Website is UP"
-- Fields: URL, Response Time, Status Code, Region
-- Timestamp
+> 🚨 **Production Website** is DOWN
+> URL: https://example.com
+> Time: Jan 15, 2025 2:30 PM UTC
+> **Status Code: 503**
+> **Error: Service Unavailable**
 
 ## Managing the Integration
 
 ### Updating Webhook URL
-Navigate to **Settings** > **Integrations** > **Discord**, update the webhook URL, and save.
+On the **Webhooks** page, open the webhook's row menu, click **Edit**, paste the new URL and click **Update Webhook**.
 
 ### Disconnecting
-Remove the webhook URL from exit1.dev settings and optionally delete the webhook from your Discord server.
+On the **Webhooks** page, open the webhook's row menu and click **Delete**. Optionally delete the webhook from your Discord server too.
 
 ## Troubleshooting
 

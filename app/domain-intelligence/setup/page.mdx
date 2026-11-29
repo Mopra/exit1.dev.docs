@@ -1,6 +1,6 @@
 # Domain Intelligence Setup
 
-Learn how to enable Domain Intelligence — either as a standalone domain-only check, or as an add-on to an existing uptime check.
+Learn how to enable Domain Intelligence, either as a standalone domain-only check, or as an add-on to an existing uptime check.
 
 ## Prerequisites
 
@@ -8,7 +8,7 @@ Learn how to enable Domain Intelligence — either as a standalone domain-only c
 
 ## Option 1: Add a domain-only check
 
-Use this when the domain isn't hosting anything you want to probe — e.g. a parked domain, a future-use name, or a trademark you're sitting on. The entry tracks only registration expiry; no uptime probe is sent, so it never goes "down".
+Use this when the domain isn't hosting anything you want to probe, e.g. a parked domain, a future-use name, or a trademark you're sitting on. The entry tracks only registration expiry; no uptime probe is sent, so it never goes "down".
 
 1. Open the **Domain Intelligence** page in the app
 2. Click **Add domain**
@@ -19,7 +19,7 @@ The entry counts as one check against your tier's check limit. RDAP data is fetc
 
 ## Option 2: Add Domain Intelligence to an existing check
 
-Use this when you already monitor uptime for the domain. The DI add-on is free — it doesn't count separately against your check limit.
+Use this when you already monitor uptime for the domain. The DI add-on is free. It doesn't count separately against your check limit.
 
 1. Open the **Domain Intelligence** page
 2. Click **Enable for checks**
@@ -64,4 +64,4 @@ If Domain Intelligence shows "domain not found," the TLD may not support RDAP an
 Domain registration data is cached and refreshed on a schedule that tightens as the expiry approaches (weekly when far away, every 6 hours within a day of expiry). Use **Refresh** on the Domain Intelligence page to force an immediate query.
 
 ### Converting between types
-A domain-only check can't be converted into a regular HTTP/uptime check (or vice versa) — the underlying URL shape differs. Delete and re-create instead.
+A domain-only check can't be converted into a regular HTTP/uptime check (or vice versa), because the underlying URL shape differs. Delete and re-create instead.

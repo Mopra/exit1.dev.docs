@@ -46,14 +46,17 @@ SMS numbers must be in **E.164 international format**:
 3. The page saves automatically. There is no confirmation code to enter.
 4. Press **Test SMS**. A test text arrives on every saved number.
 
+By default every check texts you for down alerts, SSL problems and domain expiry. Recovery (UP) texts are off by default to save your SMS budget. Turn them on per check, or for all checks, in the list below the setup card.
+
 ## How It Works
 
 SMS alerts are sent through **Twilio**. When a check status change triggers an alert:
 
-1. The alert system generates an SMS message
-2. The message is sent via Twilio's API
-3. Delivery is attempted to all configured numbers
-4. Delivery status is tracked in the alert log
+1. The alert system builds a short text message
+2. The message is sent through Twilio's API
+3. Every saved number gets a copy. If one number fails, the others are still tried.
+
+The **SMS Usage** card on the SMS page shows how many texts you have used this month. On the [Logs](/analytics/logs) page, a bell next to a status change shows that an alert went out for it. There is no per-text delivery report.
 
 ## SMS Content
 
@@ -84,11 +87,11 @@ When there is no HTTP status, the brackets say `Timeout` or `Connection Error`. 
 - SMS delivery depends on carrier availability
 - SMS only works in the countries listed under [Where SMS Works](#where-sms-works)
 - Message length is limited (SMS character limits apply)
-- SMS alerts count toward your plan's alert quotas
+- SMS alerts count toward the hourly and monthly SMS budget above
 
 ## Best Practices
 
 - Only enable SMS for critical, production checks
 - Verify phone numbers are in E.164 format
 - Use SMS alongside email and webhooks for redundancy
-- Monitor SMS delivery in the alert event log
+- Keep an eye on the **SMS Usage** card so you do not run out of texts mid-month

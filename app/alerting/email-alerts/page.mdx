@@ -2,23 +2,35 @@
 
 Email is the primary alert channel in exit1.dev, available on all plans.
 
-## Configuration
+## Setup
+
+If you turned on email alerts during the sign-up flow (**Where should we reach you?**), this is already done for you. Otherwise:
+
+1. Open [app.exit1.dev/emails](https://app.exit1.dev/emails), or click **Emails** in the sidebar
+2. Type an address into the email field and press Enter (or the **+** button). The page saves automatically.
+3. Leave the check filter on **All checks** so every check, including ones you add later, sends email. Pick **Selected only** if you want to turn checks on one by one in the list below.
+4. Press **Test Email** to confirm the address works
+
+Until at least one alert channel is on, the Checks page shows a red banner that says no one will be told when a check goes down.
 
 ### Recipients
 
-Add email addresses that should receive alerts. You can add:
+Add every address that should receive alerts:
 
-- Your account email (added by default)
+- Your own email address
 - Team member email addresses
 - Distribution lists or group addresses
 
-### Per-Check Overrides
+### Alert Types
 
-Override the default recipient list for individual checks. This is useful for:
+**Edit defaults** sets which events send email for checks without their own settings. A new setup sends down and recovery alerts, SSL certificate errors and warnings, and domain expiry and renewal notices. Each check row in the list can turn email off or pick its own alert types.
+
+### Per-Check Recipients
+
+Add extra recipients to individual checks. They get that check's alerts in addition to the main recipient list. This is useful for:
 
 - Routing alerts to the team responsible for a specific service
 - Sending critical check alerts to on-call addresses
-- Reducing noise by limiting recipients for non-critical checks
 
 ## Quotas
 
@@ -31,14 +43,14 @@ Override the default recipient list for individual checks. This is useful for:
 
 The hourly cap always matches your plan's monitor cap. That is deliberate: if
 one provider outage takes down every monitor you have, the alerts for it must
-all get through — an hourly cap below the monitor cap would silently drop them
+all get through. An hourly cap below the monitor cap would silently drop them
 during the exact incident you need to hear about.
 
 When you reach a quota limit:
 
 - No more email alerts are sent until the limit resets
 - Other alert channels (webhooks, Slack, Discord) continue to work
-- A warning is displayed in the dashboard
+- A **Limit reached** warning shows on the Emails page
 - Hourly limits reset every hour; monthly limits reset on the 1st
 
 ## Email Content
@@ -55,6 +67,6 @@ Alert emails include:
 ## Best Practices
 
 - Add a team distribution list rather than individual emails
-- Use per-check overrides to route alerts to responsible teams
-- Monitor your quota usage on the dashboard
+- Use per-check recipients to route alerts to responsible teams
+- Check your monthly usage on the Emails page
 - Combine email alerts with webhooks for critical services

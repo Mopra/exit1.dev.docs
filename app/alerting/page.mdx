@@ -21,34 +21,35 @@ rather than being silently truncated.
 ## How Alerting Works
 
 1. A check runs and detects a status change (e.g., up to down)
-2. Smart verification re-checks after 30 seconds to confirm
-3. The consecutive failure threshold is evaluated
-4. If the threshold is met, alerts are dispatched to all configured channels
+2. If **Immediate recheck** is on for the check, exit1 checks again after about 30 seconds to rule out a blip
+3. The failure has to repeat for the check's **Confirm down after** count, and the [other region confirms it](/alerting/peer-confirmation)
+4. Once confirmed, alerts go to every channel that has this check and event turned on
 5. When the check recovers, recovery alerts are sent
 
 ## Flap Suppression
 
-To prevent alert fatigue from flapping services (rapidly alternating between up and down), exit1.dev uses the `minConsecutiveEvents` setting. This requires a minimum number of consecutive events before triggering an alert, reducing noise from unstable endpoints.
+To prevent alert fatigue from flapping services (rapidly alternating between up and down), use each check's **Confirm down after** setting, under **Settings > Alert behavior** in the check form. A check is only marked down, and alerts only go out, after that many failures in a row. Raise it for unstable endpoints. It applies to every channel at once.
 
 ## Alert Configuration
 
 Alerts can be configured at two levels:
 
-- **Account level** - Default alert settings applied to all checks
-- **Per-check level** - Override settings for individual checks
+- **Account level**: each channel's page (**Emails**, **SMS & WhatsApp**, **Webhooks**) sets which checks and events alert by default
+- **Per-check level**: the check list on the same page turns a channel on or off for one check, or picks its own alert types
 
-## Check Severity (P1–P5)
+## Check Severity (P1 to P5)
 
-Each check has a **severity** from P1 (Critical) to P5 (Minimal), set with a slider under **Alert behavior** in its settings. Severity lets channels that support notification priority treat important sites differently from low-stakes ones — page me for a P1 outage, stay quiet for a P5 dev box — without configuring separate integrations. Today severity drives [Pushover](/integrations/pushover#per-check-severity-p1p5) priority.
+Each check has a **severity** from P1 (Critical) to P5 (Minimal), set with a slider under **Alert behavior** in its settings. Severity lets channels that support notification priority treat important sites differently from low-stakes ones (page me for a P1 outage, stay quiet for a P5 dev box) without configuring separate integrations. Today severity drives [Pushover](/integrations/pushover#per-check-severity-p1-to-p5) priority.
 
-The slider sits behind a **Use default priority** switch that is on by default, so a new check inherits whatever priority its integrations are configured with. Turn the switch off to set an explicit severity, which then becomes a hard ceiling on every alert that check sends — including outages. That makes **P3** a real choice ("tell me, but never interrupt me"), not a neutral one; leave the switch on if you want an outage to keep its usual High floor.
+The slider sits behind a **Use default priority** switch that is on by default, so a new check inherits whatever priority its integrations are configured with. Turn the switch off to set an explicit severity, which then becomes a hard ceiling on every alert that check sends, including outages. That makes **P3** a real choice ("tell me, but never interrupt me"), not a neutral one; leave the switch on if you want an outage to keep its usual High floor.
 
 Whatever you pick, a recovery notification is always capped below the level that bypasses do-not-disturb. Coming back up is never urgent.
 
 ## Getting Started
 
-- [Email Alerts](/alerting/email-alerts) - Configure email notifications
+- [Email Alerts](/alerting/email-alerts) - Configure email notifications (start here, every plan has it)
 - [SMS Alerts](/alerting/sms-alerts) - Set up SMS notifications (Pro plan)
 - [WhatsApp Alerts](/alerting/whatsapp-alerts) - Set up WhatsApp notifications, or move a number from SMS (Pro plan)
 - [Webhook Alerts](/alerting/webhook-alerts) - Integrate with your systems
+- [Slack](/integrations/slack), [Discord](/integrations/discord) and [Microsoft Teams](/integrations/teams) - Send alerts to a chat channel
 - [Alert Events](/alerting/alert-events) - Full event reference

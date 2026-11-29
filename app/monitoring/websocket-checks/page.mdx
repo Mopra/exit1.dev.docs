@@ -25,10 +25,10 @@ Enter the WebSocket endpoint URL. Both `ws://` and `wss://` protocols are suppor
 
 Set how often the WebSocket check runs:
 
-- **Free** — minimum 5-minute intervals
-- **Nano** — minimum 30-second intervals
-- **Pro** — minimum 30-second intervals
-- **Pro** — minimum 15-second intervals
+- **Free**: minimum 5-minute intervals
+- **Indie**: minimum 1-minute intervals
+- **Nano**: minimum 30-second intervals
+- **Pro**: minimum 15-second intervals
 
 ### Response Time Limit
 
@@ -71,4 +71,4 @@ For WSS endpoints, SSL certificate details are also captured including issuer, v
 - WebSocket checks verify the handshake only; they do not send or validate WebSocket messages after connection
 - Custom headers and authentication tokens for the upgrade request are not currently supported
 - Response body validation is not available for WebSocket checks
-- Only the initial connection is tested — long-lived connection stability is not monitored
+- Only the initial connection is tested. Long-lived connection stability is not monitored
