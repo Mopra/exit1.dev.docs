@@ -30,6 +30,8 @@ claude mcp add --transport http exit1 https://app.exit1.dev/mcp/v1 && claude mcp
 
 The login opens your browser to sign in. No Exit1 account yet? Sign-up happens right there in the flow.
 
+The access token your client gets lasts 24 hours. The client renews it with its refresh token without asking you, so you stay connected.
+
 It's one chained line on purpose: pasting the commands as two separate lines is unreliable in some terminals (cmd.exe drops the second line). Two caveats: in old Windows PowerShell (5.1), where `&&` doesn't parse, run the two halves one at a time; and on Claude Code versions without `claude mcp login`, run the add command alone, then start `claude` and authenticate via `/mcp`.
 
 Other clients: add `https://app.exit1.dev/mcp/v1` as an HTTP MCP server wherever your tool configures MCP, restart it, and complete the sign-in when prompted.
@@ -154,7 +156,7 @@ Both connection methods expose the same 15 tools: 8 read, 7 write. `get_sla_repo
 | `get_account` | Your plan, limits, and current usage, so the assistant plans within them. |
 | `list_checks` | List all checks with current status. Filter by online, offline, or unknown. |
 | `get_check` | Details for a specific check: status, response time, SSL info, maintenance windows. |
-| `get_check_history` | Historical results with timestamps, status codes, and errors. |
+| `get_check_history` | Historical results with timestamps, status codes, and errors. Covers the last 7 days unless the assistant passes `from`, and at most 90 days per request. |
 | `get_check_stats` | Uptime %, average/min/max response time over time ranges (1h, 1d, 7d, 30d, etc.). |
 | `get_status_page` | Current snapshot of a public status page. |
 | `get_alert_settings` | Which alert channels are configured. |
@@ -178,6 +180,8 @@ The hosted server has its own interactive-session limits (30 requests/min, 200 w
 | Daily per user | 2,000 requests/day |
 
 Normal AI conversations use 2 to 5 tool calls, so you're unlikely to hit these limits in typical usage.
+
+History lookups also count against a [daily history quota](/api-reference/rate-limits#history-quota) based on days scanned.
 
 ## Troubleshooting
 

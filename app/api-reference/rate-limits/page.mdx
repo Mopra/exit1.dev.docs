@@ -32,6 +32,30 @@ Daily quotas are 24-hour windows that start with the first request counted again
 
 These requests do not count toward the daily quotas or the per-key limit of the other endpoints. The pre-authentication limit per IP still applies. Send `If-None-Match` with the last `ETag` to get a `304` when nothing changed.
 
+## History Quota
+
+[`GET /v1/public/checks/{id}/history`](/api-reference/check-history) has a daily quota of its own, on top of the read limits. It counts **days of history scanned**, not requests. A request costs the number of days between `from` and `to`, rounded up, so a request without `from` costs 7.
+
+| Plan | Days scanned per user per day | Requests on the default window |
+|---|---|---|
+| Free | 700 | 100 |
+| Indie | 4,200 | 600 |
+| Nano | 5,600 | 800 |
+| Pro | 7,000 | 1,000 |
+
+A narrower `from` and `to` window costs less. When the quota is spent, the API returns `429`:
+
+```json
+{
+  "error": "Daily history quota exceeded. The quota counts days of history scanned (700 per day on your plan), and each request costs the number of days between from and to (7 when from is omitted), so a narrower from/to window costs less. To poll current up/down state, use GET /v1/public/checks/status, which is not subject to this quota.",
+  "retryAfter": 31200,
+  "quota": { "unit": "days_scanned", "limitPerDay": 700, "requestCost": 7 },
+  "statusEndpoint": "/v1/public/checks/status"
+}
+```
+
+History is for looking back. To poll current state, use [`/checks/status`](/api-reference/check-status), which this quota does not cover.
+
 ## Write Limits
 
 Write endpoints (`POST`, `PATCH`, `DELETE`) have additional rate limits on top of the read limits:
@@ -107,7 +131,7 @@ When a daily request quota is exceeded, the body also includes the quota and whe
 
 Rely on `quotaReset` (or `retryAfter`) for the actual reset time: the window ends 24 hours after it started.
 
-Write limit `429`s include `retryAfter` but not `quotaLimit` or `quotaReset`. The [check creation limits](#check-creation-limits) return only an `error` message.
+History quota `429`s include `retryAfter` and a `quota` object, as shown under [History Quota](#history-quota). Write limit `429`s include `retryAfter` but not `quotaLimit` or `quotaReset`. The [check creation limits](#check-creation-limits) return only an `error` message.
 
 ## Best Practices
 
@@ -118,5 +142,6 @@ Write limit `429`s include `retryAfter` but not `quotaLimit` or `quotaReset`. Th
 - Spread requests evenly over time rather than bursting
 - Use `limit=1000` on list requests so all your checks come back in one page
 - Poll [`/checks/status`](/api-reference/check-status) for live status instead of paging through the list
+- Pass a narrow `from` and `to` on history requests, since the history quota counts days scanned
 - Use `ranges=` on the stats endpoint to fetch several windows in one request
 - Use idempotency keys when retrying failed create requests

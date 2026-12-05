@@ -87,6 +87,8 @@ POST /v1/public/alerts/email/test
 
 Sends a test email to every recipient. No request body.
 
+Test emails are limited to 3 an hour and 6 a day per account, on top of the normal [rate limits](/api-reference/rate-limits).
+
 **200 OK**
 
 ```json
@@ -108,7 +110,7 @@ If a send fails partway, the response is `502` and `delivered` lists the address
 | 403 | Credential missing the required scope, or the key is restricted to checks or folders |
 | 404 | No alerts endpoint matches the method and path |
 | 412 | Test only: no email settings, or no recipients |
-| 429 | Rate limit exceeded |
+| 429 | Rate limit exceeded, or the test limit of 3 an hour and 6 a day is reached |
 | 502 | Test only: sending failed |
 | 503 | Test only: email delivery is not configured on the server |
 

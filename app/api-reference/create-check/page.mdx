@@ -23,13 +23,13 @@ POST /v1/public/checks
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `url` | string | Yes | The URL, host or domain to monitor. Not required for `heartbeat` checks: exit1 generates a unique ping URL automatically |
-| `name` | string | No | Display name (max 200 characters, defaults to the URL) |
+| `name` | string | No | Display name (max 200 characters). Defaults to the URL, or to `Heartbeat` for `heartbeat` checks |
 | `folder` | string | No | Folder path such as `Clients/Acme` (at most 10 levels, 48 characters per folder name). Required for a key [restricted to folders](/api-reference/authentication#restricting-a-key-to-checks-or-folders): it must be one of the key's folders or a subfolder |
 | `type` | string | No | Check type: `website`, `rest_endpoint`, `redirect`, `ping`, `tcp`, `udp`, `websocket`, `dns`, `heartbeat` or `domain` (default: `website`). Unrecognized values fall back to `website`. `dns` requires a paid plan. `domain` tracks domain expiry only (no uptime probe), takes a bare domain such as `example.com` as `url`, and requires Nano or Pro |
 | `checkFrequency` | number | No | Minutes between checks (default: 5, subject to plan limits) |
 | `checkRegionOverride` | string | No | Region to run the check from: `vps-eu-1` (Frankfurt) or `vps-us-1` (Boston). Only honored on plans with region choice (Nano and Pro). On other plans the check always runs from `vps-eu-1` |
-| `httpMethod` | string | No | HTTP method for `website`, `rest_endpoint` and `redirect` checks: `GET`, `POST`, `PUT`, `PATCH`, `DELETE` or `HEAD` (default: `GET`) |
-| `expectedStatusCodes` | number[] | No | Status codes that count as up, integers from 100 to 599. Defaults depend on `type` (see below) |
+| `httpMethod` | string | No | HTTP method for `website`, `rest_endpoint` and `redirect` checks: `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD` or `OPTIONS` (default: `GET`). Any other value returns `400` |
+| `expectedStatusCodes` | number[] | No | Status codes that count as up, integers from 100 to 599, at most 50. Defaults depend on `type` (see below) |
 | `requestHeaders` | object | No | Custom request headers as string key-value pairs (max 20 entries, values max 2048 characters). `Host`, `Authorization`, `Cookie`, `Set-Cookie`, `X-Forwarded-For`, `X-Real-IP`, `Proxy-Authorization`, `Transfer-Encoding` and `Content-Length` are rejected |
 | `requestBody` | string | No | Request body (max 65,536 characters). Must be valid JSON for `rest_endpoint` checks using `POST`, `PUT` or `PATCH` |
 | `responseValidation` | object | No | Response validation rules (see below) |
@@ -41,7 +41,7 @@ POST /v1/public/checks
 | `downConfirmationAttempts` | number | No | Consecutive failures before the check is marked down (1 to 99) |
 | `recordTypes` | string[] | No | For `dns` checks: record types to monitor, any of `A`, `AAAA`, `CNAME`, `MX`, `TXT`, `NS`, `SOA` (default: `["A"]`) |
 | `pingPackets` | number | No | Number of ping packets for `ping` checks (1 to 5). Other values are ignored |
-| `timezone` | string | No | IANA timezone for the check (for example `America/New_York`) |
+| `timezone` | string | No | IANA timezone for the check (for example `America/New_York`). A value that is not a valid IANA timezone returns `400` |
 
 Immediate recheck on failure is always enabled for new checks. Use [Update Check](/api-reference/update-check) to turn it off.
 
@@ -104,12 +104,23 @@ Keys are scoped to your account, not to a single API key. Use any unique value (
 ```json
 {
   "data": {
-    "id": "abc123def456"
+    "id": "abc123def456",
+    "checkFrequency": 5
   }
 }
 ```
 
-Only the new check ID is returned. Use [Get Check](/api-reference/get-check) to read the full check.
+| Field | Type | Description |
+|---|---|---|
+| `id` | string | The new check's identifier |
+| `checkFrequency` | number | Minutes between checks as stored. This can differ from what you sent (see `notice`) |
+| `notice` | string | Only present when the interval was raised: an [unclaimed agent account](/api-reference/agent-signup#unclaimed-accounts) asked for less than 15 minutes |
+| `heartbeatToken` | string | **Heartbeat checks only.** The 64-character ping token |
+| `heartbeatUrl` | string | **Heartbeat checks only.** The ping URL, `https://vps.exit1.dev/heartbeat/<token>` |
+
+Use [Get Check](/api-reference/get-check) to read the full check.
+
+For a heartbeat check, store `heartbeatUrl` from this response. Reading the check back shows the ping URL only to a credential with `checks:write`.
 
 ## Error Responses
 

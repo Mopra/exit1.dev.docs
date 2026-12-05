@@ -43,6 +43,8 @@ The token is a 64-character secret. Anyone with the URL can record a ping, so tr
 
 You can copy the URL from the check's detail page in the dashboard. If a token is exposed, regenerate it via the [API](/api-reference/create-check) (`POST /v1/public/checks/:id/regenerate-token`). This issues a new URL and invalidates the old one.
 
+Through the API, [Create Check](/api-reference/create-check#response) returns the ping URL as `heartbeatUrl`. When you read the check back, `url` holds the token only for a credential with the `checks:write` scope. A read-only key gets `heartbeat://(hidden)`. Badges, public status pages and the status endpoint never show the token.
+
 ## Sending Pings
 
 ### Simple Ping (GET or POST)

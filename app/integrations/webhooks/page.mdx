@@ -26,6 +26,8 @@ Authorization: Bearer your-webhook-secret
 X-Webhook-Source: exit1-dev
 ```
 
+`Host`, `Content-Length`, `Transfer-Encoding` and `Connection` are set by exit1.dev. If you add them as custom headers, they are not sent.
+
 For verifying that a request genuinely came from exit1.dev, prefer a signing secret
 over a static header. See
 [Verifying the Signature](/alerting/webhook-alerts#verifying-the-signature).

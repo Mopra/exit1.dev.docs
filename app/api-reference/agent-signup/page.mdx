@@ -70,10 +70,12 @@ grant_type=refresh_token&refresh_token=<refresh_token>
 The account is unclaimed until the user clicks the claim email exit1 sends. Until then:
 
 - Checks are created and run, and history builds.
+- The account can hold **5 checks**.
+- Checks run **at most every 15 minutes**. A lower `checkFrequency` is raised to 15, and the create or update response says so in `notice` and returns the `checkFrequency` that was stored.
 - **No alerts are delivered** on any channel. Test alerts return `403` with `account_unclaimed`.
 - [`GET /v1/public/account`](/api-reference/account) returns `"claimed": false` plus a `claimHint`.
 
-Unclaimed accounts are paused after 7 days and deleted after 30. See [the rules](/integrations/agent-signup#the-rules).
+Both limits lift when the user claims the account. Unclaimed accounts are paused after 7 days and deleted after 30. See [the rules](/integrations/agent-signup#the-rules).
 
 ## Discovery
 
@@ -85,7 +87,7 @@ Every error is JSON with `error` and `error_description`.
 
 | Status | `error` | Description |
 |---|---|---|
-| 400 | `invalid_request` | Missing or invalid email, or the address can't receive mail from exit1 |
-| 409 | `account_exists` | That email already has an exit1 account. Connect with OAuth or ask the user for an API key |
-| 429 | `temporarily_unavailable` | Daily signup limits reached. Retry tomorrow |
+| 400 | `invalid_request` | Missing or invalid email |
+| 409 | `account_exists` | That email can't be used for agent signup. It already has an exit1 account, or it can't receive mail from exit1. The reply is the same for both. Connect with OAuth or ask the user for an API key |
+| 429 | `temporarily_unavailable` | Signup limits reached for this address or for the day. Retry later, or tomorrow for a daily limit |
 | 503 | | Signup temporarily unavailable |

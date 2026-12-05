@@ -57,7 +57,7 @@ Every error response is a JSON object with a single `error` string:
 | Message | Cause |
 |---|---|
 | `Missing credentials. Send X-Api-Key or an OAuth Bearer token.` | No `X-Api-Key` or `Authorization: Bearer` header |
-| `Invalid API key` | The key does not exist or was revoked |
+| `Invalid API key` | The key does not exist, was revoked, or is not in the `ek_live_` plus 64 hex characters format |
 | `API key disabled` | The key exists but is disabled |
 | `API key expired` | The key's [expiry](/api-reference/authentication#expiry) has passed |
 | `Invalid or expired access token` | The OAuth access token is invalid or expired |

@@ -61,7 +61,7 @@ Checks are returned in the same order as in your dashboard.
 | Field | Type | Description |
 |---|---|---|
 | `id` | string | Unique check identifier |
-| `name` | string | Display name. Falls back to the URL when no name is set |
+| `name` | string | Display name. Falls back to the URL when no name is set. A heartbeat check with no name of its own reads `Heartbeat`, so its ping token is never shown here |
 | `status` | string | `online`, `offline`, `degraded` or `unknown` |
 | `lastStatusChange` | number \| null | Epoch ms when `status` last changed. `null` for a check whose status has not changed since this field was introduced |
 | `lastError` | string \| null | Error from the failing probe. Only set while `status` is `offline` |

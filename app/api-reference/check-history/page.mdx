@@ -20,12 +20,26 @@ GET /v1/public/checks/{id}/history
 |---|---|---|---|
 | `limit` | integer | 25 | Number of results per page (max 200) |
 | `page` | integer | 1 | Page number for offset pagination |
-| `from` | string or number | - | Only return results at or after this time. ISO 8601 (`2025-01-01T00:00:00Z`) or a Unix timestamp in seconds or milliseconds |
-| `to` | string or number | - | Only return results at or before this time. Same formats as `from` |
+| `from` | string or number | 7 days before `to` | Only return results at or after this time. ISO 8601 (`2025-01-01T00:00:00Z`) or a Unix timestamp in seconds or milliseconds |
+| `to` | string or number | now | Only return results at or before this time. Same formats as `from`. A time in the future is treated as now |
 | `status` | string | `all` | Only return results with this exact status, for example `online`, `offline`, `degraded` or `disabled` |
-| `q` | string | - | Case-sensitive substring match against the error message and status |
+| `q` | string | - | Case-sensitive substring match against the error message and status. Cut at 200 characters |
 
 History is paginated by `page` only. There is no cursor and no total count.
+
+## Time Window
+
+Every request searches a bounded window:
+
+- **Default:** without `from`, the window is the 7 days before `to`. Pass `from` to read older results.
+- **Maximum:** one request covers at most 90 days.
+- **Plan retention:** results older than your plan keeps (Free 60 days, Indie 90 days, Nano 365 days, Pro 3 years) are not returned.
+
+A `from` that is older than your plan's retention, or more than 90 days before `to`, is not an error. It is moved later, and `meta.windowClamped` is `true`. `meta.from` and `meta.to` show the window that was searched. To read further back, send another request with an earlier `to`.
+
+A `to` that is older than your plan's retention returns `400`.
+
+To poll whether checks are up or down right now, use [`/checks/status`](/api-reference/check-status). History requests count against a [daily history quota](/api-reference/rate-limits#history-quota).
 
 ## Response
 
@@ -59,7 +73,11 @@ History is paginated by `page` only. There is no cursor and no total count.
     "total": null,
     "totalPages": null,
     "hasNext": true,
-    "hasPrev": false
+    "hasPrev": false,
+    "from": 1736346600000,
+    "to": 1736951400000,
+    "windowClamped": false,
+    "maxWindowDays": 90
   }
 }
 ```
@@ -91,10 +109,14 @@ Optional fields are left out of the entry entirely rather than sent as `null`.
 | `totalPages` | null | Always `null` |
 | `hasNext` | boolean | Whether another page exists |
 | `hasPrev` | boolean | `true` when `page` is greater than 1 |
+| `from` | number | Epoch ms where the searched window starts, after the default and any clamping |
+| `to` | number | Epoch ms where the searched window ends |
+| `windowClamped` | boolean | `true` when `from` was moved later because it was older than your plan's retention or more than `maxWindowDays` before `to` |
+| `maxWindowDays` | number | The longest window one request can cover: `90` |
 
 ## Date Filtering
 
-Filter history by date range using ISO 8601 or Unix timestamps:
+Filter history by date range using ISO 8601 or Unix timestamps. Keep the range within 90 days and inside your plan's retention:
 
 ```bash
 curl -H "X-Api-Key: ek_live_..." \
@@ -106,8 +128,11 @@ curl -H "X-Api-Key: ek_live_..." \
 | Status | Body | Cause |
 |---|---|---|
 | 400 | `{"error": "Invalid check ID format"}` | Malformed check ID |
+| 400 | `{"error": "from must be earlier than to"}` | `from` is later than `to` |
+| 400 | `{"error": "to is older than your plan's history retention (60 days)"}` | `to` is older than your plan keeps |
 | 403 | `{"error": "Forbidden"}` | The check belongs to another account |
 | 404 | `{"error": "Not found"}` | No check with this ID exists |
+| 429 | `{"error": "Daily history quota exceeded. ..."}` | The [daily history quota](/api-reference/rate-limits#history-quota) is spent |
 
 ## Code Examples
 

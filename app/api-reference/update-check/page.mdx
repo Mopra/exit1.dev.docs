@@ -22,13 +22,13 @@ All fields are optional. Only include the fields you want to change. No `Idempot
 
 | Field | Type | Description |
 |---|---|---|
-| `url` | string | The URL, host or domain to monitor. Ignored for `domain` checks |
+| `url` | string | The URL, host or domain to monitor. Must be a non-empty string: `null` returns `400`. Ignored for `domain` and `heartbeat` checks |
 | `name` | string | Display name (max 200 characters) |
 | `type` | string | Check type: `website`, `rest_endpoint`, `redirect`, `ping`, `tcp`, `udp`, `websocket`, `dns` or `heartbeat`. A check can't be converted to or from `domain`, `dns` or `heartbeat`; delete and re-create it instead |
-| `checkFrequency` | number | Minutes between checks (subject to plan limits) |
+| `checkFrequency` | number | Minutes between checks (subject to plan limits). `null` returns `400`. DNS checks have their own minimum: 5 minutes on Indie and Nano, 1 minute on Pro |
 | `checkRegionOverride` | string | Region to run the check from: `vps-eu-1` or `vps-us-1`. Only honored on plans with region choice (Nano and Pro). On other plans the check stays on `vps-eu-1` |
-| `httpMethod` | string | HTTP method: `GET`, `POST`, `PUT`, `PATCH`, `DELETE` or `HEAD` |
-| `expectedStatusCodes` | number[] | Status codes that count as up, integers from 100 to 599 |
+| `httpMethod` | string | HTTP method: `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD` or `OPTIONS`. Any other value, including `null`, returns `400` |
+| `expectedStatusCodes` | number[] | Status codes that count as up, integers from 100 to 599, at most 50 |
 | `requestHeaders` | object | Custom request headers as string key-value pairs (max 20 entries). Replaces the existing headers. Same restrictions as [Create Check](/api-reference/create-check#request-body) |
 | `requestBody` | string | Request body (max 65,536 characters). Must be valid JSON for `rest_endpoint` checks using `POST`, `PUT` or `PATCH` |
 | `responseValidation` | object | [Response validation rules](/api-reference/create-check#response-validation). Replaces the existing rules |
@@ -40,7 +40,7 @@ All fields are optional. Only include the fields you want to change. No `Idempot
 | `responseTimeLimit` | number | Max response time in milliseconds (max 30,000) |
 | `downConfirmationAttempts` | number | Consecutive failures before the check is marked down (1 to 99) |
 | `pingPackets` | number | Number of ping packets for `ping` checks (1 to 5). Other values are ignored |
-| `timezone` | string | IANA timezone for the check. Send an empty string or `null` to clear it |
+| `timezone` | string | IANA timezone for the check. Send an empty string or `null` to clear it. A value that is not a valid IANA timezone returns `400` |
 
 > **Note:** When you update fields that affect check behavior (URL, type, frequency, method, status codes, headers, body, validation, redirects, region, cache control or ping packets), the check schedule is reset and the next check runs immediately.
 
@@ -58,11 +58,13 @@ All fields are optional. Only include the fields you want to change. No `Idempot
 
 The updated check is not returned. Use [Get Check](/api-reference/get-check) to read it.
 
+On an [unclaimed agent account](/api-reference/agent-signup#unclaimed-accounts), a `checkFrequency` under 15 is raised to 15. The response then also carries `checkFrequency` (the value stored) and a `notice` that explains why.
+
 ## Error Responses
 
 | Status | Description |
 |---|---|
-| 400 | Invalid check ID, invalid field value, validation failure, or an attempted conversion to or from `domain` |
+| 400 | Invalid check ID, invalid field value (including a `null` `url` or `checkFrequency`), validation failure, a DNS interval below your plan's minimum, or an attempted conversion to or from `domain`, `dns` or `heartbeat` |
 | 403 | API key missing `checks:write` scope, or the check belongs to another account |
 | 404 | Check not found |
 | 409 | A check already exists for this URL |

@@ -41,6 +41,8 @@ Example:
 ek_live_a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2
 ```
 
+A key that does not match this format returns `401` with `{"error": "Invalid API key"}`.
+
 ### Using the Key
 
 Include your API key in the `X-Api-Key` header with every request:
@@ -58,7 +60,7 @@ API keys support three scopes that control what operations the key can perform:
 - **`checks:write`** - Create, update, and toggle checks
 - **`checks:delete`** - Delete checks
 
-Keys created without specifying scopes default to read-only. See the [Scopes](/api-reference/scopes) page for details.
+Keys created without specifying scopes default to read-only. A scope name exit1 does not know is rejected when the key is created. See the [Scopes](/api-reference/scopes) page for details.
 
 ### Expiry
 
@@ -105,7 +107,7 @@ To revoke an API key:
 2. Click **Revoke** next to the key
 3. Confirm the revocation
 
-Revoked keys are immediately invalidated. Any requests using a revoked key will receive a `401 Unauthorized` response.
+A revoked key stops working for writes (`POST`, `PATCH`, `DELETE`) at once. Reads with it can still succeed for up to 2 minutes. After that, every request with a revoked key returns `401 Unauthorized`.
 
 ## Security Best Practices
 

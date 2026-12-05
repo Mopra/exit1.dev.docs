@@ -9,7 +9,7 @@ If you turned on email alerts during the sign-up flow (**Where should we reach y
 1. Open [app.exit1.dev/emails](https://app.exit1.dev/emails), or click **Emails** in the sidebar
 2. Type an address into the email field and press Enter (or the **+** button). The page saves automatically.
 3. Leave the check filter on **All checks** so every check, including ones you add later, sends email. Pick **Selected only** if you want to turn checks on one by one in the list below.
-4. Press **Test Email** to confirm the address works
+4. Press **Test Email** to confirm the address works. You can send 5 test emails an hour.
 
 Until at least one alert channel is on, the Checks page shows a red banner that says no one will be told when a check goes down.
 
@@ -21,13 +21,15 @@ Add every address that should receive alerts:
 - Team member email addresses
 - Distribution lists or group addresses
 
+The list holds up to 10 addresses. To reach more people, add a distribution list as one address.
+
 ### Alert Types
 
 **Edit defaults** sets which events send email for checks without their own settings. A new setup sends down and recovery alerts, SSL certificate errors and warnings, and domain expiry and renewal notices. Each check row in the list can turn email off or pick its own alert types.
 
 ### Per-Check Recipients
 
-Add extra recipients to individual checks. They get that check's alerts in addition to the main recipient list. This is useful for:
+Add extra recipients to individual checks, up to 10 per check. They get that check's alerts in addition to the main recipient list. This is useful for:
 
 - Routing alerts to the team responsible for a specific service
 - Sending critical check alerts to on-call addresses

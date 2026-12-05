@@ -75,8 +75,8 @@ This is the shape returned by both [List Checks](/api-reference/list-checks) and
 | Field | Type | Description |
 |---|---|---|
 | `id` | string | Unique check identifier |
-| `name` | string | Display name. Falls back to `url` when no name is set |
-| `url` | string | The monitored URL, host or domain. Heartbeat checks return `heartbeat://<token>` and domain-only checks return `domain://<domain>` |
+| `name` | string | Display name. Falls back to `url` when no name is set. A heartbeat check with no name of its own reads `Heartbeat` |
+| `url` | string | The monitored URL, host or domain. Domain-only checks return `domain://<domain>`. Heartbeat checks return `heartbeat://<token>` to a credential with `checks:write` and `heartbeat://(hidden)` to any other, because the token is a secret |
 | `status` | string | `online`, `offline`, `degraded` or `unknown`. New and re-enabled checks start as `unknown` until their first result |
 | `lastChecked` | number | Epoch ms of the last synced check result. `0` if the check has never run |
 | `responseTime` | number \| null | Response time in milliseconds from the last synced result |

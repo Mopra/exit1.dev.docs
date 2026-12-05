@@ -127,9 +127,9 @@ Every error is JSON with `error` and `error_description`.
 
 | Status | `error` | Meaning | What to do |
 |---|---|---|---|
-| 400 | `invalid_request` | The email is missing or invalid, or the address can't receive mail from exit1. | Check the address with the user. |
-| 409 | `account_exists` | That email already has an exit1 account. | Connect with OAuth instead (below), or ask the user for an API key. |
-| 429 | `temporarily_unavailable` | Daily signup limits are reached. | Retry tomorrow. |
+| 400 | `invalid_request` | The email is missing or invalid. | Check the address with the user. |
+| 409 | `account_exists` | That email can't be used for agent signup. It already has an exit1 account, or it can't receive mail from exit1. The reply is the same for both. | Connect with OAuth instead (below), or ask the user for an API key. |
+| 429 | `temporarily_unavailable` | Signup limits are reached for this address or for the day. | Retry later, or tomorrow for a daily limit. |
 | 503 | | Signup is temporarily unavailable. | Retry later. |
 
 For an existing account, connect the hosted MCP server with OAuth. The user signs in through their browser:
@@ -145,6 +145,7 @@ These rules are the safety model. Agents should tell their user about them.
 - **The account is unclaimed** until the user opens the claim email from exit1 and clicks through to [app.exit1.dev/claim](https://app.exit1.dev/claim).
 - On the claim page the user chooses to **keep or revoke** the agent's access. They can turn on email alerts to their address, and they accept the Terms.
 - **Until claimed, no alerts are delivered.** That covers email, webhooks, Slack and every other channel. Checks are created and run right away, and history builds. Test alerts return `403` with `account_unclaimed`.
+- **Until claimed, the account holds 5 checks, and they run at most every 15 minutes.** A lower `checkFrequency` is raised to 15, and the response carries a `notice` and the `checkFrequency` that was stored. Both limits lift on claim.
 - While unclaimed, [`GET /account`](/api-reference/account) returns `"claimed": false` plus a `claimHint`.
 - **The agent's token stops working** if the user signs in without claiming, if they revoke the agent on the claim page, or when an unclaimed account is paused. Revoking also removes the webhooks and recipients the agent added.
 - Unclaimed accounts are **paused after 7 days** and **deleted after 30**.

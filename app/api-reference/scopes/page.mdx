@@ -18,6 +18,10 @@ The alert scopes are separate from the check scopes: a `checks:write` key can't 
 
 API keys created without specifying scopes default to **`checks:read`** only. This means existing keys are read-only and cannot modify your checks.
 
+Only the scopes in the table above are accepted. Creating a key with any other scope name fails.
+
+For [heartbeat checks](/monitoring/heartbeats), the ping token in `url` is shown only to a credential with `checks:write`. Other credentials see `heartbeat://(hidden)`.
+
 ## Scope Requirements by Endpoint
 
 | Endpoint | Method | Required Scope |
