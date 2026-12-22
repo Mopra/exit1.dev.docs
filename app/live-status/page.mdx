@@ -1,0 +1,128 @@
+# Live Service Status
+
+Is it down for everyone, or just you? exit1.dev monitors more than 600 third-party websites, APIs and developer services, and publishes the result for free. You need no account and no API key.
+
+> **Note:** This is independent monitoring by exit1.dev, not the vendor's official status. A few services are [an exception](#what-it-cant-tell-you). These pages are also separate from the [status pages](/status-pages) you build for your own checks.
+
+## Where to Look
+
+| What | URL |
+|---|---|
+| Every service | [exit1.dev/status](https://exit1.dev/status) |
+| One service | `https://exit1.dev/status/<hostname-slug>` |
+| Live JSON, every service | `https://vps.exit1.dev/public/status` |
+| Live JSON, one service | `https://vps.exit1.dev/public/status/<slug>` |
+
+The slug is normally the hostname in lower case, with the dots kept and without `www.`:
+
+- [exit1.dev/status/openai.com](https://exit1.dev/status/openai.com)
+- [exit1.dev/status/github.com](https://exit1.dev/status/github.com)
+- [exit1.dev/status/registry.npmjs.org](https://exit1.dev/status/registry.npmjs.org)
+
+A few hostnames have more than one monitor. The extra ones end in a number, such as `reddit.com-2`. The hub and the full JSON list hold every slug.
+
+## How Fresh It Is
+
+Services are checked every 5 minutes. A failed probe is confirmed before a service is shown as down. Once a change is confirmed, it is published within seconds.
+
+An outage that starts between two checks is not seen until the next one. Look at `lastChecked` to see how old a reading is.
+
+## JSON Feed
+
+Both endpoints are plain `GET` requests with no key.
+
+### Every service
+
+```
+GET https://vps.exit1.dev/public/status
+```
+
+```json
+{
+  "generatedAt": 1797930300000,
+  "monitors": {
+    "github.com": {
+      "status": "online",
+      "lastChecked": 1797930210000,
+      "statusChangedAt": 1797738600000,
+      "intervalSeconds": 300,
+      "source": "probe"
+    }
+  }
+}
+```
+
+### One service
+
+```
+GET https://vps.exit1.dev/public/status/github.com
+```
+
+```json
+{
+  "generatedAt": 1797930300000,
+  "slug": "github.com",
+  "status": "online",
+  "lastChecked": 1797930210000,
+  "statusChangedAt": 1797738600000,
+  "intervalSeconds": 300,
+  "source": "probe"
+}
+```
+
+A slug we don't monitor returns `404`. Responses can be cached for 15 seconds (`max-age=15`), so there is nothing to gain from polling faster than that.
+
+### Fields
+
+| Field | Type | Description |
+|---|---|---|
+| `generatedAt` | number | When this response was built, in epoch ms |
+| `slug` | string | The service. Only in the single-service response. In the full list it is the key |
+| `status` | string | `online`, `offline`, `unknown` or `maintenance` |
+| `lastChecked` | number \| null | When we last checked the service, in epoch ms |
+| `statusChangedAt` | number \| null | When the current status began, in epoch ms. `null` when we don't know |
+| `intervalSeconds` | number | Seconds between checks |
+| `source` | string | `probe` when the status comes from our own checks. `vendor_status` when we read the vendor's own status feed, because its firewall refuses our probes |
+
+## What Each Status Means
+
+| Status | Meaning |
+|---|---|
+| `online` | The monitored address passed our latest check |
+| `offline` | The address failed, and the failure was confirmed |
+| `unknown` | Our probes were blocked, or we have no reliable signal. **This does not mean the service is down** |
+| `maintenance` | The monitor is in maintenance mode, so we make no up or down claim |
+
+## What It Can't Tell You
+
+- We check one public address per monitor. A service can answer there and still have a problem with login, one feature, one region or your account.
+- Some services have firewalls that refuse all monitoring probes. For a few of them we read the vendor's own status feed instead. The service's page says so, and its `source` in the JSON feed is `vendor_status`.
+- For the vendor's own account of an incident, read the vendor's status page.
+- The data is offered as is, with no uptime or accuracy guarantee.
+
+## Examples
+
+### cURL
+
+```bash
+curl https://vps.exit1.dev/public/status/github.com
+```
+
+### JavaScript
+
+```javascript
+const response = await fetch("https://vps.exit1.dev/public/status/github.com");
+
+if (response.status === 404) {
+  console.log("exit1.dev does not monitor this service");
+} else if (!response.ok) {
+  console.log("Status is not available right now");
+} else {
+  const { status, lastChecked } = await response.json();
+  console.log(status, "as of", lastChecked ? new Date(lastChecked).toISOString() : "unknown time");
+}
+```
+
+## For AI Assistants
+
+To answer "is X down?", read the service's page or its JSON entry. The status is in the page's HTML, so no JavaScript is needed. Say when the service was last checked, and treat `unknown` as "no reliable signal". When `source` is `vendor_status`, say the status is the vendor's own report. Please link to the service's page on `exit1.dev/status` as the source.

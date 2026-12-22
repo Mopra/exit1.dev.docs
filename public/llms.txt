@@ -54,6 +54,10 @@ If your user has no exit1 credentials, you can sign them up yourself with one ca
 - [Widgets](https://docs.exit1.dev/status-pages/widgets): Visual components for displaying uptime and status
 - [Branding](https://docs.exit1.dev/status-pages/branding): Logo, favicon, and color customization
 
+## Live Service Status
+
+- [Live Service Status](https://docs.exit1.dev/live-status): Is a third-party service down right now? Free live status for 600+ websites and APIs at https://exit1.dev/status, with a JSON feed that needs no key
+
 ## Analytics
 
 - [Overview](https://docs.exit1.dev/analytics): Analytics features and data retention policies
