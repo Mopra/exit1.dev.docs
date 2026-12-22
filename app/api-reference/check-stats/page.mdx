@@ -63,8 +63,8 @@ The same fields are returned in single-range mode and for each range in multi-ra
 | `onlineChecks` | number | Results with status `online` |
 | `offlineChecks` | number | Confirmed `offline` results, excluding results recorded during maintenance |
 | `uptimePercentage` | number | Time-weighted uptime: `onlineDurationMs / totalDurationMs * 100`. `0` when there is no data |
-| `totalDurationMs` | number | Milliseconds of the window covered by data. Coverage starts at the first result in the window, or at the start of the window if an earlier result exists |
-| `onlineDurationMs` | number | Milliseconds not spent in a confirmed outage. Degraded time and maintenance time count here |
+| `totalDurationMs` | number | Single-range mode: milliseconds of the window covered by data. Coverage starts at the first result in the window, or at the start of the window if an earlier result exists |
+| `onlineDurationMs` | number | Single-range mode: milliseconds not spent in a confirmed outage. Degraded time and maintenance time count here |
 | `offlineDurationMs` | number | Milliseconds spent in a confirmed outage outside maintenance |
 | `responseSampleCount` | number | Results with a recorded response time above 0 |
 | `avgResponseTime` | number | Mean response time in milliseconds (not rounded). `0` when there are no samples |
@@ -130,7 +130,9 @@ You can request up to **5 ranges** per request.
 
 The response is an object keyed by range name. Each entry has the same fields as the [single-range response](#response-fields).
 
-Each range ends at `to` (or now) and starts the range length before it. Ranges longer than one day (`7d`, `30d`, `60d`, `90d`) are computed from daily summaries, so their start snaps to a UTC midnight and can include a few extra hours of data.
+Each range ends at `to` (or now) and starts the range length before it. Uptime and durations cover exactly that window. On the Free plan they reach back 60 days at most. For ranges longer than one day, check counts and response times come from daily summaries: they start at a UTC midnight, so they can include a few extra hours, and they reach back about 60 days.
+
+In multi-range mode the durations only hold measured time. Maintenance, probes blocked by a firewall, paused time and time without data are left out of `onlineDurationMs`, `offlineDurationMs` and `totalDurationMs`. If nothing was measured, `uptimePercentage` and `totalDurationMs` are both `0`.
 
 Results for requests without `to` may be cached for up to an hour.
 
