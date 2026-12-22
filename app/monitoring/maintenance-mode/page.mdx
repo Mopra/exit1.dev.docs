@@ -54,7 +54,7 @@ Set a repeating maintenance window on specific days of the week. The check autom
 | SSL certificate alerts | Suppressed | Active |
 | Domain expiry alerts | Suppressed | Active |
 | Downtime counter | Not incremented | Incremented |
-| Uptime % calculation | Counts as uptime | Reflects actual status |
+| Uptime % calculation | Not counted as downtime | Reflects actual status |
 | Consecutive failure/success counters | Frozen | Updated |
 | Log entries | Maintenance start/end logged | Normal events logged |
 | BigQuery history | Tagged with `maintenance: true` | Normal |
@@ -169,7 +169,7 @@ Active maintenance windows continue to function and will auto-expire normally. Y
 The check scheduler runs every ~2 minutes per region. In the worst case, maintenance may expire up to 2 minutes after the configured end time. The first check after expiry acts as the verification check.
 
 **Does maintenance affect my uptime percentage?**
-No. Maintenance periods count as uptime in all uptime calculations. This is intentional. Planned maintenance is a good operational practice, not downtime.
+No. Maintenance periods are never counted as downtime. This is intentional. Planned maintenance is a good operational practice, not downtime.
 
 **Can I extend an active maintenance window?**
 Not directly. Exit maintenance and re-enter with a new duration. Extending in-place is planned for a future release.
