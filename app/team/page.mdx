@@ -2,6 +2,8 @@
 
 On the **Pro** plan you can invite up to 10 teammates into your account. Each person signs in with their own login and sees your checks, alerts and status pages. You stay the owner: you pay for the account and you decide who is in it.
 
+To show someone only part of your monitoring, such as a client, [share chosen folders](#share-only-some-folders) instead.
+
 ## Roles
 
 | Role | What they can do |
@@ -14,14 +16,63 @@ Only the owner can invite people, change roles and remove members. Billing alway
 ## Invite a teammate
 
 1. Click **Team** in the left sidebar, or go to [app.exit1.dev/team](https://app.exit1.dev/team).
-2. Under **Invite a teammate**, enter their email and pick a role.
-3. Click **Send invite**.
+2. Under **Invite a teammate**, keep **Whole account** selected.
+3. Enter their email and pick a role.
+4. Click **Send invite**.
 
 They get an email with an **Accept invite** button. The invite works for 14 days. If the email doesn't arrive, click **Copy link** next to the pending invite and send the link yourself.
 
 Invites count toward your 10 seats until they are accepted, cancelled or expire. To free a seat, click **Cancel** on a pending invite or remove a member.
 
+## Share only some folders
+
+You can let someone look at the checks in chosen folders and nothing else. They can't change anything. Like the rest of Team, this needs the **Pro** plan. The person you invite can be on any plan, including Free.
+
+1. Click **Team** in the left sidebar.
+2. Under **Invite a teammate**, select **Only these folders, view only**.
+3. Tick one or more folders. Only folders with checks in them are listed.
+4. Enter their email and click **Send invite**.
+
+They open the link in the email, sign in with the address you invited and click **Accept**. The checks then show up under **Shared with me** in their left sidebar. The invite works for 14 days.
+
+Each person takes one of your 10 seats, just like a teammate, and so does an open invite. One person has either whole account access or folder access, never both.
+
+### What they see
+
+For each check in the shared folders:
+
+- Name, address, folder and status
+- Response time and when it was last checked
+- A short error when the check is down, such as "Timed out" or "HTTP 503"
+- The last 7 days, hour by hour, when they open the check
+
+The page updates every 5 minutes, or every 15 minutes when more than 200 checks are shared. **Refresh** updates it right away.
+
+### What stays hidden
+
+- Logins, query strings and anything that looks like a token are left out of addresses and names. A hidden part shows as `[hidden]`.
+- The full error text and what your server answered.
+- Checks outside the shared folders, and everything else in your account: alert settings, status pages, logs, API keys, team and billing.
+
+They don't get alerts, and they can't use the API or MCP on your account.
+
+### How folders decide access
+
+- **Subfolders are included.** Sharing `Clients` also shares `Clients/Acme`.
+- **Moving a check into a shared folder shares it**, including its history from before the move, up to 7 days back.
+- **Moving a check out** ends access to it.
+- **Renaming a shared folder ends the access**, and so does renaming a folder above it. The access follows the folder name, so remove the person and invite them again with the new name. If you later put checks in a folder with the old name, a person you didn't remove can see those.
+
+### Change or stop sharing
+
+To change which folders someone sees, remove them and send a new invite.
+
+To stop sharing, click the remove button next to their name under **Members**, then **Stop sharing**. It takes effect right away: they can't load your checks again. They can also leave on their own with **Leave** on the **Shared with me** page.
+
 ## Accept an invite
+
+These steps are for whole account invites. For shared folders, see [above](#share-only-some-folders).
+
 
 1. Open the link in the invite email.
 2. Sign in, or create a free account, with **the same email address the invite was sent to**.
@@ -57,6 +108,8 @@ Teammates can create [API keys](/api-reference/authentication) and connect AI ag
 ## If the owner leaves Pro
 
 Teams are a Pro feature. If the owner downgrades, teammates lose access to the account until the owner is back on Pro. Memberships are kept, so nobody needs to be invited again after re-subscribing. API keys and agent connections teammates created stop working while the account is off Pro.
+
+Shared folders pause in the same way. **Shared with me** says the sharing is paused, and the checks come back when the owner is on Pro again.
 
 ## Who gets alerts
 

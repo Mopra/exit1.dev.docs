@@ -34,22 +34,50 @@ Import checks from a JSON file with an array of check objects:
 
 Select multiple checks in the dashboard table view to perform bulk actions:
 
-- **Pause** - Pause all selected checks
-- **Resume** - Resume all selected checks
+- **Edit Settings** - Open the bulk edit modal
+- **Enable** - Resume all selected checks
+- **Disable** - Pause all selected checks
+- **Enter Maintenance** and **Exit Maintenance** - Start or end [maintenance](/monitoring/maintenance-mode) (**Nano** and **Pro**)
+- **Move to Folder** - Move selected checks to a folder
 - **Delete** - Delete all selected checks
-- **Move to folder** - Move selected checks to a folder
-- **Edit** - Open the bulk edit modal
+
+Selecting checks needs a wider screen, so it isn't available on a phone.
 
 ## Bulk Edit Modal
 
 The bulk edit modal lets you update settings across multiple checks at once:
 
-- **Check interval** - Change the interval for all selected checks
-- **Region** - Change the region for all selected checks
-- **Consecutive failures** - Update the failure threshold
-- **Alert settings** - Modify alert recipients
+- **Check Interval** - How often the checks run
+- **Re-check on Failure** - Check again before calling a check down
+- **Retries Before Offline** - How many failures it takes
+- **Expected Status Codes** - Which answers count as up
+- **Region** - Where the checks run from (**Nano** and **Pro**, see [below](#change-region-for-many-checks))
+- **Notification Timezone** - The timezone used in alerts
+- **Domain Alert Thresholds** - When to warn before a domain expires
+- **Severity** - How urgent the alerts are
 
-Only the fields you change will be updated; other settings remain unchanged.
+Only the options you tick are applied. Other settings stay as they are.
+
+## Change Region for Many Checks
+
+On **Nano** and **Pro** you can move many checks between Frankfurt and Boston at once. On Free and Indie, checks always run from Frankfurt.
+
+1. Select the checks in the table view.
+2. Click **Edit Settings**.
+3. Tick **Region** and choose **Europe eu-1, Frankfurt, DE** or **America us-1, Boston, US**.
+4. Read the summary. It says how many checks will move, how many are already there and which ones can't move.
+5. Click **Apply**.
+
+The history of each check is kept. The live chart starts over in the new region. Response times can change, because the distance to your server is different.
+
+**These checks can't move**, and stay as they are:
+
+- **Domain-only checks**: there is no uptime check to move.
+- **[Heartbeats](/monitoring/heartbeats)**: your server contacts us, so they aren't checked from a region.
+
+If some checks fail to update, the others still move and a message names the first few that failed. Click **Apply** again to retry only the ones that are left.
+
+Does a firewall protect your sites? Allow the [addresses of both regions](/monitoring/check-regions#ip-addresses-to-allow) before you move.
 
 ## Folder Management
 
