@@ -37,7 +37,7 @@ A `403` is normally accepted as up, because a login wall still proves the server
 Blocked by Cloudflare firewall (HTTP 403): the monitor never reached your origin server.
 ```
 
-The fix is to allow the monitor through, using one of the options below. Blocks can also be based on country or network rather than user agent, in which case switching the check to another region or allowing the monitor's IP addresses is the answer.
+The fix is to allow the monitor through, using one of the options below. Blocks can also be based on country or network rather than user agent, in which case allowing [our IP addresses](/monitoring/check-regions#ip-addresses-to-allow) is the answer. Allow both regions, because the other region confirms a failure.
 
 ## Changing the User Agent
 
@@ -94,7 +94,18 @@ See [API Checks](/monitoring/api-checks) for more details on custom headers and 
 
 ## Whitelisting exit1.dev
 
-If you prefer to keep the default user agent and whitelist it instead:
+You can allow our IP addresses, our user agent, or both. IP addresses are safer, because anyone can send the same user agent.
+
+### IP addresses
+
+| Region | IPv4 | IPv6 |
+|---|---|---|
+| Frankfurt | `187.77.85.132` | `2a02:4780:79:2ec9::1` |
+| Boston | `177.7.34.19` | `2a02:4780:75:77f5::1` |
+
+Allow both regions, whichever one your check runs from. See [Check Regions](/monitoring/check-regions#ip-addresses-to-allow).
+
+The examples below allow the default user agent.
 
 ### Cloudflare
 

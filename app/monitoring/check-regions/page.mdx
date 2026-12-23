@@ -1,38 +1,65 @@
 # Check Regions
 
-exit1.dev runs monitoring checks from multiple geographic regions to provide global coverage.
+exit1.dev checks your sites from two regions: Frankfurt and Boston. Each check has one home region. When a check fails, the other region tests the same address to confirm the failure.
 
 ## Available Regions
 
 | Region | Location | Identifier |
 |---|---|---|
-| US Central | United States (Central) | `us-central` |
-| Europe West | Western Europe | `eu-west` |
-| Asia Southeast | Southeast Asia | `asia-southeast` |
+| Europe | Frankfurt, Germany | `vps-eu-1` |
+| America | Boston, United States | `vps-us-1` |
 
 ## Region Selection
 
-### Auto Assignment
-When set to **Auto**, exit1.dev selects the region automatically. This is the default setting and is recommended for most use cases.
+- **Free** and **Indie**: checks run from Frankfurt.
+- **Nano** and **Pro**: pick Frankfurt or Boston for each check. Frankfurt is the default.
 
-### Manual Override
-You can manually select a specific region for each check. This is useful when:
+Choosing a region is useful when:
 
-- You want to monitor from a region close to your users
+- You want to monitor from the region closest to your users
 - You're testing region-specific content delivery
-- You need consistent results from a single location
 
-## Multi-Region Monitoring
+## How the Two Regions Work Together
 
-Each check runs from one region at a time. The region determines:
+1. Your check runs from its home region on its normal schedule.
+2. If it fails, the other region tests the same address before you get an alert.
+3. If the other region can reach it, the failure is ignored.
+
+This is on by default for every plan. See [Peer Confirmation](/alerting/peer-confirmation) for the details and how to turn it off for a check.
+
+## IP Addresses to Allow
+
+If a firewall, WAF or hosting provider blocks unknown traffic, allow these addresses:
+
+| Region | IPv4 | IPv6 |
+|---|---|---|
+| Frankfurt | `187.77.85.132` | `2a02:4780:79:2ec9::1` |
+| Boston | `177.7.34.19` | `2a02:4780:75:77f5::1` |
+
+**Allow both regions, whichever one your check runs from.** If only the home region gets through, the other region can't confirm failures correctly. A block can then look like an outage.
+
+We normally connect over IPv4. We can use IPv6 when your site has no IPv4 address, or when IPv4 is slow to connect. Allow the IPv6 addresses too if your site is reachable over IPv6.
+
+[Heartbeats](/monitoring/heartbeats) work the other way around: your job contacts us, so there is nothing to allow.
+
+### User agent
+
+HTTP and HTTPS checks send this user agent, unless you set your own:
+
+```
+Exit1-Website-Monitor/1.0
+```
+
+Anyone can send the same user agent, so allowing the IP addresses is safer. See [Request Headers & User Agent](/monitoring/request-headers#whitelisting-exit1dev) for firewall examples.
+
+## What the Home Region Affects
 
 - **Network path** - The route between the monitoring server and your endpoint
-- **Latency baseline** - Expected response times vary by geographic distance
+- **Response times** - Expected values vary by geographic distance
 - **DNS resolution** - DNS may return different results based on region (GeoDNS)
 
 ## Best Practices
 
-- Use **Auto** for general monitoring
-- Select a specific region when testing regional performance
-- Consider creating separate checks for different regions if global coverage is critical
-- Account for geographic distance when setting response time expectations
+- Pick the region closest to your users
+- To compare response times from Frankfurt and Boston, create one check in each region (**Nano** and **Pro**)
+- Account for geographic distance when setting response time limits

@@ -65,7 +65,7 @@ Additionally, each check enriches results with geographic metadata including cou
 ## Limitations
 
 - ICMP checks only verify network reachability, not application-level health
-- Some hosts and firewalls block ICMP traffic, which would cause false-negative results
+- Some hosts and firewalls block ICMP traffic, which would cause false-negative results. If you can, [allow our IP addresses](/monitoring/check-regions#ip-addresses-to-allow)
 - Response validation is not available for ICMP checks
 - SSL monitoring is not applicable to ICMP checks
 - Only one ICMP packet is sent per check (no multi-packet loss analysis)

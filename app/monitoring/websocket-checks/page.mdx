@@ -64,7 +64,7 @@ For WSS endpoints, SSL certificate details are also captured including issuer, v
 - **Monitor WSS endpoints in production** - Always use `wss://` for production WebSocket services. The check validates both the WebSocket handshake and the SSL certificate.
 - **Set appropriate timeout thresholds** - WebSocket handshakes are typically fast (under 500ms). Set response time limits based on your baseline performance.
 - **Combine with HTTP checks** - If your WebSocket service also exposes REST endpoints, monitor both to distinguish between WebSocket-specific and general application issues.
-- **Monitor from relevant regions** - Choose monitoring regions close to your users to measure realistic connection times.
+- **Monitor from the closest region** - On Nano and Pro, choose Frankfurt or Boston, whichever is closer to your users, to measure realistic connection times.
 
 ## Limitations
 

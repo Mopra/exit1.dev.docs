@@ -1,6 +1,6 @@
 # exit1.dev
 
-> exit1.dev is a website uptime monitoring platform for developers and teams. It provides HTTP/HTTPS, API, and TCP/UDP monitoring from multiple global regions, SSL certificate tracking, domain expiration alerts, customizable status pages, multi-channel alerting (email, SMS, Slack, Discord, Teams, webhooks), a REST API, and an MCP server. Four plans: Free ($0, 50 monitors, 5-min intervals, API + MCP), Indie ($4/mo, 100 monitors, 1-min intervals), Nano ($9/mo, 250 monitors, 30-sec intervals), and Pro ($24/mo, 1,000 monitors, 15-sec intervals, SMS, Slack/Discord/Teams). API and MCP access are on every plan, including Free.
+> exit1.dev is a website uptime monitoring platform for developers and teams. It provides HTTP/HTTPS, API, and TCP/UDP monitoring from two regions (Frankfurt and Boston), SSL certificate tracking, domain expiration alerts, customizable status pages, multi-channel alerting (email, SMS, Slack, Discord, Teams, webhooks), a REST API, and an MCP server. Four plans: Free ($0, 50 monitors, 5-min intervals, API + MCP), Indie ($4/mo, 100 monitors, 1-min intervals), Nano ($9/mo, 250 monitors, 30-sec intervals), and Pro ($24/mo, 1,000 monitors, 15-sec intervals, SMS, Slack/Discord/Teams). API and MCP access are on every plan, including Free.
 
 - [Website](https://exit1.dev)
 - [Dashboard](https://app.exit1.dev)
@@ -33,7 +33,7 @@ If your user has no exit1 credentials, you can sign them up yourself with one ca
 - [Website Checks](https://docs.exit1.dev/monitoring/website-checks): HTTP/HTTPS endpoint monitoring with status code validation
 - [API Checks](https://docs.exit1.dev/monitoring/api-checks): REST API monitoring with custom methods, headers, and request bodies
 - [TCP/UDP Checks](https://docs.exit1.dev/monitoring/tcp-udp-checks): Socket-level monitoring for databases, mail servers, and non-HTTP services
-- [Check Regions](https://docs.exit1.dev/monitoring/check-regions): Multi-region monitoring from US Central, Europe West, and Asia Southeast
+- [Check Regions](https://docs.exit1.dev/monitoring/check-regions): Monitoring from Frankfurt and Boston, how the other region confirms a failure, and the IP addresses to allow in a firewall
 - [Check Intervals](https://docs.exit1.dev/monitoring/check-intervals): Configurable check frequency from 1 to 5 minutes depending on plan
 - [Response Validation](https://docs.exit1.dev/monitoring/response-validation): JSONPath and text-based response body validation
 - [SSL Monitoring](https://docs.exit1.dev/monitoring/ssl-monitoring): Automatic SSL certificate tracking and expiration alerts, refreshed every 6 hours

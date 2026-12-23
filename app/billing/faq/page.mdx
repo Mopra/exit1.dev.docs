@@ -22,10 +22,10 @@ you can also just stay on it and upgrade when you need more capacity.
 Uptime is calculated based on every check execution. Higher tiers check more frequently. Free runs every 5 minutes (288 data points/day), Indie every minute (1,440/day), Nano every 30 seconds (2,880/day), Pro every 15 seconds (5,760/day).
 
 ### What happens during a network outage at the monitoring region?
-If a monitoring region experiences issues, checks may be delayed. exit1.dev runs from Google Cloud infrastructure for high availability.
+Checks run from Frankfurt and Boston. If one of these regions has problems, the checks that run from it may be delayed.
 
 ### Can I monitor internal/private endpoints?
-exit1.dev monitors endpoints that are publicly accessible from the internet. Internal endpoints behind firewalls are not supported.
+exit1.dev monitors endpoints that are publicly accessible from the internet. Internal endpoints that can't be reached from the internet are not supported. If a public endpoint only accepts known addresses, [allow our IP addresses](/monitoring/check-regions#ip-addresses-to-allow).
 
 ## Alerting
 
