@@ -28,7 +28,7 @@ Enter maintenance right now for a fixed duration. Best for ad-hoc maintenance or
 
 ### Scheduled (one-time)
 
-Set a future maintenance window. The check enters and exits maintenance by itself, on its first run after each time you set (see [Timing](#timing)). Best for planned deployments or change windows.
+Set a future maintenance window. The check enters and exits maintenance by itself, within about a minute of the times you set (see [Timing](#timing)). Best for planned deployments or change windows.
 
 **Durations**: 5 minutes up to 4 hours. Pick a date, time, and duration.
 
@@ -81,21 +81,17 @@ These fields are **frozen** during maintenance:
 The first run after maintenance is the verification check. It finds the real status and fires any necessary alerts if the service didn't come back up.
 
 - **You exit early**: the verification check runs right away.
-- **The window ends by itself**: the verification check is the check's next normal run.
+- **The window ends by itself**: the verification check runs within about a minute of the end time.
 
 ### Timing
 
-Alerts and the check's own status change over when the check runs, not on the minute. A window starts on the first run after its start time and ends on the first run after its end time. **Now** is the exception: it starts right away.
+The check runs when a window starts and when it ends, whatever its [check interval](/monitoring/check-intervals). Alerts and the check's own status normally change over within about a minute of the times you set. **Now** starts right away.
 
-How late that is depends on the [check interval](/monitoring/check-intervals):
+Until the run at the end of the window, the app still shows the check in maintenance. To end it sooner, click **Exit Maintenance**.
 
-- **Runs every minute**: about a minute late at most.
-- **Runs every hour**: up to about an hour late.
-- **Runs once a day**: up to about a day late. If the check doesn't run during the window at all, it never enters maintenance.
+[Heartbeats](/monitoring/heartbeats) are the exception. They change over at their next normal evaluation, so a heartbeat with a long interval can be late or miss a short window.
 
-Until the first run after the end time, the app still shows the check in maintenance and SSL certificate alerts stay suppressed. To end it sooner, click **Exit Maintenance**.
-
-Status pages and badges don't wait for the check to run. They follow the start and end times you set.
+Status pages and badges follow the start and end times you set. Badges can lag by several minutes because they are cached.
 
 ---
 
@@ -180,7 +176,7 @@ The `maintenanceMode` field is included in the check response when using the exi
 }
 ```
 
-The field changes when the check runs, so it can lag behind the window (see [Timing](#timing)).
+The field changes when the check runs, normally within about a minute of the window's start or end (see [Timing](#timing)).
 
 This is read-only. API-triggered maintenance toggle is planned for a future release.
 
@@ -198,7 +194,7 @@ The offline status is frozen. When maintenance ends, the verification check dete
 Current maintenance ends, and your scheduled and recurring windows are removed. You can set up new ones when you upgrade again.
 
 **How accurate is the auto-expiry timing?**
-It depends on how often the check runs. Maintenance ends on the first run after the end time, so a check that runs every hour can stay in maintenance for up to about an hour longer. Status pages and badges switch back at the end time. See [Timing](#timing).
+Normally within about a minute of the end time, also for checks that run rarely. Heartbeats can take longer. See [Timing](#timing).
 
 **Can visitors see the reason I enter?**
 No. Status pages show which checks are affected and when, never the reason. To tell visitors more, [post an incident](/status-pages/incidents) or add a [Text widget](/status-pages/widgets).
