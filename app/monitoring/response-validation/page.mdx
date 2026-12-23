@@ -79,7 +79,10 @@ Fail the check if any of the listed strings appear in the response body, for exa
 - Response validation is only available for website and API checks (not TCP/UDP)
 - JSONPath validation requires the response to be valid JSON
 - Text containment and must-not-contain are case-insensitive
-- The full response body is available for validation (no size limit on the validation itself)
+- **Only the first 8 KB (8,192 bytes) of the response is read.** This applies to text and JSONPath validation:
+  - Text further down the page is not found. With text containment, the check fails. With must not contain, the text is missed.
+  - A JSON response over 8 KB is cut off, so it is not valid JSON and JSONPath validation fails.
+  - On HTML pages, pick text near the top of the page source, such as the page title
 
 ## Best Practices
 
