@@ -1,6 +1,6 @@
 # Heartbeat Checks
 
-Heartbeat checks invert the usual monitoring model: instead of exit1.dev probing your service, your service pings exit1.dev on a schedule. If the ping doesn't arrive within the expected interval, the check is marked **DOWN** and an alert fires.
+Heartbeat checks invert the usual monitoring model: instead of exit1.dev probing your service, your service pings exit1.dev on a schedule. If the pings stop, the check is marked **DOWN** and an alert fires. See [how late the alert can come](#how-late-the-alert-can-come).
 
 This is the right tool for catching silent failures in code that has no public endpoint to probe.
 
@@ -22,14 +22,18 @@ Give the check a descriptive name (e.g. "Nightly Postgres Backup"). Heartbeat ch
 
 ### Check Frequency
 
-The interval defines how often your job is expected to ping. If no ping arrives within one full interval, the check goes DOWN.
+The interval defines how often your job is expected to ping. It is also how often exit1 looks, so the alert comes some time after the interval has passed. See [how late the alert can come](#how-late-the-alert-can-come).
+
+The app has steps from 15 seconds to 24 hours: 1, 2, 3, 6, 8, 12 and 24 hours for slower jobs. The [API](/api-reference/create-check) takes any number of minutes in `checkFrequency`, for example 70 minutes. For a weekly job, 11520 minutes (8 days) works, but the alert can then come up to 18 days after the last ping, and its uptime reports show days without data.
+
+The fastest interval depends on your plan:
 
 - **Free**: minimum 5-minute intervals
 - **Indie**: minimum 1-minute intervals
 - **Nano**: minimum 30-second intervals
 - **Pro**: minimum 15-second intervals
 
-Pick an interval that matches your job's actual cadence. For a job that runs every hour, a 60-minute interval works, but consider going slightly longer (e.g. 70 minutes) to absorb normal runtime variance without false alerts.
+Pick an interval that matches your job's actual cadence. For a job that runs every hour, a 1 hour interval works, but consider going slightly longer (e.g. 70 minutes, through the API) to absorb normal runtime variance without false alerts.
 
 ## The Ping URL
 
@@ -149,6 +153,28 @@ requests.post(PING_URL, json={
 5. If the elapsed time exceeds the interval, the check is **DOWN** and the [alert pipeline](/alerting) fires
 6. Until the first ping is ever received, the check stays in its initial state and does not alert
 
+## How Late the Alert Can Come
+
+exit1 looks at a heartbeat once per interval, give or take 20%. The check is late when more than one interval has passed since the last ping. A look just before that moment still says UP, and the next one can be 1.2 intervals away. Then the check is confirmed with a few quick looks, about 90 seconds in total by default.
+
+So the alert comes between 1 and 2.2 intervals after the last ping:
+
+| Interval | Earliest alert | Latest alert |
+|---|---|---|
+| 5 minutes | about 6 minutes | 13 minutes |
+| 1 hour | about 1 hour | 2 hours 14 minutes |
+| 2 hours | about 2 hours | 4.5 hours |
+| 6 hours | about 6 hours | 13.5 hours |
+| 12 hours | about 12 hours | 26.5 hours |
+| 24 hours | about 24 hours | 53 hours |
+
+Two things follow from this:
+
+- **One skipped run can go unnoticed.** If the job skips a run and the next one pings again, exit1 may not have looked in between. With an interval equal to the job's schedule, that happens for roughly 1 in 20 skipped runs. With a longer interval it happens more often. A job that stops for good is always caught.
+- **The check can stay DOWN after the job is back.** The next look finds the new ping, and that can also be up to 1.2 intervals away. Use **Check now** to update it at once.
+
+There is no grace period setting.
+
 ## Alerting
 
 Heartbeat checks use the same alerting system as every other check type. A missed heartbeat triggers your configured notification channels: email, SMS, WhatsApp, webhooks, Slack, Discord, and more. See [Alerting](/alerting) for full notification configuration.
@@ -156,7 +182,7 @@ Heartbeat checks use the same alerting system as every other check type. A misse
 ## Best Practices
 
 - **Only ping on success.** Use shell `&&`, try/catch, or `if: success()` so the ping is skipped when the job fails. That's the whole point: a missed ping is the signal.
-- **Pick an interval slightly longer than your job's worst-case runtime.** A job that usually finishes in 5 minutes but occasionally takes 12 should use at least a 15-minute heartbeat to avoid false alerts.
+- **Pick an interval slightly longer than your job's worst-case runtime.** A job that usually finishes in 5 minutes but occasionally takes 12 should use at least a 15-minute heartbeat to avoid false alerts. For a slow job, weigh this against [how late the alert can come](#how-late-the-alert-can-come).
 - **Treat the ping URL as a secret.** Store it in your secrets manager or env vars, not in committed code.
 - **Use metadata for visibility.** Sending `duration` and `message` makes the check history far more useful when debugging.
 - **Combine with maintenance mode.** Planning downtime for a job? Toggle [Maintenance Mode](/monitoring/maintenance-mode) so the missed heartbeat doesn't page anyone.
