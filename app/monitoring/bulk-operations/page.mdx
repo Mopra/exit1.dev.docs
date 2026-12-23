@@ -4,31 +4,97 @@ exit1.dev provides tools for managing multiple checks at once.
 
 ## Import
 
-### CSV Import
-Import checks from a CSV file with the following columns:
+On the **Checks** page, click **Bulk Import**. You can paste a list of addresses, use a CSV file, or move your monitors from UptimeRobot. Bulk import is on every plan.
 
-- **name** (required) - Check name
-- **url** (required) - URL or host to monitor
-- **type** - Check type (website, api, tcp, udp)
-- **method** - HTTP method (GET, POST, etc.)
-- **interval** - Check interval in minutes
-- **expected_status** - Expected HTTP status code
-- **region** - Check region
+An import can't go over the number of checks on your plan, and you can add up to 500 checks a day. An address you already have a check for is skipped. New checks run from Frankfurt.
 
-### JSON Import
-Import checks from a JSON file with an array of check objects:
+### Paste a List
 
-```json
-[
-  {
-    "name": "Production Website",
-    "url": "https://example.com",
-    "type": "website",
-    "method": "GET",
-    "expectedStatus": 200
-  }
-]
+1. Choose the **Check Type**.
+2. Paste one address per line in the **URLs** tab. To name a check, add a comma and the name.
+3. Read the preview. It shows what will be made, and which rows can't be imported and why.
+4. Click **Import**.
+
+```text
+db.example.com:5432
+redis.example.com:6379, Redis
 ```
+
+How to write the address depends on the type:
+
+| Type | Address | Example |
+|------|---------|---------|
+| Website, API Endpoint, Redirect | A URL. `https://` is added when you leave it out | `example.com/health` |
+| TCP Port, UDP Port | Host and port | `db.example.com:5432` |
+| Ping | Host name or IPv4 address | `8.8.8.8` |
+| WebSocket | A URL. `wss://` is added when you leave it out | `ws.example.com/feed` |
+
+An address that starts with `tcp://`, `udp://`, `ping://`, `ws://` or `wss://` always gets that type. An IPv6 address without a host name can't be imported for TCP, ping or WebSocket.
+
+### CSV Import
+
+Open the **CSV Upload** tab and choose a file, or paste the content. **Download Template** gives you a file with the right columns for the type you chose. The first row holds the column names. Commas, semicolons and tabs all work as separators.
+
+Only `url` is required:
+
+| Column | What it holds |
+|--------|---------------|
+| `url` | The address, written as in the table above |
+| `name` | The name of the check. Left out, the host name is used |
+| `type` | `website`, `rest_endpoint`, `redirect`, `tcp`, `udp`, `ping` or `websocket`. Left out, the type you chose in the dialog is used |
+| `check_frequency` | Whole minutes between checks. Left out, it is 5 |
+| `down_confirmation_attempts` | How many failures before the check counts as down, 1 to 99 |
+| `response_time_limit` | Slowest answer you accept, in milliseconds, up to 30000 |
+
+These columns are for websites, API endpoints and redirects:
+
+| Column | What it holds |
+|--------|---------------|
+| `http_method` | `GET`, `POST`, `PUT`, `PATCH`, `DELETE` or `HEAD` |
+| `expected_status_codes` | Codes that count as up, with a semicolon between them: `200;301`. In a file separated by semicolons, put quotes around them |
+| `request_headers` | A JSON object, like `{"Authorization":"Bearer TOKEN"}` |
+| `request_body` | The body to send. For API endpoints it must be JSON |
+| `cache_control_no_cache` | `true` or `false` |
+| `response_contains_text` | Text the answer must hold. Put a vertical bar between several texts |
+| `response_json_path` | A path in a JSON answer, like `$.status` |
+| `response_expected_value` | The value expected at that path |
+| `redirect_expected_target` | Where a redirect should lead |
+| `redirect_match_mode` | `contains` or `exact` |
+
+```csv
+name,url,type,check_frequency
+Production Website,https://example.com,website,5
+Database,db.example.com:5432,tcp,5
+Office Router,router.example.com,ping,5
+```
+
+DNS checks, [heartbeats](/monitoring/heartbeats) and domain checks can't be imported from a CSV. JSON files can't be imported either. To create checks from JSON, use the [API](/api-reference/create-check).
+
+### Move from UptimeRobot
+
+1. In UptimeRobot, open **Integrations**, find the API section and create a **read-only** API key.
+2. In exit1.dev, open **Bulk Import** and choose **From UptimeRobot**.
+3. Paste the key and click **Show my monitors**.
+4. Choose the monitors to bring. Each one shows its type, its interval and what is different here.
+5. Click **Import**.
+
+Your browser sends the key to UptimeRobot only, and we never store it. Nothing changes in your UptimeRobot account.
+
+What comes over:
+
+- **Website, API, ping, port and UDP monitors**, with their name and interval. If the interval is faster than your plan allows, the fastest on your plan is used.
+- **Keyword monitors**, as a website check. The keyword rule is not copied.
+- **For websites and APIs**: status codes, custom headers and basic login.
+
+What doesn't:
+
+- DNS, heartbeat, website change and third party monitors. The list says why for each one.
+- History, alert contacts, tags, groups, status pages and maintenance windows.
+- Rules for JSON answers and slow response alerts.
+
+Paused monitors are not ticked from the start, because an imported check starts running.
+
+UptimeRobot's filled-in bulk upload template works too. Choose it as a file in the **CSV Upload** tab.
 
 ## Multi-Select
 
@@ -90,7 +156,7 @@ Folders help organize your checks:
 
 ## Best Practices
 
-- Use CSV/JSON import when setting up monitoring for many endpoints
+- Use bulk import when setting up monitoring for many endpoints
 - Organize checks into folders by project, environment, or team
 - Use multi-select for quick bulk operations
 - Review changes before confirming bulk edits
