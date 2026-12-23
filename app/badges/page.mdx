@@ -27,9 +27,11 @@ Shows the real-time state of a check.
 
 - **Online**: green badge
 - **Offline**: red badge
-- **Maintenance**: amber badge
+- **Maintenance**: amber badge, shown during a [maintenance window](/monitoring/maintenance-mode)
 - **Paused**: gray badge
 - **Unknown**: gray badge (check deleted or invalid)
+
+The badge follows the start and end times of the window, also for checks that run rarely. It can be about 5 minutes behind because badges are cached.
 
 ### Uptime
 

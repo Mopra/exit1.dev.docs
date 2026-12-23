@@ -11,6 +11,7 @@ Status pages let you communicate the availability of your services to your users
 | Custom Branding | Basic | Full | Full | Full |
 | Widgets | All | All | All | All |
 | Incidents | Yes | Yes | Yes | Yes |
+| [Maintenance windows](/monitoring/maintenance-mode) | No | No | Yes | Yes |
 | [Custom domain](/status-pages/custom-domain) | No | No | No | Up to 10 |
 
 ## How Status Pages Work
@@ -21,6 +22,22 @@ A status page displays the real-time status of your selected monitoring checks. 
 
 - **Public** - Accessible to anyone with the URL. Ideal for customer-facing status pages.
 - **Private** - Requires authentication to view. Useful for internal team dashboards.
+
+## Maintenance
+
+When a check on the page is in [maintenance mode](/monitoring/maintenance-mode) (**Nano** and **Pro**), visitors see that the work is planned. There is nothing to set up on the status page.
+
+- **In progress**: the check shows **Under maintenance**, and a notice above the checks says when it is expected to end.
+- **Scheduled window**: listed as **Upcoming maintenance** as soon as you schedule it, with its start and end time.
+- **Recurring window**: the next one is listed from 24 hours before it starts.
+
+Checks that share the same window are listed together. Times are shown in the visitor's own timezone.
+
+The headline says **Under maintenance** when every check is in maintenance, and **Some systems are under maintenance** when only some are. An outage or a degraded check comes first: if another check is down, the headline shows the outage.
+
+**The reason you enter for a window is never shown to visitors.** To explain the work, [post an incident](/status-pages/incidents) or add a [Text widget](/status-pages/widgets).
+
+The page follows the start and end times you set. A page that is already open catches up within a few minutes.
 
 ## Components
 

@@ -7,6 +7,9 @@ Widgets are visual components that display monitoring data on your status pages.
 ### Timeline Widget
 Displays a chronological timeline of status changes for your checks. Shows when checks went down and when they recovered.
 
+### Status Widget
+Shows the live status of one check or a group of checks.
+
 ### Uptime Widget
 Shows the uptime percentage for each check over a configurable time period. Displays a visual bar chart of availability.
 
@@ -20,7 +23,18 @@ Shows total downtime for each check over a selected period. Useful for SLA repor
 Displays a geographic map showing the monitoring regions and their status. Provides a visual overview of global availability.
 
 ### Text Widget
-A free-form text block that you can use to add custom messages, maintenance notices, or supplementary information to your status page.
+A free-form text block that you can use to add custom messages or supplementary information to your status page, such as the reason for planned maintenance.
+
+## Widgets During Maintenance
+
+When a check is in [maintenance mode](/monitoring/maintenance-mode) (**Nano** and **Pro**), the widgets follow it:
+
+- **Status**: shows **Under Maintenance**. For a group, it shows how many checks are in maintenance.
+- **Timeline**: the current status shows **Maintenance**.
+
+If another check in the same widget is offline, the widget shows that instead.
+
+You don't need a widget to announce planned work. The page lists current and upcoming maintenance above the widgets by itself. See [Maintenance on status pages](/status-pages#maintenance).
 
 ## Widget Configuration
 
