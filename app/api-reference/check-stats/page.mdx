@@ -130,7 +130,7 @@ You can request up to **5 ranges** per request.
 
 The response is an object keyed by range name. Each entry has the same fields as the [single-range response](#response-fields).
 
-Each range ends at `to` (or now) and starts the range length before it. Uptime and durations cover exactly that window. On the Free plan they reach back 60 days at most. For ranges longer than one day, check counts and response times come from daily summaries: they start at a UTC midnight, so they can include a few extra hours, and they reach back about 60 days.
+Each range ends at `to` (or now) and starts the range length before it. Uptime and durations cover exactly that window. For ranges longer than one day, check counts and response times come from daily summaries: they start at a UTC midnight, so they can include a few extra hours. On the Free plan, all figures reach back 60 days at most.
 
 In multi-range mode the durations only hold measured time. Maintenance, probes blocked by a firewall, paused time and time without data are left out of `onlineDurationMs`, `offlineDurationMs` and `totalDurationMs`. If nothing was measured, `uptimePercentage` and `totalDurationMs` are both `0`.
 
