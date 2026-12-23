@@ -22,7 +22,7 @@ The ladder is **monotonic**: every tier is a strict superset of the one below it
 | **SMS alerts** | No | No | No | 25/hr, 50/mo |
 | **WhatsApp alerts** | No | No | No | Yes (shares the SMS budget) |
 | **Webhooks** | 1 | 3 | 10 | 100 |
-| **Slack / Discord / Teams** | Yes | Yes | Yes | Yes |
+| **Slack / Discord / Teams** | Yes, uses the 1 webhook | Yes, each uses a webhook | Yes, each uses a webhook | Yes, each uses a webhook |
 | **API access + MCP** | Yes (1 key) | Yes (3 keys) | Yes (10 keys) | Yes (100 keys) |
 | **DNS record monitoring** | No | Yes | Yes | Yes |
 | **Domain Intelligence** (WHOIS, expiry, DNS) | No | No | Yes | Yes |
@@ -58,8 +58,7 @@ that never runs out, as opposed to the 7-day trial that comes with the paid ones
 
 - 50 monitors, 5-minute intervals
 - Email alerts (50/hr, 300/mo)
-- 1 webhook integration
-- Slack, Discord, and Microsoft Teams alert channels
+- 1 webhook in total, for Slack, Discord, Microsoft Teams or an endpoint of your own
 - 1 API key with MCP access
 - 1 public status page
 - SSL certificate monitoring
@@ -73,7 +72,7 @@ For sites you want watched closely, with your own name on the status page.
 
 - 100 monitors, 1-minute intervals
 - Email alerts (100/hr, 800/mo)
-- 3 webhook integrations
+- 3 webhooks, for Slack, Discord, Microsoft Teams or your own endpoints
 - 3 API keys with MCP access
 - 1 status page with the full drag-and-drop builder, with your logo, colours and layout
 - DNS record monitoring (5-minute minimum interval)

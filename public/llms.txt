@@ -1,6 +1,6 @@
 # exit1.dev
 
-> exit1.dev is a website uptime monitoring platform for developers and teams. It provides HTTP/HTTPS, API, and TCP/UDP monitoring from two regions (Frankfurt and Boston), SSL certificate tracking, domain expiration alerts, customizable status pages, multi-channel alerting (email, SMS, Slack, Discord, Teams, webhooks), a REST API, and an MCP server. Four plans: Free ($0, 50 monitors, 5-min intervals, API + MCP), Indie ($4/mo, 100 monitors, 1-min intervals), Nano ($9/mo, 250 monitors, 30-sec intervals), and Pro ($24/mo, 1,000 monitors, 15-sec intervals, SMS, Slack/Discord/Teams). API and MCP access are on every plan, including Free.
+> exit1.dev is a website uptime monitoring platform for developers and teams. It provides HTTP/HTTPS, API, and TCP/UDP monitoring from two regions (Frankfurt and Boston), SSL certificate tracking, domain expiration alerts, customizable status pages, multi-channel alerting (email, SMS, Slack, Discord, Teams, webhooks), a REST API, and an MCP server. Four plans: Free ($0, 50 monitors, 5-min intervals, API + MCP), Indie ($4/mo, 100 monitors, 1-min intervals), Nano ($9/mo, 250 monitors, 30-sec intervals), and Pro ($24/mo, 1,000 monitors, 15-sec intervals, SMS). API and MCP access are on every plan, including Free. Slack, Discord and Teams alerts are on every plan too, and each one uses a webhook from the plan: 1 in total on Free, 3 on Indie, 10 on Nano, 100 on Pro.
 
 - [Website](https://exit1.dev)
 - [Dashboard](https://app.exit1.dev)

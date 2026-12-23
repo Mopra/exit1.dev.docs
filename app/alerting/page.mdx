@@ -10,9 +10,9 @@ exit1.dev provides multi-channel alerting to keep you informed when your checks 
 | SMS | No | No | No | 25/hr, 50/mo |
 | WhatsApp | No | No | No | Yes (shares the SMS budget) |
 | Webhooks | 1 | 3 | 10 | 100 |
-| Slack | No | No | No | Yes |
-| Discord | No | No | No | Yes |
-| Microsoft Teams | No | No | No | Yes |
+| Slack, Discord, Microsoft Teams | Yes, uses the 1 webhook | Yes, each uses 1 of the 3 | Yes, each uses 1 of the 10 | Yes, each uses 1 of the 100 |
+
+Every Slack, Discord or Teams channel you connect counts as a webhook. Free has one webhook in total, so you can connect one of them, or an endpoint of your own.
 
 The hourly email cap is never smaller than the plan's monitor cap, so a
 provider outage that takes down every monitor at once still sends in full

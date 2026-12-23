@@ -50,6 +50,8 @@ POST /v1/public/alerts/webhooks
 | `webhookType` | string | No | `slack`, `discord`, `teams`, `pumble`, `pagerduty`, `opsgenie`, `pushover` or `generic`. Detected from the URL when left out: Slack, Discord, Teams and Pumble URLs are recognized, anything else is `generic` |
 | `secret` | string | No | Signing secret. When set, each request carries an `X-Exit1-Signature: sha256=<hmac>` header |
 
+All webhook types share your plan's limit: 1 on Free, 3 on Indie, 10 on Nano, 100 on Pro. A Slack, Discord or Teams webhook counts as one.
+
 The new webhook is enabled and gets alerts for all checks. To limit it to some checks or add custom headers, edit it in the dashboard.
 
 **201 Created**
