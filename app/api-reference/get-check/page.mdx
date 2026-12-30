@@ -111,7 +111,7 @@ There is no `uptime` field on the check object. Use [Check Stats](/api-reference
 | `subject` | string | Domain the certificate is issued for |
 | `validFrom` | number | Epoch ms when the certificate became valid |
 | `validTo` | number | Epoch ms when the certificate expires |
-| `daysUntilExpiry` | number | Days left until `validTo` |
+| `daysUntilExpiry` | number | Days left until `validTo`, counted at `lastChecked`. That can be up to about 7 days ago when expiry is far away, so use `validTo` for an exact count |
 | `lastChecked` | number | Epoch ms when the certificate was last inspected |
 | `error` | string | Present when the certificate could not be validated |
 

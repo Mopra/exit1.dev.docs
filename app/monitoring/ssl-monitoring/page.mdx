@@ -30,11 +30,23 @@ Each SSL check verifies:
 
 ## Refresh Cycle
 
-SSL certificate information is refreshed every **6 hours**. This means:
+exit1.dev reads the certificate on the first check. After that, the closer the certificate is to expiry, the more often it is read again. This is the same on every plan:
 
-- Certificate changes are detected within 6 hours
-- Expiration warnings update every 6 hours
-- New certificates are recognized after the next refresh cycle
+| Certificate | Read again |
+|---|---|
+| More than 35 days left | Every 7 days |
+| 8 to 35 days left | Every day |
+| 7 days or less left | Every 6 hours |
+| Expired or not valid yet | Every 6 hours |
+
+What this means for you:
+
+- **A renewed certificate** is noticed within about a day if the old one had 8 to 35 days left, and within about 6 hours if it had 7 days or less. If you renew earlier than that, the dashboard can show the old dates for up to a week.
+- **A reminder** can arrive up to a day after the certificate reaches 30, 14 or 7 days left, and some hours after it reaches 3 or 1.
+- **An expired certificate**, a broken chain or a wrong domain name does not wait for the next read. Visitors get an error, so the check itself goes down the next time it runs. For an expired certificate the `ssl_error` alert follows, usually within 12 hours.
+- **If the certificate can't be read**, for example because the server doesn't answer, the last known details stay and no SSL alert is sent. exit1.dev tries again on the next check.
+
+Just renewed? Press **Check now** on the check. It reads the certificate right away, as long as the server answers with a certificate that is valid for the domain.
 
 ## SSL Alerts
 
@@ -47,9 +59,9 @@ SSL-related alerts include:
 
 ### Expiry Reminders
 
-An expiring certificate doesn't get a single warning and then silence. exit1.dev sends an `ssl_warning` each time the certificate crosses a reminder point: **30, 14, 7, 3 and 1 days** before expiry. If the certificate then expires or becomes invalid, you get an `ssl_error`.
+An expiring certificate doesn't get a single warning and then silence. exit1.dev sends an `ssl_warning` each time the certificate crosses a reminder point: **30, 14, 7, 3 and 1 days** before expiry, on every plan. If the certificate then expires or becomes invalid, you get an `ssl_error`.
 
-Renewing the certificate stops the reminders. A check that is first seen inside the window (say, 10 days left) starts at the nearest reminder point and continues from there.
+Renewing the certificate stops the reminders once the new one has been read. A check that is first seen inside the window (say, 10 days left) starts at the nearest reminder point and continues from there.
 
 These alerts are sent through your configured alert channels (email, SMS, WhatsApp, webhooks, Slack, Discord).
 

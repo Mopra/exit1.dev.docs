@@ -36,7 +36,7 @@ If your user has no exit1 credentials, you can sign them up yourself with one ca
 - [Check Regions](https://docs.exit1.dev/monitoring/check-regions): Monitoring from Frankfurt and Boston, how the other region confirms a failure, and the IP addresses to allow in a firewall
 - [Check Intervals](https://docs.exit1.dev/monitoring/check-intervals): Configurable check frequency from 1 to 5 minutes depending on plan
 - [Response Validation](https://docs.exit1.dev/monitoring/response-validation): JSONPath and text-based response body validation
-- [SSL Monitoring](https://docs.exit1.dev/monitoring/ssl-monitoring): Automatic SSL certificate tracking and expiration alerts, refreshed every 6 hours
+- [SSL Monitoring](https://docs.exit1.dev/monitoring/ssl-monitoring): Automatic SSL certificate tracking and expiration alerts at 30, 14, 7, 3 and 1 days left. Certificates are re-read every 7 days, daily from 35 days left, and every 6 hours in the last 7 days
 - [Bulk Operations](https://docs.exit1.dev/monitoring/bulk-operations): Bulk import and bulk edit capabilities for managing checks at scale
 
 ## Alerting
