@@ -88,8 +88,8 @@ See [API Checks](/monitoring/api-checks) for more details on custom headers and 
 
 - **Start with the default**: only change the user agent if your checks are being blocked
 - **Try an identifiable bot string first** (like `Exit1Bot/1.0`) before switching to a full browser string
-- **Whitelist instead when possible**: if you control the server, whitelist `Exit1-Website-Monitor/1.0` in your firewall rules rather than masking the user agent
-- **Cloudflare users** can add a WAF exception rule for the `Exit1-Website-Monitor/1.0` user agent instead of changing it on the exit1 side
+- **Allow our IP addresses instead when possible**: if you control the firewall, allow [our IP addresses](#ip-addresses) rather than masking the user agent
+- **Cloudflare users** can add a custom rule that [skips the firewall for our IP addresses](#cloudflare) instead of changing the user agent on the exit1 side
 - **Keep it realistic**: if you use a browser user agent, use a recent version string to avoid being flagged as outdated
 
 ## Whitelisting exit1.dev
@@ -105,17 +105,71 @@ You can allow our IP addresses, our user agent, or both. IP addresses are safer,
 
 Allow both regions, whichever one your check runs from. See [Check Regions](/monitoring/check-regions#ip-addresses-to-allow).
 
-The examples below allow the default user agent.
+The examples below use the IP addresses. If your firewall can't filter on IP addresses, see [Allow the user agent](#allow-the-user-agent).
 
 ### Cloudflare
 
-1. Go to **Security > WAF** in your Cloudflare dashboard
-2. Create a custom rule with the expression: `(http.user_agent contains "Exit1-Website-Monitor")`
-3. Set the action to **Skip** (or **Allow**)
+1. Go to **Security rules** in your Cloudflare dashboard and select **Create rule > Custom rules**
+2. Select **Edit expression** and paste:
+
+```
+ip.src in {187.77.85.132 177.7.34.19 2a02:4780:79:2ec9::1 2a02:4780:75:77f5::1}
+```
+
+3. Set the action to **Skip** and tick what the rule should skip: the remaining custom rules, rate limiting rules, managed rules and, on paid plans, Super Bot Fight Mode. Browser Integrity Check and Security Level are separate options in the same rule
+4. Place the rule before your other custom rules, then deploy it
+
+**Skip does not cover Bot Fight Mode**, the bot protection on Cloudflare's Free plan. If it blocks our checks, turn it off, or add an **IP access rule** with the action **Allow** for each of the four addresses.
 
 ### Nginx
 
-Add to your server block:
+If you only let certain addresses in, put ours above `deny all`. Nginx uses the first line that matches:
+
+```nginx
+allow 187.77.85.132;
+allow 177.7.34.19;
+allow 2a02:4780:79:2ec9::1;
+allow 2a02:4780:75:77f5::1;
+# your other allow lines
+deny all;
+```
+
+If you have your own blocking rules, mark our requests in the `http` block and leave them out of those rules when `$exit1_monitor` is `1`:
+
+```nginx
+geo $exit1_monitor {
+    default 0;
+    187.77.85.132 1;
+    177.7.34.19 1;
+    2a02:4780:79:2ec9::1 1;
+    2a02:4780:75:77f5::1 1;
+}
+```
+
+### Apache
+
+Add our addresses next to your existing `Require` lines (Apache 2.4):
+
+```apache
+<RequireAny>
+    Require ip 187.77.85.132 177.7.34.19 2a02:4780:79:2ec9::1 2a02:4780:75:77f5::1
+    # your existing Require lines
+</RequireAny>
+```
+
+If Nginx or Apache runs behind Cloudflare or another proxy, it sees the address of the proxy. Restore the visitor address first, with `ngx_http_realip_module` in Nginx or `mod_remoteip` in Apache.
+
+### Allow the user agent
+
+Use this only when you can't filter on IP addresses. Anyone can send the same user agent and get through your firewall with it. It also stops working if you set your own `User-Agent` on the check.
+
+Cloudflare, as the expression of the same Skip rule:
+
+```
+(http.user_agent contains "Exit1-Website-Monitor")
+```
+
+Nginx, in your server block:
 
 ```nginx
 if ($http_user_agent ~* "Exit1-Website-Monitor") {
@@ -123,10 +177,10 @@ if ($http_user_agent ~* "Exit1-Website-Monitor") {
 }
 ```
 
-### Apache
-
-Add to your `.htaccess` or virtual host config:
+Apache, in your `.htaccess` or virtual host config:
 
 ```apache
 SetEnvIfNoCase User-Agent "Exit1-Website-Monitor" allowed_bot
 ```
+
+The Nginx and Apache lines only set a variable. Your own blocking rules have to check it.
