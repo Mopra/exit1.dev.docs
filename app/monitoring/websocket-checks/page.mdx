@@ -51,11 +51,10 @@ WebSocket checks record the following metrics:
 | Metric | Description |
 |--------|-------------|
 | **Connection Time** | Total time to complete the WebSocket handshake in milliseconds |
-| **DNS Lookup** | Time to resolve the hostname |
-| **TCP Connect** | Time to establish the TCP connection |
-| **TLS Handshake** | Time to complete TLS negotiation (WSS only) |
 | **Target IP** | Resolved IP address of the endpoint |
 | **IP Family** | Whether the connection used IPv4 or IPv6 |
+
+The connection time is one total. Separate DNS, connect and TLS times are recorded for HTTP and HTTPS checks only.
 
 ## Certificates on WSS Endpoints
 
