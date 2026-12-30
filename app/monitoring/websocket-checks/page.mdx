@@ -19,7 +19,7 @@ Use WebSocket checks for services that depend on WebSocket connections:
 
 Enter the WebSocket endpoint URL. Both `ws://` and `wss://` protocols are supported.
 
-> **Note:** For production services, use `wss://` (WebSocket Secure) which runs over TLS. SSL certificate monitoring is automatically included for WSS endpoints.
+> **Note:** For production services, use `wss://` (WebSocket Secure) which runs over TLS. The certificate has to be valid for the check to pass, but its expiry date is not tracked. See [Certificates on WSS endpoints](#certificates-on-wss-endpoints).
 
 ### Check Frequency
 
@@ -57,11 +57,17 @@ WebSocket checks record the following metrics:
 | **Target IP** | Resolved IP address of the endpoint |
 | **IP Family** | Whether the connection used IPv4 or IPv6 |
 
-For WSS endpoints, SSL certificate details are also captured including issuer, validity dates, and expiration alerts.
+## Certificates on WSS Endpoints
+
+A `wss://` check does not record certificate details, and it sends no `ssl_warning` or `ssl_error` alerts. You get no reminder before the certificate expires.
+
+A bad certificate still shows. If it has expired, has a broken chain or belongs to another domain, the secure connection fails and the check goes down. You then get the normal down alert. With `ignoreSslErrors` on, the check accepts any certificate and stays up.
+
+To get expiry reminders, add an HTTPS check for the same host and port. See [SSL Monitoring](/monitoring/ssl-monitoring).
 
 ## Best Practices
 
-- **Monitor WSS endpoints in production** - Always use `wss://` for production WebSocket services. The check validates both the WebSocket handshake and the SSL certificate.
+- **Monitor WSS endpoints in production** - Always use `wss://` for production WebSocket services. The handshake only succeeds when the certificate is valid.
 - **Set appropriate timeout thresholds** - WebSocket handshakes are typically fast (under 500ms). Set response time limits based on your baseline performance.
 - **Combine with HTTP checks** - If your WebSocket service also exposes REST endpoints, monitor both to distinguish between WebSocket-specific and general application issues.
 - **Monitor from the closest region** - On Nano and Pro, choose Frankfurt or Boston, whichever is closer to your users, to measure realistic connection times.
@@ -70,5 +76,6 @@ For WSS endpoints, SSL certificate details are also captured including issuer, v
 
 - WebSocket checks verify the handshake only; they do not send or validate WebSocket messages after connection
 - Custom headers and authentication tokens for the upgrade request are not currently supported
+- Certificate expiry is not tracked for `wss://` endpoints. Add an HTTPS check for the same host to get reminders
 - Response body validation is not available for WebSocket checks
 - Only the initial connection is tested. Long-lived connection stability is not monitored

@@ -4,7 +4,7 @@ exit1.dev automatically monitors SSL/TLS certificates for all HTTPS checks.
 
 ## Automatic Monitoring
 
-SSL monitoring is enabled by default for any check using an `https://` URL. No additional configuration is required.
+SSL monitoring is enabled by default for any check using an `https://` URL. No additional configuration is required. It does not cover `wss://` checks. See [WebSocket Checks](/monitoring/websocket-checks#certificates-on-wss-endpoints).
 
 ## What's Monitored
 
@@ -21,12 +21,16 @@ exit1.dev tracks the following certificate information:
 
 ### Validation Checks
 
-Each SSL check verifies:
+Two things look at the certificate, and they send different alerts:
 
-- **Certificate validity** - Is the certificate currently valid?
-- **Certificate chain** - Is the full chain of trust intact?
-- **Expiration** - Is the certificate approaching expiration?
-- **Domain match** - Does the certificate match the monitored domain?
+| Problem | Who finds it | What you get |
+|---|---|---|
+| The certificate expires soon | The certificate read | `ssl_warning` |
+| The certificate has expired or is not valid yet | The check itself, then the certificate read | The check goes down (`website_down`), then `ssl_error` |
+| Broken or incomplete chain, or an issuer that is not trusted | The check itself | The check goes down (`website_down`) |
+| The certificate is for another domain | The check itself | The check goes down (`website_down`) |
+
+The certificate read looks at the dates only. A chain or domain name problem makes the secure connection fail, so it counts as downtime and there is no separate SSL alert for it. Keep down alerts on if you want to hear about these. The error on the check says what was wrong with the certificate.
 
 ## Refresh Cycle
 
@@ -54,12 +58,12 @@ SSL-related alerts include:
 
 | Event | Description |
 |---|---|
-| `ssl_error` | Certificate is invalid, expired, or has chain issues |
+| `ssl_error` | Certificate has expired or is not valid yet |
 | `ssl_warning` | Certificate is approaching expiration (repeats at 30, 14, 7, 3 and 1 days left) |
 
 ### Expiry Reminders
 
-An expiring certificate doesn't get a single warning and then silence. exit1.dev sends an `ssl_warning` each time the certificate crosses a reminder point: **30, 14, 7, 3 and 1 days** before expiry, on every plan. If the certificate then expires or becomes invalid, you get an `ssl_error`.
+An expiring certificate doesn't get a single warning and then silence. exit1.dev sends an `ssl_warning` each time the certificate crosses a reminder point: **30, 14, 7, 3 and 1 days** before expiry, on every plan. If the certificate then expires, you get an `ssl_error`.
 
 Renewing the certificate stops the reminders once the new one has been read. A check that is first seen inside the window (say, 10 days left) starts at the nearest reminder point and continues from there.
 
@@ -69,7 +73,7 @@ These alerts are sent through your configured alert channels (email, SMS, WhatsA
 
 By default an invalid certificate fails the check: the TLS handshake is rejected and the check goes down. For an internal tool or a home server with a self-signed or expired certificate, that is not what you want.
 
-Turn on **Ignore SSL errors** in the check's HTTP configuration (or set `ignoreSslErrors: true` through the API). The check then accepts any certificate, so it stays up as long as the server answers. SSL alerts are turned off for that check too. The certificate details are still recorded, and turning the option off later alerts you if the certificate is still bad.
+Turn on **Ignore SSL errors** in the check's HTTP configuration (or set `ignoreSslErrors: true` through the API). The check then accepts any certificate, so it stays up as long as the server answers. SSL alerts are turned off for that check too, so you get no alert about an expired certificate, a broken chain or a wrong domain name. The certificate details are still recorded, and turning the option off later alerts you if the certificate is still bad: the check goes down, and an expired certificate also sends an `ssl_error`.
 
 ## Best Practices
 

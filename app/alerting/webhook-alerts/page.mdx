@@ -142,7 +142,7 @@ Fields whose value is unknown are omitted from the JSON rather than sent as `nul
 }
 ```
 
-When the certificate is invalid, `sslCertificate.valid` is `false` and
+When the certificate has expired or is not valid yet, `sslCertificate.valid` is `false` and
 `sslCertificate.error` carries the reason.
 
 ### Domain events
