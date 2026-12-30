@@ -22,9 +22,9 @@ Give the check a descriptive name (e.g. "Nightly Postgres Backup"). Heartbeat ch
 
 ### Check Frequency
 
-The interval defines how often your job is expected to ping. It is also how often exit1 looks, so the alert comes some time after the interval has passed. See [how late the alert can come](#how-late-the-alert-can-come).
+The interval defines how often your job is expected to ping. A ping may come up to 20% late, so the alert comes about 1.2 intervals after the last one. See [how late the alert can come](#how-late-the-alert-can-come).
 
-The app has steps from 15 seconds to 24 hours: 1, 2, 3, 6, 8, 12 and 24 hours for slower jobs. The [API](/api-reference/create-check) takes any number of minutes in `checkFrequency`, for example 70 minutes. For a weekly job, 11520 minutes (8 days) works, but the alert can then come up to 18 days after the last ping, and its uptime reports show days without data.
+The app has steps from 15 seconds to 24 hours: 1, 2, 3, 6, 8, 12 and 24 hours for slower jobs. The [API](/api-reference/create-check) takes any number of minutes in `checkFrequency`, for example 70 minutes. For a weekly job, 11520 minutes (8 days) works, but the alert then comes about 9.6 days after the last ping, and its uptime reports show days without data.
 
 The fastest interval depends on your plan:
 
@@ -148,32 +148,34 @@ requests.post(PING_URL, json={
 
 1. You create a heartbeat check and copy the generated ping URL
 2. Your job pings the URL after each successful run
-3. On every scheduled evaluation, exit1 checks how long it's been since the last ping
-4. If the elapsed time is within the configured interval, the check is **UP**
-5. If the elapsed time exceeds the interval, the check is **DOWN** and the [alert pipeline](/alerting) fires
-6. Until the first ping is ever received, the check stays in its initial state and does not alert
+3. exit1 looks at the check when your next ping is overdue: one interval plus 20% after the last one
+4. If a ping came in time, the check is **UP**
+5. If not, a few quick looks confirm it, the check goes **DOWN** and the [alert pipeline](/alerting) fires
+6. Your first ping, and a ping after a DOWN, count at once: the check is **UP** within seconds
+7. Until the first ping is ever received, the check stays in its initial state and does not alert
 
 ## How Late the Alert Can Come
 
-exit1 looks at a heartbeat once per interval, give or take 20%. The check is late when more than one interval has passed since the last ping. A look just before that moment still says UP, and the next one can be 1.2 intervals away. Then the check is confirmed with a few quick looks, about 90 seconds in total by default.
+A ping may come up to 20% later than your interval (at least 5 seconds). That leaves room for a job that does not take the same time every day. After that, a few quick looks confirm the miss, 60 to 90 seconds in total by default.
 
-So the alert comes between 1 and 2.2 intervals after the last ping:
+So the alert comes about 1.2 intervals after the last ping:
 
-| Interval | Earliest alert | Latest alert |
+| Interval | A ping may be late by | Alert after the last ping |
 |---|---|---|
-| 5 minutes | about 6 minutes | 13 minutes |
-| 1 hour | about 1 hour | 2 hours 14 minutes |
-| 2 hours | about 2 hours | 4.5 hours |
-| 6 hours | about 6 hours | 13.5 hours |
-| 12 hours | about 12 hours | 26.5 hours |
-| 24 hours | about 24 hours | 53 hours |
+| 5 minutes | 1 minute | 7 to 8 minutes |
+| 1 hour | 12 minutes | about 1 hour 14 minutes |
+| 2 hours | 24 minutes | about 2.5 hours |
+| 6 hours | 1 hour 12 minutes | about 7 hours 14 minutes |
+| 12 hours | 2 hours 24 minutes | about 14.5 hours |
+| 24 hours | 4 hours 48 minutes | about 29 hours |
 
-Two things follow from this:
+Good to know:
 
-- **One skipped run can go unnoticed.** If the job skips a run and the next one pings again, exit1 may not have looked in between. With an interval equal to the job's schedule, that happens for roughly 1 in 20 skipped runs. With a longer interval it happens more often. A job that stops for good is always caught.
-- **The check can stay DOWN after the job is back.** The next look finds the new ping, and that can also be up to 1.2 intervals away. Use **Check now** to update it at once.
+- **Skipped runs are seen.** With an interval equal to the job's schedule, one skipped run gives an alert. With a longer interval, the job has to be silent for the whole interval plus 20%.
+- **With quick rechecks off,** the second look comes one more interval later. One skipped run stays quiet then.
+- **When our servers restart,** a ping that was due in that moment may not reach us. The check then waits one more interval before it can go down.
 
-There is no grace period setting.
+You cannot change the 20%. If your job needs more room, choose a longer interval.
 
 ## Alerting
 
