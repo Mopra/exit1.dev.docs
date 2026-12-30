@@ -95,6 +95,7 @@ To poll whether checks are up or down right now, use [`/checks/status`](/api-ref
 | `statusCode` | number | HTTP status code. Omitted when not recorded (for example on TCP checks or connection failures) |
 | `error` | string | Error message. Omitted when the check succeeded |
 | `redirectLocation` | string | Redirect target. Omitted when not recorded |
+| `confirmed` | boolean | `false` on a failure that was not confirmed by a re-check or the second region. It does not count as downtime and sends no down alert. Omitted when not known (older results and entries that are not check results) |
 | `createdAt` | number | Same value as `timestamp` |
 
 Optional fields are left out of the entry entirely rather than sent as `null`.
