@@ -80,7 +80,7 @@ Fail the check if any of the listed strings appear in the response body, for exa
 - JSONPath validation requires the response to be valid JSON
 - Text containment and must-not-contain are case-insensitive
 - **Only the first 1 MB (1,048,576 bytes) of the response is read**, and for at most 5 seconds after the page starts to arrive. This applies to text and JSONPath validation:
-  - When reading stops before the rule can be decided, the check stays **online**, and the log entry has a note that the rule could not be checked. No alert is sent. The status code and response time limit still count.
+  - When reading stops before the rule can be decided, the check stays **online**, and the log entry has a note that the rule could not be checked. No alert is sent. The status code and response time limit still count. If the check is already failing on its rule and the page was too slow to read, the check keeps its state for up to 5 of these readings in a row.
   - Text containment: this happens when the text is not in the part that was read. If the whole page was read and the text is missing, the check fails.
   - Must not contain: text in the part that was read fails the check. Text further down is missed.
   - JSONPath validation: this happens with a JSON response over 1 MB. Use text containment instead, with text near the start of the response, or point the check at a smaller endpoint.
