@@ -5,14 +5,17 @@ Learn how to create and configure a status page in exit1.dev.
 ## Step 1: Create the Page
 
 1. Navigate to **Status Pages** in the sidebar
-2. Click **Create Status Page**
+2. Click **New Status Page**
 3. Enter a name for your status page
 4. Choose **Public** or **Private** visibility
-5. Click **Create**
+5. Select at least one check or folder (see below)
+6. Click **Create status page**
 
-## Step 2: Add Checks
+You can change all of it later.
 
-Select which monitoring checks to display on your status page:
+## Step 2: Choose Checks
+
+Select which checks to display on your status page. A page shows at most **50 checks**.
 
 ### Individual Checks
 Select specific checks from your check list. Each check will appear as a line item on the status page.
@@ -20,29 +23,31 @@ Select specific checks from your check list. Each check will appear as a line it
 ### Folder-Based Inclusion
 Select an entire folder to include all checks within it. When you add new checks to the folder, they automatically appear on the status page.
 
+Selecting a folder also selects the subfolders it has now. Subfolders you create later are not included until you select them. Checks beyond the limit of 50 are left out.
+
 ## Step 3: Configure Display
 
-### Ordering
-Drag and drop checks to arrange them in the order you want them displayed.
+### Layout
+Pick one of the ready-made layouts. To arrange the page freely, choose the **Custom** layout (Indie and above) and drag [widgets](/status-pages/widgets) into place.
 
 ### Grouping
-Group related checks under headings to organize your status page logically. For example:
+Turn on **Group by folder** to show checks under the names of their folders. For example:
 
-- **Core Services** - API, Website, Database
-- **Integrations** - Payment Gateway, Email Service
-- **Infrastructure** - CDN, DNS
+- **Core Services**: API, Website, Database
+- **Integrations**: Payment Gateway, Email Service
+- **Infrastructure**: CDN, DNS
 
 ## Step 4: Publish
 
-Once configured, your status page is live at its generated URL. Share this URL with your users.
+Your status page is live at its generated URL as soon as you save it. Share this URL with your users.
 
 ## Managing Status Pages
 
 ### Editing
-Click on a status page to modify its settings, checks, or widgets at any time.
+Open the page's **⋮** menu and choose **Settings** to change its name, checks, layout or branding. With the Custom layout, choose **Edit layout** to change the widgets.
 
 ### Deleting
-Delete a status page from its settings. This action is permanent and cannot be undone.
+Open the page's **⋮** menu and choose **Delete**. This action is permanent and cannot be undone.
 
 ## Plan Limits
 

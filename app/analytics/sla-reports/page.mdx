@@ -74,7 +74,7 @@ Every moment of a check's month counts as exactly one of these:
 | Down | **Down** | A confirmed outage, outside maintenance |
 | Maintenance | Excluded | The check was in a [maintenance window](/monitoring/maintenance-mode) |
 | Blocked | Excluded (by default) | A firewall such as Cloudflare blocked or challenged the probe |
-| No data | Excluded | The check was disabled, did not exist yet, or there are no results to go on |
+| No data | Excluded | The check was disabled, or there are no results to go on |
 
 **Only confirmed downtime counts.** A single failed probe that the retry or the second region did not confirm is a blip, not an outage, so it counts as up. This is the same rule the rest of exit1 uses for incidents.
 
@@ -94,7 +94,7 @@ The report's availability is time-weighted across its checks: the up time of all
 
 ### How Long One Result Counts
 
-A check result counts until the next one. Checks record a result on every status change, on every failure and at least once an hour, so there is normally no gap. A gap longer than 3 hours (or twice the check interval, for checks slower than hourly) is counted as **no data** from the 3-hour mark on, because we can't claim up or down for time we did not observe.
+A check result counts until the next one. Checks record a result on every status change and about once an hour in between, both while they are up and while they are down, so there is normally no gap. A long outage is counted in full. A gap longer than 3 hours (or twice the check interval, for checks slower than hourly) is counted as **no data** from the 3-hour mark on, because we can't claim up or down for time we did not observe.
 
 ### Maintenance
 
@@ -112,7 +112,7 @@ Other 4xx responses are not treated as blocked. A `404` from your own endpoint i
 
 A period is a **calendar month in the report's time zone**: from local midnight on the 1st to local midnight on the 1st of the next month. Time zones are IANA names, such as `Europe/Copenhagen` or `America/New_York`.
 
-Daylight saving time is handled. A month with a DST change is one hour shorter or longer than usual, which is correct. Incident times are shown in the report's zone with the zone abbreviation, for example "Nov 14, 03:12 CET". In the app, hover a time to see it in UTC.
+Daylight saving time is handled. A month with a DST change is one hour shorter or longer than usual, which is correct. Incident times are shown in the report's zone with the zone abbreviation, for example "Nov 14, 03:12 EST". In the app, hover a time to see it in UTC.
 
 Changing the time zone recalculates past months in the new zone when you open them. Emails already sent are kept on record with the zone they were sent in.
 
@@ -161,7 +161,7 @@ A 99.9% target allows about 43 minutes of downtime in a fully measured 30-day mo
 
 ## Incident Log
 
-Each confirmed outage is one incident, with its check, start, end (or **Ongoing**) and duration. An outage that runs past midnight is still one incident. The app keeps up to 500 incidents per month, longest first, plus the true total.
+Each confirmed outage is one incident, with its check, start, end (or **Ongoing**) and duration. An outage that runs past midnight is still one incident. The app keeps the 500 longest incidents per month and lists the newest first, plus the true total.
 
 Excluded periods (maintenance, blocked and no data) are listed separately under **Exclusions**.
 
@@ -169,11 +169,11 @@ The daily chart shows confirmed downtime per local day. Hover a day to see its e
 
 ## Monthly Email
 
-The monthly email is off until you switch it on. Then the report goes out on the 1st of every month, in the report's time zone, a few hours after the month becomes final.
+The monthly email is off until you switch it on. Then the report goes out on the 1st of every month, in the report's time zone, about half an hour after the month becomes final.
 
 - **Recipients:** up to 10 per report. They can be anyone, including people outside your team, such as your client.
 - **Branding:** your company name, a logo (PNG or JPEG over https; without a logo the company name is shown) and a brand color.
-- **Footer:** every email says "Sent on behalf of [company] via exit1.dev".
+- **Footer:** every email says "Sent on behalf of [company] via exit1.dev". If you leave the company name empty, your account's email address is shown instead.
 - **Reply-to:** optional. When a client replies to the report, the reply goes to this address.
 - **Send test email** sends the report to your own address only, up to 5 times per hour. Test emails are marked "[Test]".
 
@@ -186,7 +186,7 @@ The email contains a summary (availability against target, status, downtime, err
 Some email clients cut long messages short and hide the rest, which would hide the unsubscribe link. So the SLA email keeps to a size limit:
 
 - **Checks:** checks that missed the target or had incidents come first. Up to 50 are listed, then a line for the rest.
-- **Incidents:** the 25 longest, then a line with the number and total downtime of the rest.
+- **Incidents:** the 25 longest, then a line with the number of the rest and the month's total downtime.
 - **Exclusions:** the 10 longest, then a total per kind.
 
 The full log is in the app.

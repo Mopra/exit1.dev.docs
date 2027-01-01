@@ -15,7 +15,9 @@ Use this when the domain isn't hosting anything you want to probe, e.g. a parked
 3. Enter the bare domain (e.g. `example.com`) and an optional display name
 4. Click **Add domain**
 
-The entry counts as one check against your tier's check limit. RDAP data is fetched on the next scheduler run (typically within a few hours).
+The entry counts as one check against your tier's check limit. The registration data is fetched right away. If that fails, we try again by ourselves within 6 hours.
+
+If the app says that no expiry date was found, we can't warn you about that domain. See [endings without an expiry date](/domain-intelligence#endings-without-an-expiry-date).
 
 ## Option 2: Add Domain Intelligence to an existing check
 
@@ -25,6 +27,8 @@ Use this when you already monitor uptime for the domain. The DI add-on is free. 
 2. Click **Enable for checks**
 3. Select one or more existing checks
 4. Click **Enable**
+
+The first lookup runs within 6 hours, or at once with **Check now**. Each domain can be tracked on one check only.
 
 ### Automatic Domain Extraction
 
@@ -40,11 +44,11 @@ For Option 2, exit1.dev automatically extracts the base domain from your check U
 
 Once tracking begins, exit1.dev retrieves and displays:
 
-- **Registrar** - The domain registrar
-- **Registration date** - When the domain was first registered
-- **Expiration date** - When the domain registration expires
-- **Last updated** - When the registration was last modified
-- **Status codes** - Domain status flags (e.g., clientTransferProhibited)
+- **Registrar**: the domain registrar
+- **Registration date**: when the domain was first registered
+- **Expiration date**: when the domain registration expires, if the registry publishes it
+- **Last updated**: when the registration was last modified
+- **Status codes**: domain status flags, such as `clientTransferProhibited`
 
 ## RDAP Protocol
 
@@ -58,10 +62,16 @@ exit1.dev uses the **Registration Data Access Protocol (RDAP)** to query domain 
 ## Troubleshooting
 
 ### Domain not found
-If Domain Intelligence shows "domain not found," the TLD may not support RDAP and WHOIS may also be unavailable. Check the IANA RDAP Bootstrap file for supported TLDs.
+If you see "Domain not found", the registry has no such domain. Check the spelling and that it is registered.
+
+### No WHOIS server found
+"No WHOIS server found for TLD" means we can't look up domains with that ending.
+
+### No expiry date
+The lookup worked, but the answer held no expiry date we could read, so we can't warn you. See [endings without an expiry date](/domain-intelligence#endings-without-an-expiry-date).
 
 ### Stale data
-Domain registration data is cached and refreshed on a schedule that tightens as the expiry approaches (weekly when far away, every 6 hours within a day of expiry). Use **Refresh** on the Domain Intelligence page to force an immediate query.
+Domain registration data is cached and refreshed on a schedule that tightens as the expiry approaches (weekly when far away, every 6 hours in the last two days). Use **Check now** on the Domain Intelligence page to look it up at once, for example right after you renew. You can do that up to 50 times a day per domain.
 
 ### Converting between types
 A domain-only check can't be converted into a regular HTTP/uptime check (or vice versa), because the underlying URL shape differs. Delete and re-create instead.

@@ -1,29 +1,31 @@
 # Widgets
 
-Widgets are visual components that display monitoring data on your status pages.
+Widgets are blocks that show monitoring data on your status page. They are part of the **Custom** layout, available on **Indie** and above.
 
 ## Available Widgets
 
 ### Timeline Widget
-Displays a chronological timeline of status changes for your checks. Shows when checks went down and when they recovered.
+Shows one bar per day for each check, so visitors can see on which days there was downtime. It does not show the times.
 
 ### Status Widget
 Shows the live status of one check or a group of checks.
 
 ### Uptime Widget
-Shows the uptime percentage for each check over a configurable time period. Displays a visual bar chart of availability.
+Shows the average uptime of the selected checks, as one number.
 
 ### Incidents Widget
-Lists recent incidents (downtime events) with timestamps and duration. Provides a history of service disruptions.
+Shows the number of days with downtime, as a total or an average. To tell visitors what happened, [post an incident](/status-pages/incidents).
 
 ### Downtime Widget
-Shows total downtime for each check over a selected period. Useful for SLA reporting and compliance tracking.
+Shows the total or average downtime of the selected checks.
 
 ### Map Widget
-Displays a geographic map showing the monitoring regions and their status. Provides a visual overview of global availability.
+Shows the checks on the page on a world map, placed by the location of their server's IP address. Checks without a known location are left out. Behind a CDN, that is the location of the CDN's server.
 
 ### Text Widget
 A free-form text block that you can use to add custom messages or supplementary information to your status page, such as the reason for planned maintenance.
+
+The Uptime, Incidents and Downtime widgets always cover the last 60 days.
 
 ## Widgets During Maintenance
 
@@ -42,19 +44,19 @@ Each widget supports configuration options:
 
 | Option | Description |
 |---|---|
-| **Title** | Custom title for the widget |
-| **Time Range** | Period to display (24h, 7d, 30d, 90d) |
-| **Checks** | Which checks to include in the widget |
-| **Layout** | Widget size and position on the page |
+| **Checks** | Which of the page's checks and folders to include. The Map widget always shows all of them |
+| **Display** | Show or hide names, status badges and counts, or choose a total or an average, depending on the widget |
+| **Text** | Content and size, for the Text widget |
+
+Drag a widget to move it, and resize it on the page.
 
 ## Adding Widgets
 
-1. Open your status page settings
-2. Click **Add Widget**
-3. Select the widget type
-4. Configure the widget options
-5. Position the widget on the page
-6. Save changes
+1. In the page's settings, choose the **Custom** layout and save
+2. Open the page's **⋮** menu and choose **Edit layout**
+3. Click **Add widget** and pick a type
+4. Configure it and drag it into place
+5. Click **Save Layout**
 
 ## Removing Widgets
 

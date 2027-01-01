@@ -8,20 +8,20 @@ Status pages let you communicate the availability of your services to your users
 |---|---|---|---|---|
 | Status Pages | 1 | 1 | 5 | 50 |
 | Status Page Builder | No | Drag & drop | Drag & drop | Drag & drop |
-| Custom Branding | Basic | Full | Full | Full |
-| Widgets | All | All | All | All |
+| Custom Branding | No | Yes | Yes | Yes |
+| [Widgets](/status-pages/widgets) | No | All | All | All |
 | Incidents | Yes | Yes | Yes | Yes |
 | [Maintenance windows](/monitoring/maintenance-mode) | No | No | Yes | Yes |
 | [Custom domain](/status-pages/custom-domain) | No | No | No | Up to 10 |
 
 ## How Status Pages Work
 
-A status page displays the real-time status of your selected monitoring checks. When a check goes down, the status page automatically updates to reflect the outage.
+A status page shows the current status of the checks you select, with up to 60 days of history. When a check goes down, the page shows it within about 2 minutes. Visitors who have it open don't need to reload.
 
 ### Public vs Private
 
-- **Public** - Accessible to anyone with the URL. Ideal for customer-facing status pages.
-- **Private** - Requires authentication to view. Useful for internal team dashboards.
+- **Public**: accessible to anyone with the URL. Ideal for customer-facing status pages.
+- **Private**: only you and your team can see it, after signing in. Useful for internal dashboards.
 
 ## Maintenance
 
@@ -43,16 +43,16 @@ The page follows the start and end times you set. A page that is already open ca
 
 Status pages are built from:
 
-- **Checks** - Individual checks or entire folders to display
-- **Widgets** - Visual components that present data in different formats
-- **Branding** - Logo, favicon, and brand colors
-- **Incidents** - Updates you post about outages, shown live and kept as a 90-day history
-- **Custom domain** (Pro) - Serve the page from your own subdomain, like `status.yourcompany.com`
+- **Checks**: individual checks or entire folders to display
+- **Widgets** (Indie and above): blocks you place yourself in the Custom layout
+- **Branding** (Indie and above): logo, favicon, colors and font
+- **Incidents**: updates you post about outages, shown live and kept as a 90-day history
+- **Custom domain** (Pro): serve the page from your own subdomain, like `status.yourcompany.com`
 
 ## Getting Started
 
 1. [Create a status page](/status-pages/creating-a-status-page)
-2. [Configure widgets](/status-pages/widgets)
-3. [Customize branding](/status-pages/branding)
+2. [Add widgets](/status-pages/widgets) (Indie and above)
+3. [Customize branding](/status-pages/branding) (Indie and above)
 4. [Post incidents](/status-pages/incidents)
 5. [Connect a custom domain](/status-pages/custom-domain) (Pro)

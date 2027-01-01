@@ -1,34 +1,48 @@
 # Reports
 
-The Reports page shows how one check did over a period. Pick a check and a time range to get:
+The Reports page opens with the answer in words: who had a clean period, who went down, for how long, and how that compares with the period before. Below it you see every check day by day, every outage, and the certificates and domains that expire soon.
 
-| Figure | What it means |
+It covers all your checks at once. To narrow it down, pick a folder or a single check.
+
+## What the Page Shows
+
+| Part | What it tells you |
 |---|---|
-| **Uptime** | Time up, out of the time measured |
-| **Incidents** | How many times the check was down |
-| **Total downtime** | All outages added together |
-| **MTBI** | Mean time between incidents: the measured time divided by the number of incidents |
-| **Average response** | The average of the successful checks. Failed checks are left out |
+| **The answer** | One or two sentences about the period. Underlined words open the details |
+| **Worth knowing** | Urgent expiry dates and checks that block our probes. Only shown when there is something to say |
+| **Needs a look** or **Day by day** | One line of days per check, with its down time and uptime. Checks that stand out come first. Click a day to see what happened hour by hour |
+| **Outages** | Every outage in the period, most down time first. Outages that began within 5 minutes of each other and overlap are shown as one event. Open one to replay it step by step |
+| **Coming up** | Certificates and domains that expire soon |
 
-A chart shows incidents, downtime, uptime and response time over the same range. If nothing was measured, the page says "No data" instead of showing a zero.
+With one check, the days are shown as a calendar, together with its uptime, its last outage and how many days it has gone without one.
+
+**Copy summary** copies the answer and the uptime per check as plain text, ready to paste into a mail or a chat.
+
+DNS checks have no uptime figure. Domain-only checks appear only under **Coming up**.
 
 ## How Uptime Is Counted
 
-Uptime comes from the same source as [badges](/badges), [status pages](/status-pages) and [SLA reports](/analytics/sla-reports#how-availability-is-calculated), and is counted by the same rules. This time is not counted, neither as up nor as down:
+Uptime is the time up, divided by the time measured. It comes from the same source as [badges](/badges), [status pages](/status-pages) and [SLA reports](/analytics/sla-reports#how-availability-is-calculated), and is counted by the same rules. This time is not counted, neither as up nor as down:
 
 - [Maintenance](/monitoring/maintenance-mode)
 - Time a firewall blocked our check
 - Time without data, for example while the check was disabled
 
-The page tells you how much time was left out.
+Days like that have their own look in the day by day view.
+
+Only confirmed outages count. An outage runs from its first failed check to its first good one, and belongs to the period it started in. Uptime counts the time within the period.
+
+A check is called **clean** when it had no confirmed outage and was measured at least 90% of the time.
+
+The numbers refresh 4 times a day, at 02:10, 08:10, 14:10 and 20:10 UTC. The bottom of the page says how far they go.
 
 ## Time Ranges
 
-Choose the last 1 hour, 24 hours, 7 days, 30 days, 60 days or 90 days, or pick your own dates in the calendar.
+Choose the last 7, 30 or 90 days, or pick your own dates in the calendar. Days follow your browser's time zone.
 
-One report covers at most **90 days**, or **60 days** on the Free plan. Your plan also decides [how far back](/analytics#data-retention) the history goes.
+One report covers at most **90 days**. Your plan also decides [how far back](/analytics#data-retention) the history goes: Free keeps 60 days, so the 90 day view needs a paid plan.
 
-If the data does not reach back to the start of the range, for example because the check is newer, the page says from when the data starts.
+The comparison with the period before is left out when it would be unfair, for example because the checks are newer than that.
 
 ## Reports for Clients
 

@@ -6,7 +6,7 @@ By default, badges include a small exit1.dev footer below the badge. Users on an
 
 ### Removing Branding
 
-**In the dashboard:** Toggle off the branding switch in the Badge Embed section.
+**In the app:** Edit the check, click **Embed** and turn on **Hide exit1 branding**. Then copy the snippet again.
 
 **In the URL:** Add `&branding=false` to the badge URL:
 
@@ -32,7 +32,7 @@ Badges are rendered as SVGs with the following properties:
 | Online / 99%+ uptime | Green (`#22c55e`) |
 | Offline / Below 95% uptime | Red (`#ef4444`) |
 | Maintenance / 95 to 99% uptime | Amber (`#f59e0b`) |
-| Response time | Blue (`#3b82f6`) |
+| Response time | Blue (`#3b82f6`), gray when there is no figure yet |
 | Paused / Unknown | Gray (`#71717a`) |
 | Label background | Dark gray (`#3f3f46`) |
 
@@ -40,4 +40,4 @@ Badges are rendered as SVGs with the following properties:
 
 Badge responses are cached for 5 minutes (`Cache-Control: public, max-age=300, s-maxage=300`). Error responses cache for 1 minute.
 
-This means changes to your check status may take up to 5 minutes to reflect in the badge. This is intentional to ensure fast delivery and prevent excessive load on the monitoring infrastructure.
+The server, the CDN and the visitor's browser each keep a copy for up to 5 minutes. A change usually shows within 5 minutes, and at most after about 15. This keeps badges fast to load.

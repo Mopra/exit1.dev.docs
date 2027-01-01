@@ -1,49 +1,41 @@
 # Logs
 
-The logs section provides a detailed history of every check execution.
+The Logs page shows each check's history: status changes, failures, and about one result an hour in between. Other routine results are not stored.
 
-## BigQuery-Powered Storage
-
-Check history is stored in **Google BigQuery**, providing:
-
-- Fast querying across large datasets
-- Reliable, scalable storage
-- Efficient time-range filtering
+Check history is stored in **Google BigQuery**, in the US. How long it is kept depends on [your plan](/analytics#data-retention).
 
 ## Viewing Logs
 
-Navigate to a check's detail page and select the **History** tab to view its logs.
+Open **Logs** in the sidebar and select a check.
 
 ### Filtering
 
 | Filter | Description |
 |---|---|
-| **Date range** | Select a start and end date |
-| **Status** | Filter by up, down, or error |
-| **Search** | Search by response content or error message |
+| **Time range** | Pick a ready-made range, or your own dates in the calendar |
+| **Status** | Online, Offline, Paused or Unknown |
+| **Search** | Search in error messages and statuses. Upper and lower case matter |
 
 ### Log Entry Details
 
-Each log entry includes:
+Click an entry to open it. It includes:
 
-- **Timestamp** - When the check ran
-- **Status** - Result (up, down, error)
-- **Status code** - HTTP response code (for HTTP checks)
-- **Response time** - Total request duration in milliseconds
-- **Region** - Where the check ran from
-- **Performance breakdown** - DNS, connect, TLS, TTFB timing
+- **Timestamp**: when the check ran
+- **Status**: the result
+- **Status code**: HTTP response code (for HTTP checks)
+- **Response time**: total request duration in milliseconds
+- **Region**: where the check ran from
+- **Performance breakdown**: DNS, connect, TLS and TTFB timing (for HTTP checks)
 
-## Log Notes and Annotations
+## Comments on Log Entries
 
-Add notes to log entries for context and documentation:
+On the **Pro** plan you can add comments to log entries:
 
-### Adding Notes
-1. Click on a log entry to expand it
-2. Click **Add Note**
-3. Enter your note text
-4. Save
+1. Find the entry in the list
+2. Click **Add comment**
+3. Write your comment and save it
 
-Notes are useful for:
+Comments are useful for:
 
 - Documenting the cause of an outage
 - Recording maintenance activities
@@ -52,13 +44,21 @@ Notes are useful for:
 
 ### Manual Log Entries
 
-Create manual log entries to record events that aren't captured automatically:
+Click **Create Log Entry** to record events that aren't captured automatically:
 
 - Planned maintenance windows
 - Manual failovers
 - External incidents affecting your services
 - Communication with upstream providers
 
+Comments and manual entries are notes only. They do not change the uptime. To leave planned work out of the uptime, use [maintenance mode](/monitoring/maintenance-mode).
+
 ## Export
 
-Log data can be accessed via the [API](/api-reference/check-history) for integration with external analytics tools.
+Click **Export** on the Logs page to download the history as CSV or Excel. The file holds every check result that matches the chosen time range, status and search, not only the page on screen. It also shows which region ran the check and what the second region saw, when it was asked. Times are UTC.
+
+One export holds up to 10,000 rows, newest first. If there are more, pick a shorter range to get the rest. Comments and manual entries are not included.
+
+On **Pro** you can also export all your checks as CSV from the **Checks** page, with up to 90 days of their history.
+
+To use the data in another tool, read it through the [API](/api-reference/check-history).

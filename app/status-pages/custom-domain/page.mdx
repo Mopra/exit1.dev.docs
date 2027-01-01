@@ -23,7 +23,7 @@ The status page keeps working on its exit1 address too. A custom domain adds an 
 2. Open the **Custom domain** section.
 3. Enter the hostname, for example `status.acme.com`, and click **Connect**.
 4. The editor shows two DNS records. Add both at your DNS provider (see below).
-5. Wait for the status to turn **Active**. The editor checks every 15 seconds while it is open. Click **Check now** after you change DNS.
+5. Wait for the status to turn **Active**. The editor checks every 15 seconds for the first 10 minutes while it is open. Click **Check now** after you change DNS.
 
 Once the domain is active, the status page card shows the hostname, and the open link uses your domain.
 
@@ -42,7 +42,7 @@ The token is unique to your domain. Copy it from the editor.
 
 **Some DNS providers add the domain for you.** If your provider's form asks only for the host part, enter `_exit1-verify.status` for the TXT record and `status` for the CNAME. If you enter the full name and the provider appends the domain again, the record ends up at `status.acme.com.acme.com` and is never found.
 
-After the domain is active, you may remove the TXT record. Keep the CNAME for as long as you use the domain. If you reconnect a domain that has been disabled or failed for more than 30 days, you need the TXT record again.
+Keep both records for as long as you use the domain. The TXT record is checked again when you retry a failed domain, and when you reconnect a domain that was verified more than 30 days ago.
 
 ### Switching From Another Status Page Provider
 
@@ -102,9 +102,11 @@ The editor shows the reason. The usual causes:
 
 - **The TXT record was not found within 72 hours.** Add the record and click **Retry**.
 - **The domain did not become active within 72 hours.** Fix the CNAME or CAA records and click **Retry**.
-- **The CNAME no longer points at domains.exit1.dev.** If the CNAME is changed or removed for more than 7 days, the domain is disconnected and the account owner gets an email. Point it back and click **Retry**.
+- **The CNAME no longer points at domains.exit1.dev.** If the CNAME is changed or removed for more than 7 days, the domain is disconnected and the account owner gets an email. Point it back, make sure the TXT record is still there, and click **Retry**.
 
 **Retry** keeps the same TXT value, so you don't need to change the TXT record.
+
+A failed domain whose TXT record was never found is removed from the page after 7 days. Connect it again to start over.
 
 ### Disabled
 
@@ -129,7 +131,7 @@ Connecting and removing domains is limited per account per day. Try again tomorr
 ## Remove a Domain
 
 1. Open the status page in the editor.
-2. In the **Custom domain** section, click **Remove domain** and confirm.
+2. In the **Custom domain** section, click **Remove** and confirm.
 3. At your DNS provider, delete the CNAME and the TXT record.
 
 The status page stops loading on your domain right away and stays available on its exit1 address. **Delete the DNS records afterwards.** A CNAME that points at us after the domain is removed does nothing useful, and stale records are best cleaned up.
@@ -142,8 +144,8 @@ When an account leaves Pro, its custom domains are **disabled**:
 
 - Visitors to your domain see a notice that the page is not available on this address, with a link to its exit1 address.
 - The status page itself keeps working on its exit1 address, as long as it fits the new plan's status page limit.
-- For **14 days**, reconnecting is instant: upgrade to Pro again and click **Reconnect** in the editor.
-- After 14 days, reconnecting goes through **Issuing certificate** again, which takes seconds to minutes. After 30 days, the TXT record is checked again too.
+- For **14 days**, reconnecting is quick: upgrade to Pro again and click **Reconnect** in the editor. Keep the TXT record in place.
+- After 14 days, reconnecting goes through **Issuing certificate** again, which takes seconds to minutes.
 
 Team members with editor access can manage custom domains. The account owner's plan decides whether the feature is available.
 

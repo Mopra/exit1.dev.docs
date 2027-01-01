@@ -1,6 +1,6 @@
 # Domain Intelligence
 
-Domain Intelligence tracks domain registration expiration dates using the RDAP protocol, helping you avoid accidental domain lapses.
+Domain Intelligence tracks when your domain registrations expire, so you don't lose a domain by accident. It reads the date from the domain registry.
 
 > **Note:** Domain Intelligence is available on the **Nano and Pro** plans.
 
@@ -16,28 +16,40 @@ You can monitor a domain's expiry in two ways, depending on whether you're alrea
 ## How It Works
 
 1. You either create a domain-only check (just a bare domain, no URL) or enable Domain Intelligence on an existing check
-2. exit1.dev queries RDAP (Registration Data Access Protocol) servers for domain registration data
-3. Expiration dates are tracked and monitored continuously, on a schedule that tightens as expiry approaches
+2. exit1.dev asks the registry for the registration data, through RDAP (Registration Data Access Protocol) or WHOIS
+3. The expiration date is looked up again on a schedule that tightens as expiry approaches
 4. Alerts are sent at configurable thresholds before the domain expires
 
 ## Key Features
 
-- **Domain-only checks** - Track domains you don't host. No uptime probes are sent, so the entry never goes "down".
-- **Automatic domain extraction** - For DI on existing checks, the domain is extracted from the check URL automatically
-- **RDAP protocol** - Uses the modern, standardized RDAP protocol (with WHOIS fallback for TLDs without RDAP)
-- **Configurable alerts** - Set custom alert thresholds (default: 30, 14, 7, 1 days)
-- **Renewal detection** - Detects when a domain is renewed and clears expiration warnings
+- **Domain-only checks**: track domains you don't host. No uptime probes are sent, so the entry never goes "down".
+- **Automatic domain extraction**: for DI on existing checks, the domain is extracted from the check URL automatically
+- **RDAP and WHOIS**: uses the modern RDAP protocol, and WHOIS for endings without RDAP
+- **Configurable alerts**: set custom alert thresholds (default: 30, 14, 7, 1 days)
+- **Renewal detection**: detects when a domain is renewed and starts the warnings over for the new date
 
 ## Supported TLDs
 
-Domain Intelligence supports any TLD that has RDAP service endpoints, which includes most major TLDs:
+Domain Intelligence can look up most domain endings, including:
 
-- `.com`, `.net`, `.org`
-- `.io`, `.dev`, `.app`
-- Country-code TLDs with RDAP support
-- Most new gTLDs
+- `.com`, `.net`, `.org`, `.dev`, `.app` and most other generic endings, through RDAP
+- Many country endings, such as `.uk`, `.fr`, `.ca` and `.in`, through RDAP
+- Endings without RDAP, such as `.io`, `.co`, `.it`, `.se` and `.dk`, through WHOIS
 
-For TLDs without RDAP support, exit1.dev automatically falls back to WHOIS where possible.
+### Endings Without an Expiry Date
+
+**Some registries do not publish when a domain expires.** Without a date we can't warn you before the domain expires. In January 2027 this was the case for:
+
+`.at`, `.au`, `.be`, `.bg`, `.de`, `.eu`, `.hu`, `.lu`, `.lv`, `.nl`, `.no`, `.nz` and `.ro`
+
+For some other endings the date exists, but we can't get it:
+
+- `.cl`, `.ee`, `.is` and `.tr`: the registry writes the date in a way we can't read yet
+- `.ch`, `.li` and `.es`: the registry refuses automatic lookups, so the lookup fails
+
+For `.pt` and `.rs`, compare the date we show with the one at your registrar. We can mix up the day and the month.
+
+When a lookup works but holds no date we can read, the app shows **No expiry date**. Check the date with your registrar, and switch on automatic renewal there.
 
 ## Getting Started
 

@@ -1,45 +1,44 @@
 # Uptime Statistics
 
-Detailed uptime calculation methodology and performance breakdown.
+How uptime is calculated, and what the response timings mean.
 
 ## Uptime Calculation
 
 Uptime is calculated as:
 
 ```
-Uptime % = (Total Checks - Failed Checks) / Total Checks * 100
+Uptime % = time up / (time up + confirmed downtime) * 100
 ```
+
+Uptime is measured in time, not in number of checks. Only confirmed downtime counts. [Badges](/badges), [status pages](/status-pages), [Reports](/analytics/reports) and [SLA reports](/analytics/sla-reports#how-availability-is-calculated) all use this formula.
 
 ### What Counts as a Failure
 
-A check is counted as failed when:
+A check result is a failure when:
 
 - The HTTP status code does not match the expected status code
-- The response validation fails
+- The [response validation](/monitoring/response-validation) fails
 - The connection times out
 - A network error occurs
-- The TCP/UDP connection is refused
+- The TCP or UDP connection is refused
 
 ### What Doesn't Count
 
 The following are excluded from uptime calculations:
 
-- **Paused periods** - Time when the check is paused
-- **Smart verification passes** - If the 30-second re-check succeeds, the initial failure is not counted
-- **Maintenance windows** - Documented maintenance periods (if annotated)
+- **Paused periods**: time when the check is switched off
+- **Maintenance mode**: time the check spends in [maintenance mode](/monitoring/maintenance-mode) (**Nano** and **Pro**). Comments and manual log entries do not exclude time
+- **Blocked probes**: time when a firewall blocked our probe
+- **Time without data**: for example before the check was created
+
+A failure that the follow-up checks do not confirm is a blip, not an outage. That time counts as up.
 
 ## Performance Breakdown
 
-Each check captures detailed timing metrics:
+Each HTTP check captures detailed timing metrics. Other check types record only a response time, or none at all.
 
 ### DNS Lookup
 Time to resolve the domain name to an IP address.
-
-| Metric | Description |
-|---|---|
-| Average | Typical DNS resolution time |
-| P95 | 95th percentile DNS time |
-| Max | Slowest DNS resolution |
 
 ### TCP Connect
 Time to establish the TCP connection after DNS resolution.
@@ -55,11 +54,8 @@ The complete end-to-end time: DNS + Connect + TLS + TTFB + Content Transfer.
 
 ## Viewing Statistics
 
-### Per-Check Stats
-Navigate to a check's detail page to see its uptime statistics and performance breakdown.
-
-### Aggregated Stats
-The dashboard provides an overview of uptime across all checks.
+### In the App
+Open [**Reports**](/analytics/reports) to see the uptime of each check. A check's detail page shows its live response times and, for HTTP checks, the timing phases.
 
 ### API Access
 Access uptime statistics programmatically via the [Check Stats API endpoint](/api-reference/check-stats).

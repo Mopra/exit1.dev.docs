@@ -4,7 +4,7 @@ Configure when you receive alerts about upcoming domain expirations.
 
 ## Default Thresholds
 
-By default, exit1.dev sends domain expiration alerts at the following intervals before the expiration date:
+By default, exit1.dev sends an alert when this many days are left before the expiration date:
 
 | Days Before Expiry | Alert Level |
 |---|---|
@@ -13,14 +13,18 @@ By default, exit1.dev sends domain expiration alerts at the following intervals 
 | 7 days | Urgent |
 | 1 day | Critical |
 
+If several thresholds are passed at once, for example because you start with 6 days left, you get one alert.
+
+**No expiry date, no alerts.** Some registries, such as `.de` and `.eu`, do not publish the date. See [endings without an expiry date](/domain-intelligence#endings-without-an-expiry-date).
+
 ## Customizing Thresholds
 
 You can customize alert thresholds per domain:
 
-1. Navigate to the check with Domain Intelligence enabled
-2. Open Domain Intelligence settings
-3. Modify the alert thresholds
-4. Save the changes
+1. Open the **Domain Intelligence** page
+2. Open the domain's menu and choose **More Info**
+3. Click the pencil next to **Alert Thresholds**
+4. Change the days (1 to 365) and save
 
 ### Custom Threshold Examples
 
@@ -36,26 +40,31 @@ Domain Intelligence generates the following alert events:
 
 | Event | Description |
 |---|---|
-| `domain_expiring` | Domain is approaching its expiration date (sent at each threshold) |
-| `domain_expired` | Domain has passed its expiration date |
-| `domain_renewed` | Domain expiration date has been extended (renewal detected) |
+| `domain_expiring` | The domain is approaching its expiration date (sent at each threshold), or the registry extended the date by itself and the renewal is not confirmed |
+| `domain_expired` | The domain has passed its expiration date. Also sent when the registry has deleted the domain and you can still buy it back (redemption), and when the registry is about to release it |
+| `domain_renewed` | The expiration date moved forward by more than 30 days, and the renewal looks real |
 
 ## Renewal Detection
 
-When exit1.dev detects that a domain's expiration date has been extended (indicating a renewal), it:
+When the expiration date has moved forward by more than 30 days, exit1.dev:
 
 1. Sends a `domain_renewed` alert
-2. Clears any active expiration warnings
-3. Resets the alert threshold cycle based on the new expiration date
+2. Starts the warnings over, based on the new expiration date
+
+This works the same whether the scheduled lookup or **Check now** finds the new date.
+
+### When the Renewal Is Not Confirmed
+
+Some registries add a year by themselves when a domain passes its date, also when nobody has paid. While the registry reports this grace period (`auto renew period`), you don't get a renewal message. You get one `domain_expiring` alert that asks you to check with your registrar that the renewal is paid. The `domain_renewed` alert follows once the registry shows the domain in good standing.
 
 ## Alert Channels
 
 Domain Intelligence alerts go out through these channels:
 
 - **Email**: expiry warnings, expiry and renewal notices in your inbox
-- **SMS**: a short text for `domain_expiring` and `domain_expired` (Pro plan). Renewals are not texted.
+- **SMS**: a short text for `domain_expiring` and `domain_expired` (Pro plan). Renewals and unconfirmed renewals are not texted.
 - **Webhooks and integrations**: every domain event, sent to each enabled webhook that has the domain events selected. That covers plain webhooks and Slack, Discord and Microsoft Teams (added on the **Webhooks** page), plus Pushover, Telegram, PagerDuty and Opsgenie (added on the **Integrations** page).
 
-WhatsApp does not send domain alerts.
+WhatsApp does not send domain alerts. [Maintenance mode](/monitoring/maintenance-mode) does not hold domain alerts back.
 
 Configure alert channels in the [Alerting](/alerting) section.
