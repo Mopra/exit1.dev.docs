@@ -127,7 +127,7 @@ DELETE /v1/public/alerts/webhooks/{id}
 | Status | Description |
 |---|---|
 | 400 | `url` missing, invalid or not `https`; `name` missing or too long; unknown `webhookType`; a missing PagerDuty, Pushover or Opsgenie key; `apiKey` on another type; no valid `events`; or invalid webhook ID |
-| 403 | Credential missing the required scope, the key is restricted to checks or folders, the webhook belongs to another account, or, for a test, the account was created by an agent and is not claimed yet (`account_unclaimed`) |
+| 403 | Credential missing the required scope, the key is restricted to checks or folders, the webhook belongs to another account, the DNS events were asked for on the Free plan, or, for a test, the account was created by an agent and is not claimed yet (`account_unclaimed`) |
 | 404 | Webhook not found, or no alerts endpoint matches the method and path |
 | 409 | The plan's webhook limit is reached, or a webhook with this URL already exists |
 | 429 | Rate limit exceeded |

@@ -18,6 +18,10 @@ The `events` field takes these values:
 | `domain_expiring` | A domain is close to expiry |
 | `domain_expired` | A domain has expired |
 | `domain_renewed` | A domain was renewed |
+| `dns_record_changed` | A record watched by a DNS check changed. Webhooks only, on a paid plan |
+| `dns_record_missing` | A record watched by a DNS check is gone. Webhooks only, on a paid plan |
+
+For email, leave the two DNS events out: DNS record changes are mailed with `website_down`.
 
 See [Alert Events](/alerting/alert-events) for what each one means. Unknown values are dropped.
 
