@@ -13,12 +13,12 @@ POST https://app.exit1.dev/oauth/agent-signup
 ### Request Body
 
 ```json
-{ "email": "user@example.com", "agent_name": "Claude Code" }
+{ "email": "you@your-domain.com", "agent_name": "Claude Code" }
 ```
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `email` | string | Yes | The user's own email address. Ask the user if you don't know it. Never invent one. |
+| `email` | string | Yes | The user's own email address. Ask the user if you don't know it. Never invent one. Reserved domains such as `example.com` are refused |
 | `agent_name` | string | No | How the agent names itself in the claim email. Max 60 characters. |
 
 ## Response
@@ -33,7 +33,7 @@ POST https://app.exit1.dev/oauth/agent-signup
   "refresh_token": "ek_rt_…",
   "scope": "checks:read checks:write alerts:read alerts:write",
   "account": {
-    "email": "user@example.com",
+    "email": "you@your-domain.com",
     "status": "unclaimed",
     "claim_email_sent": true
   },
@@ -45,7 +45,7 @@ POST https://app.exit1.dev/oauth/agent-signup
 
 ## Using the Token
 
-Send `Authorization: Bearer <access_token>`. A Bearer token from agent signup works on every endpoint an API key works on. POST requests still need an `Idempotency-Key` header.
+Send `Authorization: Bearer <access_token>`. It works on every endpoint an API key works on, except deleting checks: the token never has the `checks:delete` scope. [Create Check](/api-reference/create-check) still needs an `Idempotency-Key` header.
 
 ```bash
 curl -H "Authorization: Bearer ek_at_your_token" \
@@ -73,7 +73,7 @@ The account is unclaimed until the user clicks the claim email exit1 sends. Unti
 - The account can hold **5 checks**.
 - Checks run **at most every 15 minutes**. A lower `checkFrequency` is raised to 15, and the create or update response says so in `notice` and returns the `checkFrequency` that was stored.
 - **No alerts are delivered** on any channel. Test alerts return `403` with `account_unclaimed`.
-- [`GET /v1/public/account`](/api-reference/account) returns `"claimed": false` plus a `claimHint`.
+- [`GET /v1/public/account`](/api-reference/account) returns `"claimed": false` plus a `claimHint`, and `limits` shows the two limits above.
 
 Both limits lift when the user claims the account. Unclaimed accounts are paused after 7 days and deleted after 30. See [the rules](/integrations/agent-signup#the-rules).
 
@@ -87,7 +87,7 @@ Every error is JSON with `error` and `error_description`.
 
 | Status | `error` | Description |
 |---|---|---|
-| 400 | `invalid_request` | Missing or invalid email |
+| 400 | `invalid_request` | The email is missing, invalid, or on a domain that can't receive mail, such as `example.com` |
 | 409 | `account_exists` | That email can't be used for agent signup. It already has an exit1 account, or it can't receive mail from exit1. The reply is the same for both. Connect with OAuth or ask the user for an API key |
-| 429 | `temporarily_unavailable` | Signup limits reached for this address or for the day. Retry later, or tomorrow for a daily limit |
-| 503 | | Signup temporarily unavailable |
+| 429 | `temporarily_unavailable` | A signup limit is reached: for this address, its email domain, your network, or everyone. Limits are per hour or per day. Wait the number of seconds in `retry_after` (also in the `Retry-After` header), or have the user sign up at [app.exit1.dev/sign-up](https://app.exit1.dev/sign-up) |
+| 503 | `temporarily_unavailable` | Signup is unavailable right now. Try again in a minute |

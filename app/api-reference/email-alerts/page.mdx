@@ -1,6 +1,6 @@
 # Email Alerts
 
-Read and change the account's email alert settings, and send a test email. These settings are account-wide: they apply to every check.
+Read and change the account's email alert settings, and send a test email. These settings are account-wide. When the API creates them, they cover every check. If someone has limited email alerts to some checks or folders in the app, that choice stays, and [`appliesTo` and `overrides`](#response-fields) show it.
 
 All three endpoints need an unrestricted key. A key [restricted to checks or folders](/api-reference/authentication#restricting-a-key-to-checks-or-folders) gets `403`, because a recipient added here would receive alerts for checks outside the key's grant.
 
@@ -12,7 +12,7 @@ The `events` field takes these values:
 |---|---|
 | `website_down` | A check goes down |
 | `website_up` | A check recovers |
-| `website_error` | A check returns an error |
+| `website_error` | Accepted for older integrations, but never sent. An error sends `website_down` |
 | `ssl_error` | A certificate has expired or is not valid yet |
 | `ssl_warning` | A certificate is close to expiry |
 | `domain_expiring` | A domain is close to expiry |
@@ -37,11 +37,38 @@ GET /v1/public/alerts/email
     "enabled": true,
     "recipients": ["ops@example.com", "oncall@example.com"],
     "events": ["website_down", "website_up"],
+    "appliesTo": "all_checks",
+    "overrides": {
+      "checks": [
+        {
+          "checkId": "abc123",
+          "enabled": true,
+          "events": ["website_down"],
+          "extraRecipients": ["client@example.com"]
+        }
+      ],
+      "folders": []
+    },
     "emailFormat": "html",
     "updatedAt": 1736985600000
   }
 }
 ```
+
+### Response Fields
+
+| Field | Type | Description |
+|---|---|---|
+| `enabled` | boolean | Whether email alerts are switched on |
+| `recipients` | string[] | Addresses that get the alerts |
+| `events` | string[] | Events that send an email, for checks without a list of their own |
+| `appliesTo` | string | `all_checks`: every check sends email, except those switched off in `overrides`. `selected_checks`: only the checks and folders switched on in `overrides` send email |
+| `overrides.checks` | object[] | Checks with settings of their own: `checkId`, `enabled`, `events` and `extraRecipients` |
+| `overrides.folders` | object[] | Folders with settings of their own: `folder`, `enabled`, `events` and `extraRecipients` |
+| `emailFormat` | string | `html` or `text` |
+| `updatedAt` | number \| null | Epoch ms of the last change |
+
+In an override, `enabled` is `null` when the check or folder has no switch of its own and follows the account settings. `events` lists what is really sent for it, and `extraRecipients` get the mail on top of `recipients`. Overrides are read-only here: change them under **Emails** in the app.
 
 If email alerts were never set up, `data` is `null`.
 
@@ -58,7 +85,7 @@ Send only the fields you want to change.
 | Field | Type | Description |
 |---|---|---|
 | `recipients` | string[] | 1 to 10 email addresses. Replaces the current list. Duplicates are removed |
-| `events` | string[] | Which [events](#events) send an email. Replaces the current list |
+| `events` | string[] | Which [events](#events) send an email. Replaces the current list. Checks and folders with a list of their own in `overrides` keep it |
 | `enabled` | boolean | Switch email alerts on or off |
 | `emailFormat` | string | `html` or `text` |
 
@@ -72,10 +99,14 @@ The first call, when no settings exist yet, must include `recipients`. `events` 
     "enabled": true,
     "recipients": ["ops@example.com"],
     "events": ["website_down", "website_up", "ssl_warning"],
+    "appliesTo": "all_checks",
+    "overrides": { "checks": [], "folders": [] },
     "emailFormat": "html"
   }
 }
 ```
+
+If email alerts are limited to selected checks (`"appliesTo": "selected_checks"`), the response also has a `notice` that says so. The change is saved, but checks that are not switched on still send no email.
 
 ## Send a Test Email
 
@@ -107,7 +138,7 @@ If a send fails partway, the response is `502` and `delivered` lists the address
 | Status | Description |
 |---|---|
 | 400 | Invalid field: `recipients` not an array, more than 10, an invalid address, or empty; no valid `events`; `enabled` not a boolean; `emailFormat` not `html` or `text`; or `recipients` missing on the first call |
-| 403 | Credential missing the required scope, or the key is restricted to checks or folders |
+| 403 | Credential missing the required scope, the key is restricted to checks or folders, or, for a test, the account was created by an agent and is not claimed yet (`account_unclaimed`) |
 | 404 | No alerts endpoint matches the method and path |
 | 412 | Test only: no email settings, or no recipients |
 | 429 | Rate limit exceeded, or the test limit of 3 an hour and 6 a day is reached |

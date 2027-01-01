@@ -78,7 +78,7 @@ This is the shape returned by both [List Checks](/api-reference/list-checks) and
 | `name` | string | Display name. Falls back to `url` when no name is set. A heartbeat check with no name of its own reads `Heartbeat` |
 | `url` | string | The monitored URL, host or domain. Domain-only checks return `domain://<domain>`. Heartbeat checks return `heartbeat://<token>` to a credential with `checks:write` and `heartbeat://(hidden)` to any other, because the token is a secret |
 | `status` | string | `online`, `offline`, `degraded` or `unknown`. New and re-enabled checks start as `unknown` until their first result |
-| `lastChecked` | number | Epoch ms of the last synced check result. `0` if the check has never run |
+| `lastChecked` | number | Epoch ms of the last synced check result. `0` if the check has not run since it was created, re-enabled or had its settings changed |
 | `responseTime` | number \| null | Response time in milliseconds from the last synced result |
 | `lastStatusCode` | number \| null | HTTP status code from the last synced result |
 | `type` | string | Check type: `website`, `rest_endpoint`, `redirect`, `ping`, `tcp`, `udp`, `websocket`, `dns`, `heartbeat` or `domain`. Defaults to `website` when unset. Some older checks report the legacy values `api` or `rest` |
@@ -98,7 +98,7 @@ This is the shape returned by both [List Checks](/api-reference/list-checks) and
 | `domainExpiry` | object \| null | Domain expiry data (see below). `null` unless [Domain Intelligence](/domain-intelligence) is enabled for the check |
 | `lastPingAt` | number \| null | **Heartbeat checks only.** Epoch ms of the last received ping, `null` if none yet. The field is absent for other check types |
 | `createdAt` | number | Epoch ms when the check was created |
-| `updatedAt` | number | Epoch ms of the last configuration change |
+| `updatedAt` | number | Epoch ms when the check record was last written. This includes synced check results, not only configuration changes |
 
 There is no `uptime` field on the check object. Use [Check Stats](/api-reference/check-stats) for uptime percentages.
 

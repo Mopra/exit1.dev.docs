@@ -49,6 +49,8 @@ When enabling:
 }
 ```
 
+If the check's interval is shorter than your plan allows, it is raised when you enable the check. The response then also carries `checkFrequency` (the value stored) and a `notice`.
+
 ## Error Responses
 
 | Status | Description |
@@ -56,6 +58,7 @@ When enabling:
 | 400 | Invalid check ID, `disabled` missing or not a boolean, or `reason` not a string of at most 500 characters |
 | 403 | API key missing `checks:write` scope, or the check belongs to another account |
 | 404 | Check not found |
+| 409 | Enabling would exceed the number of enabled checks your plan allows |
 | 429 | Rate limit exceeded |
 
 ## Code Examples

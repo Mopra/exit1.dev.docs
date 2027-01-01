@@ -47,8 +47,17 @@ POST /v1/public/alerts/webhooks
 | `url` | string | Yes | An `https` URL |
 | `name` | string | Yes | Display name, at most 100 characters |
 | `events` | string[] | No | Which [events](/api-reference/email-alerts#events) to send. Default `["website_down", "website_up"]` |
-| `webhookType` | string | No | `slack`, `discord`, `teams`, `pumble`, `pagerduty`, `opsgenie`, `pushover` or `generic`. Detected from the URL when left out: Slack, Discord, Teams and Pumble URLs are recognized, anything else is `generic` |
-| `secret` | string | No | Signing secret. When set, each request carries an `X-Exit1-Signature: sha256=<hmac>` header |
+| `webhookType` | string | No | `slack`, `discord`, `teams`, `pumble`, `pagerduty`, `opsgenie`, `pushover` or `generic`. Detected from the URL when left out: Slack, Discord, Teams, Pumble, PagerDuty, Opsgenie and Pushover URLs are recognized, anything else is `generic` |
+| `secret` | string | No | Signing secret. When set, requests carry an `X-Exit1-Signature: sha256=<hmac>` header. Pushover messages are not signed |
+| `apiKey` | string | For `opsgenie` | Your Opsgenie API key. Refused for any other type |
+
+Three types need a key, and the API returns `400` without it:
+
+| Type | What to send |
+|---|---|
+| `pagerduty` | The integration key in the URL: `https://events.pagerduty.com/v2/enqueue?routing_key=YOUR_KEY` |
+| `pushover` | Both keys in the URL: `https://api.pushover.net/1/messages.json?token=APP_TOKEN&user=USER_KEY` |
+| `opsgenie` | `https://api.opsgenie.com/v2/alerts` as `url` (`https://api.eu.opsgenie.com/v2/alerts` in the EU) and your key in `apiKey` |
 
 All webhook types share your plan's limit: 1 on Free, 3 on Indie, 10 on Nano, 100 on Pro. A Slack, Discord or Teams webhook counts as one.
 
@@ -79,7 +88,7 @@ POST /v1/public/alerts/webhooks/{id}/test
 
 Sends a test message to the webhook. Slack, Pumble, Discord and Teams get a short message in their own format. A `generic` webhook gets a sample `website_down` payload with `"test": true`.
 
-Testing `pushover`, `pagerduty` and `opsgenie` webhooks is only possible from the [dashboard](https://app.exit1.dev/integrations). For those the API returns `502`.
+Testing `pushover`, `pagerduty`, `opsgenie` and `telegram` webhooks is only possible from the [dashboard](https://app.exit1.dev/integrations). For those the API returns `502`. Telegram is connected in the dashboard, not through the API.
 
 **200 OK**
 
@@ -117,8 +126,8 @@ DELETE /v1/public/alerts/webhooks/{id}
 
 | Status | Description |
 |---|---|
-| 400 | `url` missing, invalid or not `https`; `name` missing or too long; unknown `webhookType`; no valid `events`; or invalid webhook ID |
-| 403 | Credential missing the required scope, the key is restricted to checks or folders, or the webhook belongs to another account |
+| 400 | `url` missing, invalid or not `https`; `name` missing or too long; unknown `webhookType`; a missing PagerDuty, Pushover or Opsgenie key; `apiKey` on another type; no valid `events`; or invalid webhook ID |
+| 403 | Credential missing the required scope, the key is restricted to checks or folders, the webhook belongs to another account, or, for a test, the account was created by an agent and is not claimed yet (`account_unclaimed`) |
 | 404 | Webhook not found, or no alerts endpoint matches the method and path |
 | 409 | The plan's webhook limit is reached, or a webhook with this URL already exists |
 | 429 | Rate limit exceeded |

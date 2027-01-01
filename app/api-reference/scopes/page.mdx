@@ -16,7 +16,7 @@ The alert scopes are separate from the check scopes: a `checks:write` key can't 
 
 ## Default Scope
 
-API keys created without specifying scopes default to **`checks:read`** only. This means existing keys are read-only and cannot modify your checks.
+API keys created without specifying scopes default to **`checks:read`** only. Such a key can't modify your checks.
 
 Only the scopes in the table above are accepted. Creating a key with any other scope name fails.
 
@@ -34,8 +34,13 @@ For [heartbeat checks](/monitoring/heartbeats), the ping token in `url` is shown
 | `/v1/public/checks` | POST | `checks:write` |
 | `/v1/public/checks/{id}` | PATCH | `checks:write` |
 | `/v1/public/checks/{id}/toggle` | POST | `checks:write` |
+| `/v1/public/checks/{id}/regenerate-token` | POST | `checks:write` |
+| `/v1/public/checks/{id}/accept-baseline` | POST | `checks:write` |
 | `/v1/public/checks/{id}` | DELETE | `checks:delete` |
 | `/v1/public/account` | GET | `checks:read` |
+| `/v1/public/status-pages/{id}/snapshot` | GET | `checks:read` |
+| `/v1/public/sla-reports` | GET | `checks:read` |
+| `/v1/public/sla-reports/{id}` | GET | `checks:read` |
 | `/v1/public/alerts/email` | GET | `alerts:read` |
 | `/v1/public/alerts/email` | PATCH | `alerts:write` |
 | `/v1/public/alerts/email/test` | POST | `alerts:write` |
@@ -65,6 +70,6 @@ for the full rules.
 
 ## Creating a Scoped Key
 
-When creating an API key in **Settings > API**, select the scopes you need. You can assign multiple scopes to a single key.
+When creating an API key (**API** in the sidebar), select the scopes you need. You can assign multiple scopes to a single key.
 
 For full access to checks, enable `checks:read`, `checks:write`, and `checks:delete`. Add `alerts:read` and `alerts:write` to manage alert channels too.

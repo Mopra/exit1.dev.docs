@@ -1,0 +1,118 @@
+# Status Page Snapshot
+
+Read what one of your own [status pages](/status-pages) shows right now: every check on it with its status and uptime. It works for public and private pages. Pages of other accounts return `404`.
+
+**Required scope:** `checks:read`
+
+## Endpoint
+
+```
+GET /v1/public/status-pages/{id}/snapshot
+```
+
+## Path Parameters
+
+| Parameter | Type | Description |
+|---|---|---|
+| `id` | string | The status page ID: the last part of the page's address, `https://app.exit1.dev/status/<id>` |
+
+## Response
+
+**200 OK**
+
+```json
+{
+  "data": {
+    "id": "Xk2fP9qLr7Tz",
+    "name": "Acme Status",
+    "visibility": "public",
+    "checks": [
+      {
+        "checkId": "abc123",
+        "name": "Production Website",
+        "url": "https://example.com",
+        "status": "online",
+        "lastChecked": 1736951400000,
+        "responseTime": 245,
+        "uptimePercentage": 99.98,
+        "folder": "Production",
+        "maintenanceEndsAt": null,
+        "upcomingMaintenance": null
+      }
+    ]
+  }
+}
+```
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | string | Status page ID |
+| `name` | string \| null | Name of the page |
+| `visibility` | string | `public` or `private` |
+| `checks` | object[] | The checks on the page, at most 50. Domain expiry checks are left out |
+
+### Check Fields
+
+| Field | Type | Description |
+|---|---|---|
+| `checkId` | string | The check's identifier |
+| `name` | string | Display name |
+| `url` | string | The monitored address. Always `heartbeat://(hidden)` for heartbeat checks |
+| `status` | string | `online`, `offline`, `degraded` or `unknown`, `disabled` when the check is paused, or `maintenance` during a maintenance window |
+| `lastChecked` | number | Epoch ms of the last synced check result. `0` if there is none |
+| `responseTime` | number \| null | Response time in milliseconds from the last synced result |
+| `uptimePercentage` | number \| null | Uptime over the last 60 days, as shown on the page. `null` without data |
+| `folder` | string \| null | Folder the check is in |
+| `maintenanceEndsAt` | number \| null | Epoch ms when the current maintenance ends. `null` outside maintenance or when it has no end |
+| `upcomingMaintenance` | object \| null | The next planned window: `startsAt` and `endsAt` in epoch ms |
+| `map` | object | Only on pages with a Map widget, and only when the server's location is known: `latitude`, `longitude`, `city`, `country`, `checkRegion` and `statusCode` |
+
+A key [restricted to checks or folders](/api-reference/authentication#restricting-a-key-to-checks-or-folders) only sees its own checks on the page.
+
+The uptime figure is refreshed about once an hour. To poll the live state of all your checks, use [Check Status](/api-reference/check-status).
+
+## Error Responses
+
+| Status | Body | Cause |
+|---|---|---|
+| 400 | `{"error": "Invalid status page ID format"}` | Malformed status page ID |
+| 401 | `{"error": "Invalid API key"}` | Missing, invalid, disabled or expired API key |
+| 403 | `{"error": "Credential does not have the required scope: checks:read"}` | Credential missing the scope |
+| 404 | `{"error": "Status page not found in this account"}` | No such page, or it belongs to another account |
+| 429 | `{"error": "Rate limit exceeded. Please try again later."}` | [Rate limit](/api-reference/rate-limits) exceeded |
+
+## Code Examples
+
+### cURL
+
+```bash
+curl -H "X-Api-Key: ek_live_your_key_here" \
+  "https://us-central1-exit1-dev.cloudfunctions.net/publicApi/v1/public/status-pages/PAGE_ID/snapshot"
+```
+
+### JavaScript
+
+```javascript
+const pageId = "PAGE_ID";
+const response = await fetch(
+  `https://us-central1-exit1-dev.cloudfunctions.net/publicApi/v1/public/status-pages/${pageId}/snapshot`,
+  { headers: { "X-Api-Key": process.env.EXIT1_API_KEY } }
+);
+const { data } = await response.json();
+for (const check of data.checks) console.log(check.name, check.status);
+```
+
+### Python
+
+```python
+import os, requests
+
+page_id = "PAGE_ID"
+response = requests.get(
+    f"https://us-central1-exit1-dev.cloudfunctions.net/publicApi/v1/public/status-pages/{page_id}/snapshot",
+    headers={"X-Api-Key": os.environ["EXIT1_API_KEY"]},
+)
+response.raise_for_status()
+for check in response.json()["data"]["checks"]:
+    print(check["name"], check["status"])
+```

@@ -106,7 +106,7 @@ October 2026 in Copenhagen, a month with a daylight saving change. It starts at 
     "status": "final",
     "periodStart": "2026-09-30T22:00:00.000Z",
     "periodEnd": "2026-10-31T23:00:00.000Z",
-    "dataThrough": "2026-11-01T02:10:00.000Z",
+    "dataThrough": "2026-10-31T23:00:00.000Z",
     "computedAt": "2026-11-01T02:14:31.000Z",
     "targetPercent": 99.9,
     "countBlockedAsDown": false,
@@ -212,9 +212,9 @@ October 2026 in Copenhagen, a month with a daylight saving change. It starts at 
 | `overall` | object | Numbers for the whole report, time-weighted across checks. See below |
 | `daily` | array | Per local day: `day` (`YYYY-MM-DD`), `upMs`, `downMs` and `excludedMs` |
 | `checks` | array | Per check: the same time totals plus `availability`, `coverage`, `incidents`, `longestIncidentMs`, `status` and `insufficientData`. A deleted check has `"deleted": true` |
-| `incidents` | array | Confirmed outages, longest first, up to 500: `checkId`, `start`, `end` (`null` while ongoing), `durationMs` and `ongoing` |
+| `incidents` | array | Confirmed outages in time order. If there are more than 500, the 500 longest are kept: `checkId`, `start`, `end` (`null` while ongoing), `durationMs` and `ongoing` |
 | `incidentsTotal` | number | The true number of incidents, also when the list is capped |
-| `exclusions` | array | Excluded periods, longest first, up to 300: `checkId`, `state` (`maintenance`, `blocked` or `no_data`), `start`, `end` and `durationMs` |
+| `exclusions` | array | Excluded periods in time order. If there are more than 300, the 300 longest are kept: `checkId`, `state` (`maintenance`, `blocked` or `no_data`), `start`, `end` and `durationMs` |
 | `exclusionsTotal` | number | The true number of excluded periods |
 | `sent` | object \| null | The monthly email for this month, if it was sent: `sentAt`, `timezone`, `availability` and `status` as sent |
 
@@ -296,10 +296,11 @@ response = requests.get(f"{base}/sla-reports/Xk2fP9qLr7Tz", headers=headers, par
 response.raise_for_status()
 report = response.json()["data"]
 print(f"{report['name']} {report['period']}: {report['overall']['availability'] * 100:.3f}% ({report['overall']['status']})")
-for incident in report["incidents"][:5]:
+# The five longest outages
+for incident in sorted(report["incidents"], key=lambda i: -i["durationMs"])[:5]:
     print(incident["start"], incident["durationMs"] // 60000, "min")
 ```
 
 ## MCP
 
-The `get_sla_report` tool on the [MCP server](/integrations/mcp) wraps these endpoints. Without a report ID it lists the reports. With one, it returns the month's summary and the 20 longest incidents, with times in the report's zone. The summary does not say which kind the report is, so take `kind` from the list.
+The `get_sla_report` tool on the [MCP server](/integrations/mcp) wraps these endpoints. Without a report ID it lists the reports. With one, it returns the month's summary and the 20 longest incidents, with times in the report's zone. The summary includes `kind`. For a client report it leaves out the target, status and error budget.

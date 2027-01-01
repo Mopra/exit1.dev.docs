@@ -1,6 +1,6 @@
 # Check Status
 
-The current status of every check in your account, in one response. Built for monitoring systems that poll, such as Zabbix, Nagios or Prometheus exporters, where webhooks can't reach the box.
+The current status of every check the key can see, in one response. Built for monitoring systems that poll, such as Zabbix, Nagios or Prometheus exporters, where webhooks can't reach the box.
 
 ## Endpoint
 
@@ -8,7 +8,7 @@ The current status of every check in your account, in one response. Built for mo
 GET /v1/public/checks/status
 ```
 
-There are no query parameters and no pagination. Every check is returned.
+There are no query parameters and no pagination. Every check the key can see is returned.
 
 ## Response
 
@@ -54,7 +54,7 @@ There are no query parameters and no pagination. Every check is returned.
 }
 ```
 
-Checks are returned in the same order as in your dashboard.
+Checks are returned in your custom dashboard order (the one you set by dragging).
 
 ## Status Object
 
@@ -66,7 +66,7 @@ Checks are returned in the same order as in your dashboard.
 | `lastStatusChange` | number \| null | Epoch ms when `status` last changed. `null` for a check whose status has not changed since this field was introduced |
 | `lastError` | string \| null | Error from the failing probe. Only set while `status` is `offline` |
 | `disabled` | boolean | `true` if the check is paused |
-| `maintenanceMode` | boolean | `true` while the check is in maintenance mode. Alerts are suppressed and `status` does not change during maintenance |
+| `maintenanceMode` | boolean | `true` while the check is in maintenance mode. Uptime and SSL alerts are suppressed and `status` does not change during maintenance |
 | `regions` | object | Which regions observed the latest result (see below) |
 
 ### `regions`
@@ -78,7 +78,7 @@ When a probe fails, exit1.dev asks a second region to re-check before it treats 
 | `primary` | string \| null | Region that ran the check, for example `vps-eu-1` (Frankfurt) or `vps-us-1` (Boston) |
 | `peer` | string \| null | Second region that re-checked the failure. `null` when no second region was consulted |
 | `regionsTotal` | number | Regions that reported on the latest result: `1`, or `2` when a peer was consulted |
-| `regionsDown` | number | How many of those saw the check down |
+| `regionsDown` | number | How many of those count as down. The primary region counts when `status` is `offline`. The peer counts when its own re-check failed. A failure that is not confirmed yet can therefore show `0` or `1` |
 | `confirmedDown` | boolean | `true` when the check is `offline` and the peer region agreed |
 
 A healthy check is normally `regionsTotal: 1`. The peer is only consulted when the primary region sees a failure, and a peer that could not be reached does not count.

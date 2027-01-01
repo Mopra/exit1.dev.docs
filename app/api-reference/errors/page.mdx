@@ -8,19 +8,23 @@ The exit1.dev API uses standard HTTP status codes and returns structured error r
 |---|---|---|
 | 200 | OK | Request succeeded |
 | 201 | Created | Resource created successfully (POST) |
+| 304 | Not Modified | Nothing changed since the `ETag` you sent to [Check Status](/api-reference/check-status#polling) |
 | 400 | Bad Request | Invalid request parameters or body |
-| 401 | Unauthorized | Missing, invalid or disabled credentials |
+| 401 | Unauthorized | Missing, invalid, disabled or expired credentials |
 | 403 | Forbidden | Missing [scope](/api-reference/scopes), check owned by another account, or feature not on your plan |
 | 404 | Not Found | Resource or route not found |
 | 405 | Method Not Allowed | HTTP method not supported for this endpoint |
 | 409 | Conflict | Duplicate resource (for example URL already monitored) or plan limit reached |
+| 412 | Precondition Failed | A test email was asked for, but no email alerts or no recipients are set up |
 | 422 | Unprocessable | Malformed `Idempotency-Key`, or the key was used for a different request |
 | 429 | Too Many Requests | Rate limit exceeded |
 | 500 | Internal Server Error | Server-side error |
+| 502 | Bad Gateway | A test alert could not be delivered |
+| 503 | Service Unavailable | A test email could not be sent because email delivery is not available |
 
 ## Error Response Format
 
-Every error response is a JSON object with a single `error` string:
+Every error response is a JSON object with an `error` string:
 
 ```json
 {
@@ -28,7 +32,7 @@ Every error response is a JSON object with a single `error` string:
 }
 ```
 
-`429` responses add `retryAfter` and sometimes `quotaLimit` and `quotaReset`. See [Rate Limits](/api-reference/rate-limits#exceeding-limits).
+Some errors carry extra fields, for example `feature` when a feature is not on your plan or `code` when an account made by an agent is not claimed yet. `429` responses add `retryAfter` and sometimes `quotaLimit` and `quotaReset`. See [Rate Limits](/api-reference/rate-limits#exceeding-limits).
 
 ## Common Errors
 
@@ -57,8 +61,8 @@ Every error response is a JSON object with a single `error` string:
 | Message | Cause |
 |---|---|
 | `Missing credentials. Send X-Api-Key or an OAuth Bearer token.` | No `X-Api-Key` or `Authorization: Bearer` header |
-| `Invalid API key` | The key does not exist, was revoked, or is not in the `ek_live_` plus 64 hex characters format |
-| `API key disabled` | The key exists but is disabled |
+| `Invalid API key` | The key does not exist, was deleted, or is not in the `ek_live_` plus 64 hex characters format |
+| `API key disabled` | The key was revoked, or switched off after a plan downgrade |
 | `API key expired` | The key's [expiry](/api-reference/authentication#expiry) has passed |
 | `Invalid or expired access token` | The OAuth access token is invalid or expired |
 
@@ -76,6 +80,7 @@ Every error response is a JSON object with a single `error` string:
 - The check type is not available on your plan, for example `DNS monitoring requires a paid plan.`
 - The endpoint is not on your plan, for example [client and SLA reports](/api-reference/sla-reports) outside Pro (`{"error": "feature_not_in_plan", "feature": "slaReporting"}`)
 - The key is [restricted](/api-reference/authentication#restricting-a-key-to-checks-or-folders) and tried to create a check outside its folders, or to use an `/alerts` route
+- A test alert was asked for on an [unclaimed agent account](/api-reference/agent-signup#unclaimed-accounts) (`"code": "account_unclaimed"`)
 
 ### 404 Not Found
 
@@ -104,7 +109,9 @@ to other checks gets `404` with `Check not found` on every route.
 **Causes:**
 - Duplicate URL when creating or updating a check
 - The domain is already monitored by another domain check
-- Maximum check limit reached for your plan (`Maximum of 5 checks reached for your plan.`)
+- Maximum check limit reached for your plan (`Maximum of 50 checks reached for your plan.`)
+- [Enabling](/api-reference/toggle-check) a check when your plan's number of enabled checks is used up
+- Maximum number of webhooks reached for your plan, or a webhook with the same URL already exists
 
 ### 422 Unprocessable
 
@@ -115,7 +122,7 @@ to other checks gets `404` with `Check not found` on every route.
 ```
 
 **Causes:**
-- The same `Idempotency-Key` was used with a different HTTP method or path. Use a new key for each distinct request
+- The same `Idempotency-Key` was used in the last 24 hours with a different request body. Use a new key for each check you create
 - The key is not 1 to 256 letters, digits, hyphens or underscores
 
 ### 429 Too Many Requests

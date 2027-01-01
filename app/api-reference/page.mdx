@@ -31,6 +31,7 @@ https://us-central1-exit1-dev.cloudfunctions.net/publicApi
 | `GET /v1/public/checks/{id}/history` | [Get check history](/api-reference/check-history) |
 | `GET /v1/public/checks/{id}/stats` | [Get uptime statistics](/api-reference/check-stats) |
 | `GET /v1/public/account` | [Plan, limits and usage](/api-reference/account) |
+| `GET /v1/public/status-pages/{id}/snapshot` | [Current state of one of your status pages](/api-reference/status-page-snapshot) |
 | `GET /v1/public/sla-reports` | [List client and SLA reports with this month's headline](/api-reference/sla-reports#list-reports) (Pro) |
 | `GET /v1/public/sla-reports/{id}` | [One month of a report](/api-reference/sla-reports#get-a-report) (Pro) |
 
@@ -42,6 +43,8 @@ https://us-central1-exit1-dev.cloudfunctions.net/publicApi
 | `PATCH /v1/public/checks/{id}` | `checks:write` | [Update an existing check](/api-reference/update-check) |
 | `DELETE /v1/public/checks/{id}` | `checks:delete` | [Delete a check](/api-reference/delete-check) |
 | `POST /v1/public/checks/{id}/toggle` | `checks:write` | [Enable or disable a check](/api-reference/toggle-check) |
+| `POST /v1/public/checks/{id}/regenerate-token` | `checks:write` | [Give a heartbeat check a new ping URL](/api-reference/update-check#regenerate-a-heartbeat-token) |
+| `POST /v1/public/checks/{id}/accept-baseline` | `checks:write` | [Accept a DNS check's current records as its baseline](/api-reference/update-check#accept-a-dns-baseline) |
 
 ### Alert Endpoints
 

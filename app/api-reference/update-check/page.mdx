@@ -22,12 +22,12 @@ All fields are optional. Only include the fields you want to change. No `Idempot
 
 | Field | Type | Description |
 |---|---|---|
-| `url` | string | The URL, host or domain to monitor. Must be a non-empty string: `null` returns `400`. Ignored for `domain` and `heartbeat` checks |
+| `url` | string | What to monitor, in the same format as [Create Check](/api-reference/create-check#request-body). Must be a non-empty string: `null` returns `400`. Ignored for `domain` and `heartbeat` checks |
 | `name` | string | Display name (max 200 characters) |
 | `type` | string | Check type: `website`, `rest_endpoint`, `redirect`, `ping`, `tcp`, `udp`, `websocket`, `dns` or `heartbeat`. A check can't be converted to or from `domain`, `dns` or `heartbeat`; delete and re-create it instead |
 | `checkFrequency` | number | Minutes between checks (subject to plan limits). `null` returns `400`. DNS checks have their own minimum: 5 minutes on Indie and Nano, 1 minute on Pro |
 | `checkRegionOverride` | string | Region to run the check from: `vps-eu-1` or `vps-us-1`. Only honored on plans with region choice (Nano and Pro). On other plans the check stays on `vps-eu-1` |
-| `httpMethod` | string | HTTP method: `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD` or `OPTIONS`. Any other value, including `null`, returns `400` |
+| `httpMethod` | string | HTTP method: `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD` or `OPTIONS` (not for `rest_endpoint` checks). Any other value, including `null`, returns `400` |
 | `expectedStatusCodes` | number[] | Status codes that count as up, integers from 100 to 599, at most 50 |
 | `requestHeaders` | object | Custom request headers as string key-value pairs (max 20 entries). Replaces the existing headers. Same restrictions as [Create Check](/api-reference/create-check#request-body) |
 | `requestBody` | string | Request body (max 65,536 characters). Must be valid JSON for `rest_endpoint` checks using `POST`, `PUT` or `PATCH` |
@@ -37,7 +37,7 @@ All fields are optional. Only include the fields you want to change. No `Idempot
 | `cacheControlNoCache` | boolean | Send `Cache-Control: no-cache` header |
 | `ignoreSslErrors` | boolean | Accept invalid certificates and turn off SSL alerts for this check |
 | `immediateRecheckEnabled` | boolean | Enable immediate recheck on failure |
-| `responseTimeLimit` | number | Max response time in milliseconds (max 30,000) |
+| `responseTimeLimit` | number | Max response time in milliseconds (max 30,000). A slower response counts as a failure and takes the check down |
 | `downConfirmationAttempts` | number | Consecutive failures before the check is marked down (1 to 99) |
 | `pingPackets` | number | Number of ping packets for `ping` checks (1 to 5). Other values are ignored |
 | `timezone` | string | IANA timezone for the check. Send an empty string or `null` to clear it. A value that is not a valid IANA timezone returns `400` |
@@ -59,6 +59,45 @@ All fields are optional. Only include the fields you want to change. No `Idempot
 The updated check is not returned. Use [Get Check](/api-reference/get-check) to read it.
 
 On an [unclaimed agent account](/api-reference/agent-signup#unclaimed-accounts), a `checkFrequency` under 15 is raised to 15. The response then also carries `checkFrequency` (the value stored) and a `notice` that explains why.
+
+## Related Actions
+
+Both actions need the `checks:write` scope and take no request body.
+
+### Regenerate a Heartbeat Token
+
+```
+POST /v1/public/checks/{id}/regenerate-token
+```
+
+Gives a heartbeat check a new ping token. The old ping URL stops working, so update the job that calls it. The response is **200 OK** with the new token:
+
+```json
+{
+  "heartbeatToken": "<64 hex characters>"
+}
+```
+
+The new ping URL is `https://vps.exit1.dev/heartbeat/<token>`. Any other check type returns `400`.
+
+### Accept a DNS Baseline
+
+```
+POST /v1/public/checks/{id}/accept-baseline
+```
+
+Makes the records a DNS check saw last its new baseline, clears the listed changes and sets the check to `online`. The response is **200 OK** with the new baseline:
+
+```json
+{
+  "message": "Baseline accepted",
+  "baseline": {
+    "A": { "values": ["93.184.216.34"], "capturedAt": 1736951400000 }
+  }
+}
+```
+
+Returns `400` for any other check type, or if the check has not run yet.
 
 ## Error Responses
 

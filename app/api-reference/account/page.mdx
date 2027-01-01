@@ -24,8 +24,8 @@ GET /v1/public/account
       "access": null
     },
     "limits": {
-      "maxChecks": 50,
-      "minCheckIntervalMinutes": 2,
+      "maxChecks": 250,
+      "minCheckIntervalMinutes": 0.5,
       "maxWebhooks": 10,
       "maxApiKeys": 10,
       "regionChoice": true,
@@ -41,6 +41,7 @@ GET /v1/public/account
       "webhookCount": 1
     },
     "dashboardUrl": "https://app.exit1.dev/checks",
+    "claimed": true,
     "upgradeUrl": null
   }
 }
@@ -50,7 +51,7 @@ The numbers above are an example. Read the real limits from the response rather 
 
 ### Unclaimed Accounts
 
-For an account created by [agent signup](/api-reference/agent-signup) that the user hasn't claimed yet, the response also contains `"claimed": false` and a `claimHint`. Until the account is claimed, no alerts are delivered. Tell the user to open the claim email from exit1. See [the rules](/integrations/agent-signup#the-rules).
+For an account created by [agent signup](/api-reference/agent-signup) that the user hasn't claimed yet, the response has `"claimed": false` and also a `claimHint`. `limits` shows what applies until then: 5 checks, each run at most every 15 minutes. Until the account is claimed, no alerts are delivered. Tell the user to open the claim email from exit1. See [the rules](/integrations/agent-signup#the-rules).
 
 ### Response Fields
 
@@ -61,8 +62,8 @@ For an account created by [agent signup](/api-reference/agent-signup) that the u
 | `key` | object \| null | The calling API key's own limits. `null` for OAuth (MCP) sessions |
 | `key.expiresAt` | number \| null | When the key expires (epoch ms), or `null` if it never does |
 | `key.access` | object \| null | `{ "checkIds": [...], "folders": [...] }` if the key is [restricted](/api-reference/authentication#restricting-a-key-to-checks-or-folders), otherwise `null` |
-| `limits.maxChecks` | number | Most checks this account can have. This is the effective cap for this account, which can differ from the plan's published number |
-| `limits.minCheckIntervalMinutes` | number | Shortest check interval the plan allows |
+| `limits.maxChecks` | number | Most checks this account can have. This is the effective cap for this account, which can differ from the plan's published number. `5` until an account made by an agent is claimed |
+| `limits.minCheckIntervalMinutes` | number | Shortest check interval this account can use. `15` until an account made by an agent is claimed |
 | `limits.maxWebhooks` | number | Most webhooks the plan allows |
 | `limits.maxApiKeys` | number | Most API keys the plan allows |
 | `limits.regionChoice` | boolean | Whether checks can be pinned to a region |
@@ -73,7 +74,9 @@ For an account created by [agent signup](/api-reference/agent-signup) that the u
 | `alerts.emailEnabled` | boolean | `true` if email alerts are switched on |
 | `alerts.webhookCount` | number | Number of webhooks, enabled or not |
 | `dashboardUrl` | string | Link to the dashboard |
-| `upgradeUrl` | string \| null | Link to the billing page on the Free plan, otherwise `null` |
+| `claimed` | boolean | `false` until the user claims an account made by [agent signup](/api-reference/agent-signup), otherwise `true` |
+| `claimHint` | string | Only present while `claimed` is `false`: what the user has to do |
+| `upgradeUrl` | string \| null | Link to the billing page on the Free plan, otherwise `null`. Also `null` until the account is claimed |
 
 ## Error Responses
 

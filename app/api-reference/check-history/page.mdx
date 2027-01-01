@@ -1,6 +1,6 @@
 # Check History
 
-Retrieve the execution history for a specific check, newest first.
+Retrieve the stored results for a specific check, newest first. A result is stored on every status change, on failures, and about once an hour while the check is up. It is not one entry per run.
 
 ## Endpoint
 
@@ -92,7 +92,7 @@ To poll whether checks are up or down right now, use [`/checks/status`](/api-ref
 | `timestamp` | number | Epoch ms when the check ran |
 | `status` | string | Result status, for example `online`, `offline`, `degraded` or `disabled` |
 | `responseTime` | number | Response time in milliseconds. Omitted when not recorded |
-| `statusCode` | number | HTTP status code. Omitted when not recorded (for example on TCP checks or connection failures) |
+| `statusCode` | number | HTTP status code. `0` when there was no HTTP response (TCP, UDP and ping checks, or a failed connection) and `-1` on a timeout. DNS checks store `200` when they pass. Omitted when nothing was recorded |
 | `error` | string | Error message. Omitted when the check succeeded |
 | `redirectLocation` | string | Redirect target. Omitted when not recorded |
 | `confirmed` | boolean | `false` on a failure that was not confirmed by a re-check or the second region. It does not count as downtime and sends no down alert. Omitted when not known (older results and entries that are not check results) |
@@ -117,11 +117,11 @@ Optional fields are left out of the entry entirely rather than sent as `null`.
 
 ## Date Filtering
 
-Filter history by date range using ISO 8601 or Unix timestamps. Keep the range within 90 days and inside your plan's retention:
+Filter history by date range using ISO 8601 or Unix timestamps. Keep the range within 90 days and inside your plan's retention. This asks for the week before last:
 
 ```bash
 curl -H "X-Api-Key: ek_live_..." \
-  "https://us-central1-exit1-dev.cloudfunctions.net/publicApi/v1/public/checks/abc123/history?from=2025-01-01T00:00:00Z&to=2025-01-31T23:59:59Z"
+  "https://us-central1-exit1-dev.cloudfunctions.net/publicApi/v1/public/checks/abc123/history?from=$(( $(date +%s) - 14*86400 ))&to=$(( $(date +%s) - 7*86400 ))"
 ```
 
 ## Error Responses
@@ -147,10 +147,12 @@ curl -H "X-Api-Key: ek_live_your_key_here" \
 ### JavaScript
 
 ```javascript
+// The last 7 days
+const now = Date.now();
 const params = new URLSearchParams({
   limit: "50",
-  from: "2025-01-01T00:00:00Z",
-  to: "2025-01-31T23:59:59Z",
+  from: new Date(now - 7 * 24 * 60 * 60 * 1000).toISOString(),
+  to: new Date(now).toISOString(),
 });
 
 const response = await fetch(
@@ -168,15 +170,18 @@ console.log(history.data);
 ### Python
 
 ```python
+from datetime import datetime, timedelta, timezone
 import requests
 
+# The last 7 days
+now = datetime.now(timezone.utc)
 response = requests.get(
     "https://us-central1-exit1-dev.cloudfunctions.net/publicApi/v1/public/checks/abc123/history",
     headers={"X-Api-Key": "ek_live_your_key_here"},
     params={
         "limit": 50,
-        "from": "2025-01-01T00:00:00Z",
-        "to": "2025-01-31T23:59:59Z",
+        "from": (now - timedelta(days=7)).isoformat(),
+        "to": now.isoformat(),
         "status": "offline"
     }
 )
