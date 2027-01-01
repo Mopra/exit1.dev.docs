@@ -1,0 +1,83 @@
+# Pumble Integration
+
+Receive exit1.dev monitoring alerts in a Pumble channel.
+
+Available on every plan, including Free. Each Pumble channel uses one webhook from your plan: 1 in total on Free, 3 on Indie, 10 on Nano, 100 on Pro. On Free, connecting Pumble uses your only webhook.
+
+## What You Need
+
+- A Pumble workspace where you can add an incoming webhook
+- The webhook's URL
+
+## Setup
+
+### Step 1: Create an Incoming Webhook in Pumble
+
+1. Click your workspace name at the top left and open **Workspace settings**
+2. Select **General settings**, then click **Incoming Webhooks** in the sidebar
+3. Click **New Webhook**
+4. Choose the channel for the alerts and click **Add incoming Webhook**
+5. Copy the webhook URL
+
+Pumble describes the same steps in [Incoming webhooks for Pumble](https://pumble.com/help/integrations/custom-apps/incoming-webhooks-for-pumble/).
+
+### Step 2: Connect in exit1.dev
+
+Pumble is on the **Webhooks** page, together with Slack, Discord and Teams.
+
+1. Open [app.exit1.dev/webhooks](https://app.exit1.dev/webhooks), or click **Webhooks** in the sidebar
+2. Click **Add Webhook**
+3. Give it a **Name** and set **Platform** to **Pumble**
+4. Paste the Pumble webhook URL into **Endpoint URL**. It looks like `https://api.pumble.com/workspaces/.../incomingWebhooks/postMessage/...`
+5. Under **Events**, pick what should post to the channel (for example Website Down and Website Up). None are selected by default.
+6. To limit it to some checks, open **Target checks** and set **Apply to** to **Selected checks**. The default is **All checks**.
+7. Click **Create Webhook**
+
+### Step 3: Test
+
+Open the menu on the webhook's row and click **Test webhook**. A test message will appear in your Pumble channel.
+
+## Events
+
+You can select Website Down, Website Up, SSL Error, SSL Warning, Domain Expiring, Domain Expired and Domain Renewed. The domain events come from [Domain Intelligence](/domain-intelligence), which is on Nano and Pro.
+
+## What the Alert Contains
+
+Pumble gets the same short text message as Slack:
+
+- An emoji, the check name and the status (🚨 DOWN, ✅ UP, 🔒 SSL ERROR, ⚠️ SSL WARNING)
+- The URL
+- The time of the event, in the check's alert timezone
+- Response time, status code, error and target IP, when they are known
+
+SSL alerts show the error and days until expiry. Domain alerts show the domain, the days until expiry or the new expiry date, and the check name.
+
+### Down Notification Example
+
+> 🚨 **Production Website** is DOWN
+> URL: https://example.com
+> Time: Jan 15, 2025 2:30 PM UTC
+> Response Time: 245ms
+> Status Code: HTTP 503
+> Error: Service Unavailable
+
+## What Happens on Recovery
+
+When the check is up again, a new message is posted: ✅ **Production Website** is UP. The down message stays in the channel as it was. Select **Website Up** under **Events** to get it.
+
+exit1.dev sends at most one Website Down and one Website Up per check in five minutes, so a check that goes up and down quickly does not fill the channel.
+
+## Managing the Integration
+
+### Changing Channel
+Change the channel on the webhook in Pumble, or create a new webhook there. If the URL is new, open the row menu on the **Webhooks** page, click **Edit**, paste it and click **Update Webhook**.
+
+### Removing
+On the **Webhooks** page, open the row menu and click **Delete**. Click **Disable** instead to pause it. You can also delete the webhook in Pumble.
+
+## Troubleshooting
+
+- **HTTP 404**: Pumble does not know the URL, most likely because someone made a new one for the webhook. Copy the current URL from Pumble and paste it into **Endpoint URL**
+- **HTTP 400**: the channel is archived, or the webhook is disabled or deleted in Pumble
+- **HTTP 403**: the webhook may not post in that channel
+- **Alerts stopped after an error**: when Pumble answers 401, 403, 404 or 410 to an alert, exit1.dev stops sending and emails you. Fix it, then open **Edit** and click **Update Webhook** to start again

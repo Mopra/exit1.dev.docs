@@ -1,0 +1,94 @@
+# PagerDuty Integration
+
+Open a PagerDuty incident when a check goes down, and resolve it when the check recovers.
+
+Available on every plan, including Free. Each PagerDuty integration uses one webhook from your plan: 1 in total on Free, 3 on Indie, 10 on Nano, 100 on Pro. On Free, connecting PagerDuty uses your only webhook.
+
+## What You Need
+
+- A PagerDuty service
+- Permission to add an integration to that service
+- The **Integration Key** of an **Events API v2** integration
+
+## Setup
+
+### Step 1: Get the Integration Key in PagerDuty
+
+1. In PagerDuty, open **Service Directory** and select your service
+2. Open the **Integrations** tab
+3. Click **Add another integration**
+4. Choose **Events API v2** and click **Add**
+5. Click the new integration in the list and copy the **Integration Key**
+
+PagerDuty describes the same steps in [Services and Integrations](https://docs.pagerduty.com/incident-management/services/services-and-integrations).
+
+### Step 2: Connect in exit1.dev
+
+1. Open [app.exit1.dev/integrations](https://app.exit1.dev/integrations), or click **Integrations** in the sidebar
+2. Click **Add Integration**
+3. Give it a **Name** and set **Platform** to **PagerDuty**
+4. Paste this address into **Endpoint URL**, with your Integration Key in place of `YOUR_KEY`:
+
+   ```
+   https://events.pagerduty.com/v2/enqueue?routing_key=YOUR_KEY
+   ```
+
+5. Under **Events**, pick what should open an incident. None are selected by default. **Select both Website Down and Website Up**: without Website Up, incidents are never resolved for you.
+6. To limit it to some checks, open **Target checks** and set **Apply to** to **Selected checks**. The default is **All checks**.
+7. Click **Create Integration**
+
+### Step 3: Test
+
+Open the menu on the integration's row and click **Test integration**. PagerDuty receives a real event with severity `info`. exit1.dev does not resolve it, so resolve it in PagerDuty yourself. Every test opens a new one.
+
+## Events
+
+| Event | What PagerDuty gets | Severity |
+|---|---|---|
+| Website Down | Trigger | `critical` |
+| Website Up | Resolve | |
+| SSL Error | Trigger | `error` |
+| SSL Warning | Trigger | `warning` |
+| Domain Expiring | Trigger | `warning` |
+| Domain Expired | Trigger | `critical` |
+| Domain Renewed | Resolve | |
+
+The domain events come from [Domain Intelligence](/domain-intelligence), which is on Nano and Pro.
+
+The severity follows the event. The P1 to P5 severity you set on a check does not change it.
+
+## What the Alert Contains
+
+A down alert has the summary `Production Website is DOWN`, the monitored URL as source and link, and these custom details:
+
+- `url`, `previous_status` and `check_type`
+- `response_time_ms`, `status_code`, `error` and `target_ip`, when they are known
+
+SSL alerts carry the error, days until expiry, issuer, subject and expiry date. Domain alerts carry the domain, the check name, the days or dates, and the registrar.
+
+## What Happens on Recovery
+
+When the check is up again, exit1.dev sends a resolve with the same `dedup_key` as the down alert, and PagerDuty resolves the incident. The key is made from the check, so each check has its own incident. A renewed domain resolves its domain incident in the same way.
+
+Two cases need you to resolve the incident in PagerDuty:
+
+- **SSL alerts.** There is no event for a repaired certificate, so SSL Error and SSL Warning incidents stay open.
+- **A check that goes up and down quickly.** exit1.dev sends at most one Website Down and one Website Up per check in five minutes. If a second recovery falls inside those five minutes, it is not sent, and the incident stays open until you resolve it or a later recovery is sent.
+
+## EU Accounts
+
+exit1.dev always sends to `events.pagerduty.com`, also if you paste the EU address. PagerDuty [can forward events](https://docs.pagerduty.com/get-started/service-regions) from there to the EU service region when it sees an EU integration key. Run the test in step 3 to confirm that it reaches your account.
+
+## Managing the Integration
+
+### Changing the Key
+On the **Integrations** page, open the row menu, click **Edit**, change the key in **Endpoint URL** and click **Update Integration**.
+
+### Removing
+Open the row menu and click **Delete**. Click **Disable** instead to pause it. You can also delete the integration from the service in PagerDuty.
+
+## Troubleshooting
+
+- **"PagerDuty webhook URL is missing the routing_key query parameter"**: the address must end with `?routing_key=` and your key
+- **HTTP 400**: PagerDuty did not accept the key. Check that it comes from an **Events API v2** integration and that you copied all of it
+- **Incidents do not resolve**: edit the integration and check that **Website Up** is selected

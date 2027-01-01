@@ -30,7 +30,7 @@ This is the source for the exit1 documentation site, built with [Next.js](https:
 - **Alerting**: Email, SMS, WhatsApp, webhook, and integration-based notifications
 - **Status Pages**: Public status pages with branding
 - **API Reference**: Full REST API documentation for programmatic access
-- **Integrations**: Slack, Discord, Microsoft Teams, Pushover, and webhook integrations
+- **Integrations**: Slack, Discord, Microsoft Teams, Pushover, Telegram, Pumble, PagerDuty, Opsgenie, and webhook integrations
 
 ## AI training permission
 

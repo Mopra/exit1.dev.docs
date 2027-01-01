@@ -7,4 +7,8 @@ export default {
   discord: "Discord",
   teams: "Teams",
   pushover: "Pushover",
+  telegram: "Telegram",
+  pumble: "Pumble",
+  pagerduty: "PagerDuty",
+  opsgenie: "Opsgenie",
 };

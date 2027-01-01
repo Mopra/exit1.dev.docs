@@ -1,0 +1,79 @@
+# Telegram Integration
+
+Receive exit1.dev monitoring alerts in a Telegram chat or group, sent by the exit1 bot.
+
+Available on every plan, including Free. Each Telegram chat uses one webhook from your plan: 1 in total on Free, 3 on Indie, 10 on Nano, 100 on Pro. On Free, connecting Telegram uses your only webhook.
+
+## What You Need
+
+- A Telegram account
+- For a group: permission to add a bot to it
+
+There is no bot to create and no token or chat ID to paste. The exit1 bot is [@exit1_alerts_bot](https://t.me/exit1_alerts_bot).
+
+## Setup
+
+### Step 1: Connect Your Chat
+
+1. Open [app.exit1.dev/integrations](https://app.exit1.dev/integrations), or click **Integrations** in the sidebar
+2. Click **Add Integration**
+3. Give it a **Name** and set **Platform** to **Telegram**
+4. Click **Connect Telegram**. Telegram opens in a new tab.
+5. For a private chat, press **Start** in the bot. For a group, go back to exit1.dev, click **Add the bot to a group** and choose the group.
+6. The bot replies that it is connected, and the form shows **Connected to** and the name of the chat
+
+The link works for 15 minutes and for one chat. If it expires, click **Try again**.
+
+### Step 2: Choose Events and Save
+
+1. Under **Events**, pick what should post to the chat (for example Website Down and Website Up). None are selected by default.
+2. To limit it to some checks, open **Target checks** and set **Apply to** to **Selected checks**. The default is **All checks**.
+3. Click **Create Integration**
+
+### Step 3: Test
+
+Open the menu on the integration's row and click **Test integration**. A test message will appear in your Telegram chat.
+
+## Events
+
+You can select Website Down, Website Up, SSL Error, SSL Warning, Domain Expiring, Domain Expired and Domain Renewed. The domain events come from [Domain Intelligence](/domain-intelligence), which is on Nano and Pro.
+
+## What the Alert Contains
+
+- A title in bold with an emoji, the check name and the status (🚨 DOWN, ✅ UP, 🔒 SSL ERROR, ⚠️ SSL WARNING)
+- The URL
+- Response time, status code, error, target IP and previous status, when they are known
+- A **Go to incident** link that opens the check's logs in exit1.dev
+
+SSL alerts show the error, days until expiry and issuer. Domain alerts show the days or dates, the registrar and the check name, without a link.
+
+### Down Notification Example
+
+> **🚨 Production Website is DOWN**
+> URL: https://example.com
+> Response Time: 245ms
+> Status Code: HTTP 503
+> Error: Service Unavailable
+> Previous Status: UP
+>
+> Go to incident
+
+## What Happens on Recovery
+
+When the check is up again, the bot sends a new message: **✅ Production Website is UP**. The down message stays in the chat as it was. Select **Website Up** under **Events** to get it.
+
+exit1.dev sends at most one Website Down and one Website Up per check in five minutes, so a check that goes up and down quickly does not fill the chat.
+
+## Managing the Integration
+
+### Changing Chat
+On the **Integrations** page, open the row menu, click **Edit**, then **Reconnect**, and connect the new chat. Click **Update Integration** to save.
+
+### Removing
+Open the row menu and click **Delete**. Click **Disable** instead to pause it. You can also block the bot or remove it from the group in Telegram.
+
+## Troubleshooting
+
+- **The form keeps waiting**: press **Start** in the bot, using the link from the form. Opening the bot on your own does not connect it
+- **"This link was already used for another chat"**: each link connects one chat. Click **Reconnect** to get a new one
+- **Alerts stopped after you blocked or removed the bot**: exit1.dev stops sending and emails you. Open **Edit**, click **Reconnect**, connect the chat again and click **Update Integration**

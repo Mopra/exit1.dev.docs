@@ -1,0 +1,101 @@
+# Opsgenie Integration
+
+Create an Opsgenie alert when a check goes down, and close it when the check recovers.
+
+**Opsgenie is shutting down.** Atlassian stopped selling it to new customers on 4 June 2025. It [closes on 15 December 2027](https://www.atlassian.com/software/opsgenie/migration), and data you have not moved by then is deleted. The first date was 5 April 2027, and some Atlassian pages, such as the [licensing page](https://www.atlassian.com/licensing/opsgenie), still show it. If you move to Jira Service Management, Opsgenie closes [120 days after your migration date](https://support.atlassian.com/opsgenie/docs/what-happens-when-opsgenie-is-turned-off/). Check the date for your own account with Atlassian. If you are choosing a tool now, look at [PagerDuty](/integrations/pagerduty) instead.
+
+Available on every plan, including Free. The Opsgenie integration uses one webhook from your plan: 1 in total on Free, 3 on Indie, 10 on Nano, 100 on Pro. On Free, connecting Opsgenie uses your only webhook.
+
+## What You Need
+
+- An existing Opsgenie account
+- The **API key** of an Opsgenie **API** integration
+
+## Setup
+
+### Step 1: Get the API Key in Opsgenie
+
+1. In Opsgenie, go to **Settings** > **Integrations** and add an **API** integration. On Free, Essentials and Jira Service Management Standard, go to **Teams**, pick your team, open **Integrations** and click **Add integration** instead.
+2. Give it a name, choose the team that should get the alerts, and click **Continue**
+3. Open **Steps to configure the integration** and copy the **API key**
+4. Click **Turn on integration**
+
+Atlassian describes the same steps in [Create an API integration](https://support.atlassian.com/opsgenie/docs/create-a-default-api-integration/).
+
+### Step 2: Connect in exit1.dev
+
+1. Open [app.exit1.dev/integrations](https://app.exit1.dev/integrations), or click **Integrations** in the sidebar
+2. Click **Add Integration**
+3. Give it a **Name** and set **Platform** to **Opsgenie**
+4. Paste the address for your region into **Endpoint URL**:
+
+   | Region | Endpoint URL |
+   |---|---|
+   | US | `https://api.opsgenie.com/v2/alerts` |
+   | EU | `https://api.eu.opsgenie.com/v2/alerts` |
+
+5. Under **Events**, pick what should create an alert. None are selected by default. **Select both Website Down and Website Up**: without Website Up, alerts are never closed for you.
+6. Open **Advanced** and paste this into **Custom headers**, with your API key in place of `YOUR_KEY`:
+
+   ```json
+   {
+     "Authorization": "GenieKey YOUR_KEY"
+   }
+   ```
+
+7. To limit it to some checks, open **Target checks** and set **Apply to** to **Selected checks**. The default is **All checks**.
+8. Click **Create Integration**
+
+### Step 3: Test
+
+Open the menu on the integration's row and click **Test integration**. Opsgenie receives a real alert with priority P5. exit1.dev does not close it, so close it in Opsgenie yourself. Every test creates a new one.
+
+## Events
+
+| Event | What Opsgenie gets | Priority |
+|---|---|---|
+| Website Down | New alert | P1 |
+| Website Up | Alert closed | |
+| SSL Error | New alert | P2 |
+| SSL Warning | New alert | P3 |
+| Domain Expiring | New alert | P3 |
+| Domain Expired | New alert | P1 |
+| Domain Renewed | Alert closed | |
+
+The domain events come from [Domain Intelligence](/domain-intelligence), which is on Nano and Pro.
+
+The priority follows the event. The P1 to P5 severity you set on a check does not change it.
+
+## What the Alert Contains
+
+A down alert has the message `Production Website is DOWN` and a description with the URL, response time, status code, error and target IP, when they are known. The same values are in the alert's details, together with the previous status.
+
+Alerts are tagged, so you can use the tags in your routing rules:
+
+- Down: `exit1`, `uptime`, `down`
+- SSL: `exit1`, `ssl`
+- Domain: `exit1`, `domain`
+
+## What Happens on Recovery
+
+When the check is up again, exit1.dev closes the alert with the note "Auto-resolved by Exit1". It finds the alert by its alias, which is made from the check, so each check has its own alert. A renewed domain closes its domain alert in the same way.
+
+Two cases need you to close the alert in Opsgenie:
+
+- **SSL alerts.** There is no event for a repaired certificate, so SSL Error and SSL Warning alerts stay open.
+- **A check that goes up and down quickly.** exit1.dev sends at most one Website Down and one Website Up per check in five minutes. If a second recovery falls inside those five minutes, it is not sent, and the alert stays open until you close it or a later recovery is sent.
+
+## Managing the Integration
+
+### Changing the Key
+On the **Integrations** page, open the row menu, click **Edit**, change the key in **Custom headers** and click **Update Integration**.
+
+### Removing
+Open the row menu and click **Delete**. Click **Disable** instead to pause it.
+
+## Troubleshooting
+
+- **HTTP 401 or 403**: the `Authorization` header is missing or wrong. The value must be `GenieKey`, a space and your API key. Also check that the integration is turned on in Opsgenie, and that the address matches your region
+- **"Webhook URL already exists in your list"**: you can connect each Opsgenie address once. To send to several teams, use routing rules in Opsgenie
+- **Alerts do not close**: edit the integration and check that **Website Up** is selected
+- **Alerts stopped after an error**: when Opsgenie answers 401, 403, 404 or 410 to an alert, exit1.dev stops sending and emails you. Fix the key, then open **Edit** and click **Update Integration** to start again

@@ -92,6 +92,11 @@ If your user has no exit1 credentials, you can sign them up yourself with one ca
 - [Slack](https://docs.exit1.dev/integrations/slack): Slack channel notifications
 - [Discord](https://docs.exit1.dev/integrations/discord): Discord server notifications
 - [Teams](https://docs.exit1.dev/integrations/teams): Microsoft Teams Adaptive Card notifications
+- [Pushover](https://docs.exit1.dev/integrations/pushover): Push notifications to phone, tablet or desktop
+- [Telegram](https://docs.exit1.dev/integrations/telegram): Alerts in a Telegram chat or group through the exit1 bot
+- [Pumble](https://docs.exit1.dev/integrations/pumble): Pumble channel notifications
+- [PagerDuty](https://docs.exit1.dev/integrations/pagerduty): Opens an incident on down and resolves it on recovery
+- [Opsgenie](https://docs.exit1.dev/integrations/opsgenie): Creates an alert on down and closes it on recovery. Opsgenie shuts down on 15 December 2027
 
 ## Billing
 
