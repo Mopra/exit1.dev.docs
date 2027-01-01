@@ -27,7 +27,7 @@ All fields are optional. Only include the fields you want to change. No `Idempot
 | `type` | string | Check type: `website`, `rest_endpoint`, `redirect`, `ping`, `tcp`, `udp`, `websocket`, `dns` or `heartbeat`. A check can't be converted to or from `domain`, `dns` or `heartbeat`; delete and re-create it instead |
 | `checkFrequency` | number | Minutes between checks (subject to plan limits). `null` returns `400`. DNS checks have their own minimum: 5 minutes on Indie and Nano, 1 minute on Pro |
 | `checkRegionOverride` | string | Region to run the check from: `vps-eu-1` or `vps-us-1`. Only honored on plans with region choice (Nano and Pro). On other plans the check stays on `vps-eu-1` |
-| `httpMethod` | string | HTTP method: `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD` or `OPTIONS` (not for `rest_endpoint` checks). Any other value, including `null`, returns `400` |
+| `httpMethod` | string | HTTP method: `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD` or `OPTIONS` (not for `rest_endpoint` checks). Any other value, including `null`, returns `400`. Changing a check so that it uses `HEAD` together with text or JSON rules in `responseValidation` also returns `400`, because its response has no body |
 | `expectedStatusCodes` | number[] | Status codes that count as up, integers from 100 to 599, at most 50 |
 | `requestHeaders` | object | Custom request headers as string key-value pairs (max 20 entries). Replaces the existing headers. Same restrictions as [Create Check](/api-reference/create-check#request-body) |
 | `requestBody` | string | Request body (max 65,536 characters). Must be valid JSON for `rest_endpoint` checks using `POST`, `PUT` or `PATCH` |
