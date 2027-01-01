@@ -15,7 +15,7 @@ export default {
   "delete-check": "Delete Check",
   "toggle-check": "Toggle Check",
   account: "Get Account",
-  "sla-reports": "SLA Reports",
+  "sla-reports": "Client and SLA Reports",
   "email-alerts": "Email Alerts",
   "webhook-alerts": "Webhook Alerts",
 };

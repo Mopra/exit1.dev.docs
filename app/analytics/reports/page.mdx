@@ -1,59 +1,35 @@
 # Reports
 
-Reports provide aggregated analytics about your monitoring data.
+The Reports page shows how one check did over a period. Pick a check and a time range to get:
 
-## SLA Compliance
-
-Track your service level agreement compliance:
-
-- **Uptime percentage** over configurable time periods
-- **Target comparison** - Compare actual uptime against your SLA target
-- **Violation tracking** - Identify periods where SLA was breached
-
-For per-client monthly reports with an error budget and an email to your client, see [SLA Reports](/analytics/sla-reports) (Pro).
-
-### Example SLA Targets
-
-| SLA Level | Allowed Downtime/Month |
+| Figure | What it means |
 |---|---|
-| 99.9% | 43.8 minutes |
-| 99.95% | 21.9 minutes |
-| 99.99% | 4.3 minutes |
+| **Uptime** | Time up, out of the time measured |
+| **Incidents** | How many times the check was down |
+| **Total downtime** | All outages added together |
+| **MTBI** | Mean time between incidents: the measured time divided by the number of incidents |
+| **Average response** | The average of the successful checks. Failed checks are left out |
 
-## Response Time Distribution
+A chart shows incidents, downtime, uptime and response time over the same range. If nothing was measured, the page says "No data" instead of showing a zero.
 
-Analyze response time patterns across your checks:
+## How Uptime Is Counted
 
-- **Average response time** over the selected period
-- **P50, P90, P95, P99 percentiles** - Understand response time distribution
-- **Min/Max response times** - Identify outliers
-- **Trend analysis** - See how response times change over time
+Uptime comes from the same source as [badges](/badges), [status pages](/status-pages) and [SLA reports](/analytics/sla-reports#how-availability-is-calculated), and is counted by the same rules. This time is not counted, neither as up nor as down:
 
-## Incident Intervals
+- [Maintenance](/monitoring/maintenance-mode)
+- Time a firewall blocked our check
+- Time without data, for example while the check was disabled
 
-Review downtime events and their patterns:
-
-- **Incident count** - Total number of downtime events
-- **Mean Time Between Failures (MTBF)** - Average time between incidents
-- **Mean Time to Recovery (MTTR)** - Average incident duration
-- **Longest incident** - Your worst downtime event
-- **Incident timeline** - Chronological view of all incidents
+The page tells you how much time was left out.
 
 ## Time Ranges
 
-Reports can be generated for:
+Choose the last 1 hour, 24 hours, 7 days, 30 days, 60 days or 90 days, or pick your own dates in the calendar.
 
-| Range | Description |
-|---|---|
-| Last 24 hours | Recent performance |
-| Last 7 days | Weekly overview |
-| Last 30 days | Monthly summary |
-| Last 90 days | Quarterly review |
-| Custom range | Any date range within retention limits |
+One report covers at most **90 days**, or **60 days** on the Free plan. Your plan also decides [how far back](/analytics#data-retention) the history goes.
 
-## Best Practices
+If the data does not reach back to the start of the range, for example because the check is newer, the page says from when the data starts.
 
-- Review reports weekly to catch performance trends early
-- Use SLA compliance reports in stakeholder communications
-- Track MTTR over time to measure incident response improvement
-- Export data via the API for custom reporting dashboards
+## Reports for Clients
+
+To measure a month against a target, or to email a client a monthly report, use [Client and SLA Reports](/analytics/sla-reports) (Pro).

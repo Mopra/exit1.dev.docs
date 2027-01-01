@@ -1,6 +1,6 @@
-# SLA Reports
+# Client and SLA Reports
 
-Read the account's [SLA reports](/analytics/sla-reports): the current month's headline for every report, or one month in full with per-check numbers, incidents and exclusions. These endpoints are read-only. Reports are created and edited in the app.
+Read the account's [client and SLA reports](/analytics/sla-reports): the current month's headline for every report, or one month in full with per-check numbers, incidents and exclusions. These endpoints are read-only. Reports are created and edited in the app.
 
 **Required scope:** `checks:read`
 
@@ -10,9 +10,11 @@ The API never recomputes a report. It returns the numbers from the latest refres
 
 Timestamps are UTC ISO 8601 strings. Each report also returns its `timezone`, the IANA zone its months are counted in. Durations are in milliseconds. `availability`, `coverage` and `budgetUsed` are fractions: `0.9995` means 99.95%.
 
+**Two kinds.** Every report and every month has a `kind`: `sla` or `client`. A client report has no target, but the fields are still in the response: `targetPercent`, the `status` of the numbers and the `budget` fields are worked out from a stored default. Ignore them when `kind` is `client`. Response times, expiry dates and notes are not part of the API response.
+
 **Restricted keys.** A key [restricted to checks or folders](/api-reference/authentication#restricting-a-key-to-checks-or-folders) only sees reports whose checks all fall inside its grant. Other reports are left out of the list and return `404`.
 
-## List SLA Reports
+## List Reports
 
 ```
 GET /v1/public/sla-reports
@@ -28,6 +30,7 @@ Returns every report with this month's headline, sorted by name.
     {
       "id": "Xk2fP9qLr7Tz",
       "name": "Acme Corp hosting",
+      "kind": "sla",
       "targetPercent": 99.9,
       "timezone": "Europe/Copenhagen",
       "checkCount": 2,
@@ -54,7 +57,8 @@ Returns every report with this month's headline, sorted by name.
 |---|---|---|
 | `id` | string | Report ID |
 | `name` | string | Report name, usually the client or contract |
-| `targetPercent` | number | Availability target, for example `99.9` |
+| `kind` | string | `sla` or `client` |
+| `targetPercent` | number | Availability target, for example `99.9`. Ignore it on a client report |
 | `timezone` | string | IANA time zone the months are counted in |
 | `checkCount` | number \| null | Checks in this month's numbers, or `null` if the month has not been computed |
 | `createdAt` | string | When the report was created |
@@ -67,7 +71,7 @@ Returns every report with this month's headline, sorted by name.
 
 The `current` fields are `null` if the current month has not been computed yet.
 
-## Get an SLA Report
+## Get a Report
 
 ```
 GET /v1/public/sla-reports/{id}
@@ -96,6 +100,7 @@ October 2026 in Copenhagen, a month with a daylight saving change. It starts at 
   "data": {
     "reportId": "Xk2fP9qLr7Tz",
     "name": "Acme Corp hosting",
+    "kind": "sla",
     "period": "2026-10",
     "timezone": "Europe/Copenhagen",
     "status": "final",
@@ -194,6 +199,7 @@ October 2026 in Copenhagen, a month with a daylight saving change. It starts at 
 |---|---|---|
 | `reportId` | string | Report ID |
 | `name` | string | Report name |
+| `kind` | string | `sla` or `client` |
 | `period` | string | The month, `YYYY-MM` in the report's zone |
 | `timezone` | string | IANA zone the month was computed in |
 | `status` | string | `open` while the month is in progress or not yet final, `final` once its data is complete |
@@ -201,7 +207,7 @@ October 2026 in Copenhagen, a month with a daylight saving change. It starts at 
 | `periodEnd` | string | Local midnight on the 1st of the next month, in UTC |
 | `dataThrough` | string | The numbers are complete up to this moment |
 | `computedAt` | string | When the month was last computed |
-| `targetPercent` | number | Availability target the month was measured against |
+| `targetPercent` | number | Availability target the month was measured against. Ignore it on a client report |
 | `countBlockedAsDown` | boolean | Whether blocked probes counted as downtime |
 | `overall` | object | Numbers for the whole report, time-weighted across checks. See below |
 | `daily` | array | Per local day: `day` (`YYYY-MM-DD`), `upMs`, `downMs` and `excludedMs` |
@@ -272,7 +278,7 @@ const base = "https://us-central1-exit1-dev.cloudfunctions.net/publicApi/v1/publ
 const headers = { "X-Api-Key": process.env.EXIT1_API_KEY };
 
 const { data: reports } = await (await fetch(`${base}/sla-reports`, { headers })).json();
-for (const r of reports) {
+for (const r of reports.filter((r) => r.kind === "sla")) {
   const pct = r.current.availability === null ? "no data" : `${(r.current.availability * 100).toFixed(3)}%`;
   console.log(`${r.name}: ${pct} against ${r.targetPercent}% (${r.current.status ?? "not computed"})`);
 }
@@ -296,4 +302,4 @@ for incident in report["incidents"][:5]:
 
 ## MCP
 
-The `get_sla_report` tool on the [MCP server](/integrations/mcp) wraps these endpoints. Without a report ID it lists the reports. With one, it returns the month's summary and the 20 longest incidents, with times in the report's zone.
+The `get_sla_report` tool on the [MCP server](/integrations/mcp) wraps these endpoints. Without a report ID it lists the reports. With one, it returns the month's summary and the 20 longest incidents, with times in the report's zone. The summary does not say which kind the report is, so take `kind` from the list.

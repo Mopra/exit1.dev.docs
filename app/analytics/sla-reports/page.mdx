@@ -1,36 +1,64 @@
-# SLA Reports
+# Client and SLA Reports
 
-SLA reports measure monthly availability against the target you promised a client. Group the checks behind a contract, set the target, and get the month to date, an error budget, an incident log and a branded email on the 1st of every month.
+Make a monthly report about each client's sites and have it emailed to them, with your logo, color and company name. There are two kinds of report:
 
-> **Pro feature.** SLA reports are included on the Pro plan. See [Plans & Pricing](/billing).
+| | Client report | SLA report |
+|---|---|---|
+| **Answers** | What did the client get this month? | Did we meet the uptime we promised? |
+| **Good for** | Clients without an uptime target in the contract | Contracts that promise a number, such as 99.9% |
+| **Percent online, downtime and outages** | Yes | Yes |
+| **Average response time** | Yes, where measured | No |
+| **SSL certificate and domain expiry** | Yes, where known | No |
+| **Personal note for the month** | Yes, optional | No |
+| **Target, error budget and status** | No | Yes |
 
-Find them at [app.exit1.dev/sla](https://app.exit1.dev/sla).
+> **Pro feature.** Both kinds are included on the Pro plan. See [Plans & Pricing](/billing). Not on Pro yet? Open **Client reports** in the app and click **See an example** to look at a sample email.
 
-## What a Report Contains
+Find them under **Client reports** at [app.exit1.dev/sla](https://app.exit1.dev/sla).
 
-Each report has:
+## Client Reports
+
+A client report is a plain summary of the month. It has no target and no error budget. The email holds:
+
+- **Percent online** for the month. If less than half of the month was measured, the email says so and gives no online figure
+- **Downtime** in total
+- **Outages**, with their times. At most 25 are listed. If there are more, the email keeps the longest and says how many it left out
+- **Average response time**. Days with a failed check are left out, so it can be missing
+- **SSL certificate and domain expiry**, where exit1 knows the dates. Dates within 30 days are marked
+- **Your note**, if you wrote one
+
+Time in [maintenance mode](/monitoring/maintenance-mode) is not counted.
+
+### Add a Note
+
+You can write a personal note for each month, up to 1,000 characters. Use it for what the numbers don't show, such as the updates you installed. The note is optional and belongs to that month only.
+
+Save it before the email goes out on the 1st. A note saved later only shows in the app. You can write notes for the current month and the 12 months before it.
+
+## SLA Reports
+
+An SLA report measures the month against the target you promised. It adds an [error budget](#error-budget) and a [status](#status) such as **On track** or **Breached**. Its email also lists the time that was left out.
+
+Two settings belong to SLA reports:
 
 | Setting | Description |
 |---|---|
-| **Name** | The client or contract, for example "Acme Corp hosting" |
 | **Availability target** | A preset (99%, 99.5%, 99.9%, 99.95%, 99.99%) or a custom value between 90% and 99.999%, up to 3 decimals |
-| **Checks and folders** | The checks the contract covers. A folder includes its subfolders and any checks added to it later |
-| **Time zone** | The zone the months are counted in, for example `Europe/Copenhagen` or `America/New_York` |
 | **Count blocked probes as down** | Off by default. See [Blocked probes](#blocked-probes) |
-| **Monthly email** | Optional. Up to 10 recipients and your branding |
-
-DNS and domain checks have no availability, so they are not listed. A report covers up to 250 checks and 50 folders. An account can have up to 50 reports.
 
 ## Create a Report
 
-1. Open **SLA reports** in the app and click **New SLA report**.
-2. Enter the name and pick the target.
-3. Pick the checks and folders. **Copy from status page** fills them from an existing status page.
-4. Check the time zone. It defaults to your browser's zone.
-5. Optionally switch on the monthly email, add recipients and set your branding.
-6. Click **Create report**. The report computes the current month when you open it.
+1. Open **Client reports** in the app and click **New report**.
+2. Choose **Client report** or **SLA report**. You can switch later.
+3. Enter a name, for example "Acme Corp hosting". For an SLA report, pick the target.
+4. Pick the checks or folders. A folder includes its subfolders and any checks you add to it later.
+5. Check the time zone. Months are counted in this zone, for example `Europe/Copenhagen`.
+6. To send the report by email, switch on **Monthly email**. It is off until you do. Then add up to 10 recipients and your branding.
+7. Click **Create report**.
 
-Folders are the easiest way to keep a report in sync with a contract: put each client's checks in their own folder, and new checks are picked up automatically.
+Put each client's checks in their own folder. New checks are then picked up automatically.
+
+An account can have up to 50 reports in total, both kinds together. A report covers up to 250 checks and 50 folders. DNS and domain checks have no availability, so they are not listed.
 
 ## How Availability Is Calculated
 
@@ -70,13 +98,13 @@ A check result counts until the next one. Checks record a result on every status
 
 ### Maintenance
 
-Time a check spends in [maintenance mode](/monitoring/maintenance-mode) is excluded and listed under **Exclusions**, so a client can see what was left out and why. Planned work does not burn the error budget.
+Time a check spends in [maintenance mode](/monitoring/maintenance-mode) is excluded, so planned work does not count against you. The app and the SLA email list it under **Exclusions**. The client email says how much there was.
 
 ### Blocked Probes
 
 When a firewall such as Cloudflare blocks or challenges our probe, the probe never reached your server, so it says nothing about whether the service was up. By default that time is excluded.
 
-If your contract counts any failed request as down, switch on **Count blocked probes as down** for the report. Blocked time then counts as downtime.
+If your contract counts any failed request as down, switch on **Count blocked probes as down** for the SLA report. Blocked time then counts as downtime.
 
 Other 4xx responses are not treated as blocked. A `404` from your own endpoint is a real failure.
 
@@ -88,13 +116,21 @@ Daylight saving time is handled. A month with a DST change is one hour shorter o
 
 Changing the time zone recalculates past months in the new zone when you open them. Emails already sent are kept on record with the zone they were sent in.
 
-## Month to Date, Error Budget and Status
+## Month to Date
 
-The current month is shown **month to date**. The numbers refresh 4 times a day, at 02:10, 08:10, 14:10 and 20:10 UTC. The report shows how far the data goes ("data through"). Use the refresh button to recompute a month on demand.
+The current month is shown **month to date**. The numbers refresh 4 times a day, at 02:10, 08:10, 14:10 and 20:10 UTC. The report shows how far the data goes ("data through").
 
-### Error Budget
+### When Little Was Measured
 
-The error budget is the downtime the target allows:
+If less than half of the month was measured, the app says so next to the numbers. The numbers are still shown there. The client email leaves out the online figure.
+
+### When a Month Is Final
+
+A month becomes final once the data for it is complete: at the first refresh at least 2 hours after the month ends in the report's zone. That is between 2 and about 8 hours into the 1st, local time. The 2-hour margin lets late results arrive. A finished month does not change after that. The one exception is a new time zone: its months are then counted again when you open them.
+
+## Error Budget
+
+*SLA reports only.* The error budget is the downtime the target allows:
 
 ```
 error budget = (1 - target) × measured time
@@ -112,7 +148,9 @@ A 99.9% target allows about 43 minutes of downtime in a fully measured 30-day mo
 
 **Error budget used** is the downtime so far divided by the budget. It can go past 100%.
 
-### Status
+## Status
+
+*SLA reports only.*
 
 | Status | Meaning |
 |---|---|
@@ -120,12 +158,6 @@ A 99.9% target allows about 43 minutes of downtime in a fully measured 30-day mo
 | **At risk** | The month is in progress and 75% or more of the budget is used, or the downtime so far, projected to the whole month, would exceed it |
 | **Breached** | Availability is below the target. During the month: the downtime already exceeds the budget for the whole month, so the target can no longer be met |
 | **Met** | The month is over and availability met the target |
-
-If less than half of the month was measured, the report says so next to the numbers ("Less than half of this month was measured"). The numbers are still shown.
-
-### When a Month Is Final
-
-A month becomes final once the data for it is complete: at the first refresh at least 2 hours after the month ends in the report's zone. That is between 2 and about 8 hours into the 1st, local time. The 2-hour margin lets late results arrive. A final month does not change, unless you change the report's time zone.
 
 ## Incident Log
 
@@ -137,18 +169,21 @@ The daily chart shows confirmed downtime per local day. Hover a day to see its e
 
 ## Monthly Email
 
-Switch on **Monthly email** to send the full report to up to 10 recipients on the 1st of every month, in the report's time zone. The email goes out a few hours after the month becomes final.
+The monthly email is off until you switch it on. Then the report goes out on the 1st of every month, in the report's time zone, a few hours after the month becomes final.
 
-- **Recipients** can be anyone, including people outside your team, such as your client.
-- **Branding:** company name, a logo (PNG or JPEG over https; without a logo the company name is shown) and a brand color. The footer says the email was sent on your behalf via exit1.dev.
-- **Subject:** for example "Acme Corp hosting: October 2026 SLA report, 99.95% (Met)".
+- **Recipients:** up to 10 per report. They can be anyone, including people outside your team, such as your client.
+- **Branding:** your company name, a logo (PNG or JPEG over https; without a logo the company name is shown) and a brand color.
+- **Footer:** every email says "Sent on behalf of [company] via exit1.dev".
+- **Reply-to:** optional. When a client replies to the report, the reply goes to this address.
 - **Send test email** sends the report to your own address only, up to 5 times per hour. Test emails are marked "[Test]".
+
+### The SLA Email
+
+The subject looks like "Acme Corp hosting: October 2026 SLA report, 99.95% (Met)".
 
 The email contains a summary (availability against target, status, downtime, error budget, incidents and coverage), a table per check, the incident log, the exclusions and a one-line methodology note. A **View in exit1** button opens the report in the app for members of your account.
 
-### What the Email Leaves Out
-
-Some email clients cut long messages short and hide the rest, which would hide the unsubscribe link. So the email keeps to a size limit:
+Some email clients cut long messages short and hide the rest, which would hide the unsubscribe link. So the SLA email keeps to a size limit:
 
 - **Checks:** checks that missed the target or had incidents come first. Up to 50 are listed, then a line for the rest.
 - **Incidents:** the 25 longest, then a line with the number and total downtime of the rest.
@@ -164,16 +199,16 @@ If an address bounces, exit1 stops sending to it.
 
 ## Exports and the API
 
-There is no PDF or CSV export of SLA reports. To get the numbers into another tool, use the read-only [SLA Reports API](/api-reference/sla-reports), or the `get_sla_report` tool on the [MCP server](/integrations/mcp).
+There is no PDF, no CSV export and no public link. To get the numbers into another tool, use the read-only [Reports API](/api-reference/sla-reports), or the `get_sla_report` tool on the [MCP server](/integrations/mcp).
 
 ## Plans and Downgrades
 
-SLA reports are a Pro feature. If the account leaves Pro, reports stay readable but stop refreshing, and monthly emails pause. They resume with the next month after you upgrade again. Deleting a report works on any plan. Its numbers and email schedule are removed; your checks and their history are not touched.
+Both kinds of report are a Pro feature. If the account leaves Pro, reports stay readable but stop refreshing, and monthly emails pause. They resume with the next month after you upgrade again. Deleting a report works on any plan. Its numbers and email schedule are removed; your checks and their history are not touched.
 
-Team members can see the account's SLA reports. Editors can change them.
+Team members can see the account's reports. Editors can change them.
 
 ## Related
 
 - [Reports](/analytics/reports)
 - [Maintenance Mode](/monitoring/maintenance-mode)
-- [SLA Reports API](/api-reference/sla-reports)
+- [Client and SLA Reports API](/api-reference/sla-reports)
