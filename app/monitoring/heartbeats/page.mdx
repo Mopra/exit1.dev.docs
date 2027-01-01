@@ -45,7 +45,7 @@ https://vps.exit1.dev/heartbeat/<token>
 
 The token is a 64-character secret. Anyone with the URL can record a ping, so treat it like an API key. Store it as a secret in your CI/CD system, secrets manager, or environment variables.
 
-You can copy the URL from the check's detail page in the dashboard. If a token is exposed, regenerate it via the [API](/api-reference/create-check) (`POST /v1/public/checks/:id/regenerate-token`). This issues a new URL and invalidates the old one.
+You can copy the URL from the check in the list on the **Checks** page, or from its edit form. If a token is exposed, regenerate it through the API with `POST /v1/public/checks/{id}/regenerate-token`, which needs the `checks:write` scope. This issues a new URL and invalidates the old one.
 
 Through the API, [Create Check](/api-reference/create-check#response) returns the ping URL as `heartbeatUrl`. When you read the check back, `url` holds the token only for a credential with the `checks:write` scope. A read-only key gets `heartbeat://(hidden)`. Badges, public status pages and the status endpoint never show the token.
 
@@ -81,7 +81,9 @@ curl -fsS -X POST https://vps.exit1.dev/heartbeat/<token> \
 | `duration` | number | Run duration in milliseconds |
 | `message` | string | Free-form details (max 1000 chars) |
 
-Metadata is stored with the ping and shown in the check's history.
+Only the metadata of the latest ping is kept. It is shown on the check's card, which is the phone view of the Checks page.
+
+**`status` is only a label.** A ping with `failed` still counts as a good ping, so do not ping when the job fails.
 
 ## Integration Examples
 
@@ -179,15 +181,15 @@ You cannot change the 20%. If your job needs more room, choose a longer interval
 
 ## Alerting
 
-Heartbeat checks use the same alerting system as every other check type. A missed heartbeat triggers your configured notification channels: email, SMS, WhatsApp, webhooks, Slack, Discord, and more. See [Alerting](/alerting) for full notification configuration.
+Heartbeat checks use the same alerting system as every other check type. A missed heartbeat triggers your configured notification channels: email, webhooks, Slack, Discord and more, and SMS and WhatsApp on Pro. See [Alerting](/alerting) for full notification configuration.
 
 ## Best Practices
 
 - **Only ping on success.** Use shell `&&`, try/catch, or `if: success()` so the ping is skipped when the job fails. That's the whole point: a missed ping is the signal.
 - **Pick an interval slightly longer than your job's worst-case runtime.** A job that usually finishes in 5 minutes but occasionally takes 12 should use at least a 15-minute heartbeat to avoid false alerts. For a slow job, weigh this against [how late the alert can come](#how-late-the-alert-can-come).
 - **Treat the ping URL as a secret.** Store it in your secrets manager or env vars, not in committed code.
-- **Use metadata for visibility.** Sending `duration` and `message` makes the check history far more useful when debugging.
-- **Combine with maintenance mode.** Planning downtime for a job? Toggle [Maintenance Mode](/monitoring/maintenance-mode) so the missed heartbeat doesn't page anyone.
+- **Use metadata for visibility.** `duration` and `message` show how the last run went.
+- **Disable the check when you skip a run.** Planning downtime for a job? Disable the check and enable it again afterwards. It then waits for the next ping. [Maintenance mode](/monitoring/maintenance-mode) lasts at most 4 hours, and a daily job counts as late almost 5 hours after its normal time, so the alert can come after the window.
 - **One check per job.** Don't share a single heartbeat across multiple jobs, or you lose the ability to tell which one failed.
 
 ## Limitations

@@ -18,7 +18,7 @@ The page has these tabs:
 | **Invoices** | Every charge, with a downloadable receipt |
 | **Org** | Company name, address and VAT number for your receipts |
 
-If you have never paid, you only see the **Plans** tab. The other tabs appear after your first payment.
+On Free, and in your first week with Nano, you only see the **Plans** tab. The other tabs appear when you start a paid plan or its free trial.
 
 ## Upgrade
 
@@ -28,7 +28,9 @@ If you have never paid, you only see the **Plans** tab. The other tabs appear af
 4. A checkout panel slides in. Enter your card and confirm.
 5. Your new plan starts right away.
 
-If you have never paid before, you get a **7-day free trial** first. You are not charged until the trial ends, and you can cancel before then. The trial is available once per account.
+If you have never paid before, you get a **7-day free trial** first. It needs a card, but you are not charged until the trial ends, and you can cancel before then. The trial is available once per account.
+
+The 7 days of Nano every new account starts with are separate. They need no card, end by themselves and don't use up this trial. See [Your first week](/billing#your-first-week-nano-without-a-card).
 
 If you already pay for a plan, you only pay the difference for the rest of your current billing period.
 
@@ -71,10 +73,11 @@ To see your monthly statements, click **Monthly statements**.
 ### Put your company name and VAT number on receipts
 
 1. Open the **Org** tab.
-2. Fill in your company name, legal name, address and VAT or tax ID. You can also add custom fields, such as a purchase order number.
-3. Save.
+2. If you have no organization yet, click **Create organization** and give it your company name. If you have one, make sure it is selected.
+3. Fill in your company name, legal name, address and VAT or tax ID. You can also add custom fields, such as a purchase order number.
+4. Save.
 
-These details are printed on your receipts.
+These details are printed on receipts you download while the organization is selected.
 
 ## Cancel
 
@@ -85,11 +88,12 @@ These details are printed on your receipts.
 What happens next:
 
 - You keep your paid plan until the end of the period you already paid for. Then your account moves to Free.
+- If your last payment failed, the plan ends right away when you cancel. If you subscribe again later, you are asked to pay the unpaid amount.
 - Monitors above the Free limit are switched off. They are **never deleted**.
 - Extra webhooks, API keys and status pages are switched off too.
-- Everything comes back on if you subscribe again.
+- Your monitors, webhooks, API keys and status pages come back when you subscribe again, up to the limits of the plan you choose. One-off maintenance windows have to be set up again, and a custom domain needs a click on **Reconnect**.
 
-If you are on the old founders price of $4 a month, you lose it when you cancel. It cannot be restored.
+If you are on the old founders price ($4 a month or $36 a year) and cancel, you can come back at that price only while the plan is still running. Once it has ended, the price is gone.
 
 ## Downgrade
 
@@ -97,11 +101,11 @@ If you are on the old founders price of $4 a month, you lose it when you cancel.
 2. On the smaller plan you want, click **Downgrade to** that plan.
 3. Read the summary of what changes, then confirm.
 
-The change happens at the end of your current billing period. Until then, you keep your current plan. After that, anything above the new plan's limits is switched off, never deleted. It comes back if you upgrade again.
+The change happens at the end of your current billing period. Until then, you keep your current plan. After that, anything above the new plan's limits is switched off, never deleted. It comes back if you upgrade again, with the same exceptions as [above](#cancel).
 
 ## If a payment fails
 
-If we cannot charge your card, a red banner saying **Your last payment failed** appears across the app.
+If we cannot charge your card, a red banner saying **Your last payment failed** appears across the app, and on the **Overview** tab of the billing page.
 
 1. Click **Update card** in the banner.
 2. Add a working card and set it as your default.

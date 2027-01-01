@@ -23,10 +23,10 @@ Specify the port number to connect to.
 ### Protocol
 Choose between:
 - **TCP** - Connection-oriented. The check establishes a full TCP connection and considers it successful if the connection is accepted.
-- **UDP** - Connectionless. The check sends a packet and considers it successful based on the response.
+- **UDP** - Connectionless. The check sends one empty packet. It fails only if the host actively refuses it (ICMP port unreachable), the packet can't be sent or the name can't be resolved. **No reply counts as up.**
 
 ### Timeout
-Set the maximum time to wait for a connection. If the connection isn't established within this period, the check is marked as failed.
+The timeout is fixed: 30 seconds, 21 seconds on a 30-second interval and about 10 seconds on a 15-second interval. A TCP connection that isn't accepted in that time counts as a failure. To fail slow connections sooner, set **Max response time**.
 
 ## Allow Our Servers
 
@@ -41,13 +41,13 @@ Databases and mail servers often accept only known addresses. Allow the [IP addr
 4. Connection time is recorded as the response time
 
 ### UDP Checks
-1. A UDP packet is sent to the specified host and port
+1. An empty UDP packet is sent to the specified host and port
 2. The check monitors for a response or ICMP unreachable message
-3. No response within the timeout period may indicate the port is open (UDP is connectionless)
+3. No reply within the timeout counts as **up**, because many UDP services ignore an empty packet. A host that is switched off, or a firewall that drops packets, can therefore look up
 
 ## Limitations
 
 - TCP/UDP checks only verify connectivity, not application-level health
-- UDP checks are inherently less reliable due to the connectionless nature of the protocol
+- **A UDP check can stay up during a full outage**, because no reply counts as up. Add a TCP or [ICMP check](/monitoring/icmp-checks) for the same host if you need to know that it is alive
 - Response validation is not available for TCP/UDP checks
 - SSL monitoring is not applicable to TCP/UDP checks

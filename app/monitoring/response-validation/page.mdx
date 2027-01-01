@@ -31,6 +31,9 @@ The JSONPath `$.status` extracts `"ok"`, which matches the expected value.
 | `$.data.count` | Nested field access |
 | `$.items[0].name` | First item's name in an array |
 | `$.items.length` | Number of items in an array |
+| `$['my-key'].value` | A key with a dash or another special character |
+
+Only these forms work: dots, `[0]`, `['key']` and `.length` on an array. Wildcards, `..`, filters and slices are not supported.
 
 ### Comparison Operators
 
@@ -61,11 +64,13 @@ Verify that the response body contains a specific text string. This is useful fo
 - API responses where you want to verify a keyword exists
 - Simple health checks that return plain text
 
+Separate several texts with commas. In the app, a text cannot contain a comma itself: `Sorry, we are closed` becomes two rules.
+
 With several strings, choose **all** (default, every string must appear) or **any** (at least one).
 
 ### Must Not Contain
 
-Fail the check if any of the listed strings appear in the response body, for example `maintenance` or `error`. Useful for pages that return 200 while showing an error. Up to 10 strings.
+Fail the check if any of the listed strings appear in the response body, for example `maintenance` or `error`. Useful for pages that return 200 while showing an error. Separate them with commas. Up to 10 strings.
 
 ## How Validation Works
 
@@ -78,8 +83,10 @@ Fail the check if any of the listed strings appear in the response body, for exa
 
 - Response validation is only available for website and API checks (not TCP/UDP)
 - JSONPath validation requires the response to be valid JSON
+- **An empty response fails text containment and JSONPath rules**, just like a page without the text
+- Rules can't be combined with the `HEAD` method, because its response never has a body. A response with status `204`, `205` or `304` has no body either, so the rules are not checked and the check stays online
 - Text containment and must-not-contain are case-insensitive
-- **Only the first 1 MB (1,048,576 bytes) of the response is read**, and for at most 5 seconds after the page starts to arrive. This applies to text and JSONPath validation:
+- **Only the first 1 MB (1,048,576 bytes) of the response is read**, for at most 5 seconds after the first 8 KB has arrived, and never longer than the check's timeout. This applies to text and JSONPath validation:
   - When reading stops before the rule can be decided, the check stays **online**, and the log entry has a note that the rule could not be checked. No alert is sent. The status code and response time limit still count. If the check is already failing on its rule and the page was too slow to read, the check keeps its state for up to 5 of these readings in a row.
   - Text containment: this happens when the text is not in the part that was read. If the whole page was read and the text is missing, the check fails.
   - Must not contain: text in the part that was read fails the check. Text further down is missed.

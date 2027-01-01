@@ -43,7 +43,7 @@ Only `url` is required:
 | `name` | The name of the check. Left out, the host name is used |
 | `type` | `website`, `rest_endpoint`, `redirect`, `tcp`, `udp`, `ping` or `websocket`. Left out, the type you chose in the dialog is used |
 | `check_frequency` | Whole minutes between checks. Left out, it is 5 |
-| `down_confirmation_attempts` | How many failures before the check counts as down, 1 to 99 |
+| `down_confirmation_attempts` | How many failures before the check counts as down, 1 to 99. Left out, it is 3 |
 | `response_time_limit` | Slowest answer you accept, in milliseconds, up to 30000 |
 
 These columns are for websites, API endpoints and redirects:
@@ -149,10 +149,10 @@ Does a firewall protect your sites? Allow the [addresses of both regions](/monit
 
 Folders help organize your checks:
 
-- **Create folders** from the sidebar or checks page
+- **Create folders** on the Checks page
 - **Drag and drop** checks into folders
 - **Nest folders** for hierarchical organization
-- **Bulk actions** apply to all checks in a folder
+- **Select a folder** in the table to use bulk actions on all its checks
 
 ## Best Practices
 

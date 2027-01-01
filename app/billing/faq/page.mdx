@@ -9,17 +9,21 @@ You cannot create new monitors beyond your plan limit (50 on Free, 100 on Indie,
 Yes. Upgrades take effect immediately. Downgrades take effect at the end of your current billing period.
 
 ### Is there a free trial of the paid plans?
-Yes. Every paid plan starts with a 7-day free trial. Cancel before the trial ends
-and you are not charged. The trial is available once per account, so switching
-plans on an existing subscription starts billing straight away.
+Yes, in two ways:
 
-The Free plan is separate from the trial. It never expires and needs no card, so
-you can also just stay on it and upgrade when you need more capacity.
+- **Your first week is Nano.** A new account gets 7 days of Nano by itself, with no card. Nothing is charged when it ends.
+- **Every paid plan has a 7-day free trial.** It needs a card. Cancel before the trial ends and you are not charged. It is available once per account, also after the Nano week. An upgrade on an existing subscription is charged straight away.
+
+### What happens when my Nano week ends?
+Your account moves to Free, unless you have chosen a paid plan. Checks run at most every 5 minutes, anything above the Free limits is paused, and Nano features such as Domain Intelligence, maintenance mode and the Boston region are switched off. Nothing is deleted. The Free plan never expires and needs no card, so you can stay on it and upgrade when you need more. See [Your first week](/billing#your-first-week-nano-without-a-card).
+
+### Why does my account say Nano when I haven't paid?
+You are in your first week. See the answer above.
 
 ## Monitoring
 
 ### How accurate are the uptime calculations?
-Uptime is calculated based on every check execution. Higher tiers check more frequently. Free runs every 5 minutes (288 data points/day), Indie every minute (1,440/day), Nano every 30 seconds (2,880/day), Pro every 15 seconds (5,760/day).
+Uptime is the share of time your site was up, out of the time we measured. Faster checks find the start and end of an outage more precisely. At the fastest interval, Free checks every 5 minutes (288 times a day), Indie every minute (1,440), Nano every 30 seconds (2,880) and Pro every 15 seconds (5,760).
 
 ### What happens during a network outage at the monitoring region?
 Checks run from Frankfurt and Boston. If one of these regions has problems, the checks that run from it may be delayed.
@@ -37,11 +41,10 @@ Check the following:
 4. Ensure the check has alerting enabled
 
 ### Can I receive alerts for specific checks only?
-Yes. Configure per-check alert overrides to control which checks trigger alerts and to which recipients.
+Yes. On every plan you can choose which checks send alerts. Extra recipients per check or folder need the **Pro** plan.
 
 ### How do I avoid alert fatigue?
-- Increase the consecutive failure threshold
-- Use the `minConsecutiveEvents` flap suppression setting
+- Raise **Confirm down after** in the check's settings, so it takes more failures in a row before you are alerted. Confirmation takes [about 5 minutes at most](/monitoring/check-intervals#consecutive-failure-thresholds)
 - Route non-critical alerts to a dedicated channel
 
 ## Billing
@@ -56,10 +59,10 @@ Click **Plans & billing** in the sidebar, open the **Payment** tab and click **A
 Open the **Invoices** tab in **Plans & billing**. Every charge is listed with a **Receipt** button that downloads a PDF. [Step-by-step guide](/billing/manage#download-invoices-and-receipts).
 
 ### Can I put my company name and VAT number on invoices?
-Yes. Fill in your company name, address and VAT or tax ID on the **Org** tab in **Plans & billing**, and they are printed on your receipts. [Step-by-step guide](/billing/manage#put-your-company-name-and-vat-number-on-receipts).
+Yes. Open the **Org** tab in **Plans & billing**, create an organization if you have none, and fill in your company name, address and VAT or tax ID. They are printed on receipts you download while the organization is selected. [Step-by-step guide](/billing/manage#put-your-company-name-and-vat-number-on-receipts).
 
 ### How do I cancel?
-Click **Cancel subscription** on the **Overview** tab in **Plans & billing** and confirm. You keep your plan until the end of the period you paid for, then move to Free, and nothing is deleted. [Step-by-step guide](/billing/manage#cancel).
+Click **Cancel subscription** on the **Overview** tab in **Plans & billing** and confirm. You keep your plan until the end of the period you paid for, then move to Free, and nothing is deleted. If your last payment failed, the plan ends right away. [Step-by-step guide](/billing/manage#cancel).
 
 ### Can I get a refund?
 Email [connect@exit1.dev](mailto:connect@exit1.dev) within 14 days of a charge and we will look at your refund request.

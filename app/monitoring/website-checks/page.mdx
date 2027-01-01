@@ -8,7 +8,7 @@ Website checks monitor HTTP/HTTPS endpoints by making requests and validating th
 Enter the full URL including the protocol (e.g., `https://example.com`). Both HTTP and HTTPS are supported.
 
 ### Expected Status Code
-Set the HTTP status code that indicates a successful response. The default is `200`. Common values:
+Set the status codes that count as up. Separate codes with commas and use a dash for a range, for example `200, 201, 301-308`. The default is `200, 201, 202, 204, 301, 302, 303, 307, 308`. Checks made through the API also accept `401` and `403` by default. Common values:
 
 | Code | Meaning |
 |---|---|
@@ -20,20 +20,22 @@ Set the HTTP status code that indicates a successful response. The default is `2
 | 404 | Not Found (useful for monitoring removed pages) |
 
 ### Cache Control
-Enable the **No Cache** option to send a `Cache-Control: no-cache` header with each request. This ensures you're testing the origin server rather than a cached response.
+Turn on **Force no-cache** to send `Cache-Control: no-cache` and `Pragma: no-cache` with each request. This asks caches for a fresh response. Some CDNs ignore it, so it does not guarantee that the origin server answers.
 
 ### Redirect Handling
-By default, exit1.dev follows HTTP redirects (301, 302, 307, 308). The final response status code is compared against your expected status code.
+By default, exit1.dev does **not** follow redirects. It checks the first response, and a redirect (301, 302, 303, 307 or 308) counts as up. **The page behind the redirect is not tested**, so you get no alert if that page is down.
 
-If you want to verify that a URL returns a specific redirect code, set the expected status code to the redirect code (e.g., 301) and the system will check the initial response without following the redirect.
+To test that page, monitor the final URL directly, or set **Follow redirects** in the check's HTTP configuration to between 1 and 10 redirects. The status code of the last response is then compared with your expected codes.
+
+To verify that a URL returns a specific redirect, leave **Follow redirects** on **Don't follow** and set the expected status code to that code (e.g., 301). You can also use a **Redirect** check, which can verify the target as well.
 
 ## How It Works
 
 1. exit1.dev sends an HTTP request to your URL from the configured region
-2. The response status code is compared to the expected status code
+2. The response status code is compared to the expected status codes
 3. If response validation is configured, the response body is checked
-4. If the check fails, a smart verification re-check runs after 30 seconds
-5. If the re-check also fails, the check is marked as down and alerts are sent (based on your consecutive failure threshold)
+4. If the check fails, the other region tests the same address. If it gets through, the failure is ignored
+5. If both regions see the failure, the check runs again every 30 seconds. After 4 failures in a row (the default in the app, 3 through the API) it is marked as down and alerts are sent. See [Consecutive Failure Thresholds](/monitoring/check-intervals#consecutive-failure-thresholds)
 
 ## Performance Metrics
 
@@ -43,11 +45,12 @@ Each website check captures detailed timing information:
 - **TCP Connect** - Time to establish the TCP connection
 - **TLS Handshake** - Time to complete the SSL/TLS handshake (HTTPS only)
 - **Time to First Byte (TTFB)** - Time until the first byte of the response is received
-- **Total Response Time** - End-to-end request duration
+- **Total Response Time** - Time from the start of the request until the first 8 KB of the response has arrived (or all of it, if it is shorter)
 
 ## Best Practices
 
 - Use HTTPS URLs whenever possible for accurate SSL monitoring
-- Set an appropriate expected status code for each endpoint
-- Enable cache control for dynamic content
+- Monitor the final URL, not one that redirects to it
+- Set the expected status codes that fit each endpoint
+- Turn on **Force no-cache** if your site is heavily cached
 - Use [response validation](/monitoring/response-validation) for critical endpoints to verify response content

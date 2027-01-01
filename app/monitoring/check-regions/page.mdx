@@ -38,7 +38,7 @@ If a firewall, WAF or hosting provider blocks unknown traffic, allow these addre
 
 **Allow both regions, whichever one your check runs from.** If only the home region gets through, the other region can't confirm failures correctly. A block can then look like an outage.
 
-We normally connect over IPv4. We can use IPv6 when your site has no IPv4 address, or when IPv4 is slow to connect. Allow the IPv6 addresses too if your site is reachable over IPv6.
+HTTP and HTTPS checks normally connect over IPv4. They can use IPv6 when your site has no IPv4 address, or when IPv4 is slow to connect. TCP, WebSocket and ICMP checks can use IPv6 whenever your host has an IPv6 address. Allow the IPv6 addresses too if your host is reachable over IPv6.
 
 [Heartbeats](/monitoring/heartbeats) work the other way around: your job contacts us, so there is nothing to allow.
 
@@ -62,4 +62,4 @@ Anyone can send the same user agent, so allowing the IP addresses is safer. See 
 
 - Pick the region closest to your users
 - To compare response times from Frankfurt and Boston, create one check in each region (**Nano** and **Pro**)
-- Account for geographic distance when setting response time limits
+- Account for geographic distance when you set **Max response time**

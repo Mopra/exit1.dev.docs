@@ -29,18 +29,22 @@ Set how often the ICMP check runs:
 - **Nano**: minimum 30-second intervals
 - **Pro**: minimum 15-second intervals
 
-### Response Time Limit
+### Max Response Time
 
-Set the maximum acceptable round-trip time in milliseconds. If the ping response exceeds this threshold, the check can be flagged for slow performance.
+Optional. Set the longest acceptable round-trip time in milliseconds, up to 30,000. A slower result counts as a failure, so the check goes **down** and alerts like any other outage. Leave it empty to turn it off.
+
+### Ping Packets
+
+Each check sends 3 packets. You can set **Ping packets** from 1 to 5. More packets make a false alert from packet loss less likely.
 
 ## How It Works
 
-1. An ICMP Echo Request packet is sent to the specified host
-2. The system waits for an ICMP Echo Reply from the target
-3. If a reply is received, the check is marked as **UP** and the round-trip time (RTT) is recorded
-4. If no reply is received within the timeout period, the check is marked as **DOWN**
-5. On first failure, an automatic 30-second re-check is performed to prevent false alerts
-6. After 4 consecutive failures within 5 minutes, an alert is triggered
+1. ICMP Echo Request packets are sent to the specified host, 3 by default
+2. The system waits for ICMP Echo Replies from the target
+3. If at least one reply is received, the check is marked as **UP** and the average round-trip time (RTT) is recorded
+4. If no packet is answered within the timeout period, the attempt counts as a failure
+5. The check runs again every 30 seconds to prevent false alerts
+6. After 4 failures in a row (the default in the app, 3 through the API), or if it still fails after about 5 minutes, the check is marked as **DOWN** and an alert is triggered
 
 ## Performance Metrics
 
@@ -48,24 +52,24 @@ ICMP checks record the following metrics:
 
 | Metric | Description |
 |--------|-------------|
-| **Round-Trip Time (RTT)** | Time in milliseconds for the packet to reach the host and return |
+| **Round-Trip Time (RTT)** | Average time in milliseconds for a packet to reach the host and return |
 | **TTL (Time To Live)** | Number of network hops remaining, useful for routing diagnostics |
 | **Target IP** | Resolved IP address of the hostname |
 | **IP Family** | Whether the connection used IPv4 or IPv6 |
 
-Additionally, each check enriches results with geographic metadata including country, region, city, ASN, ISP, and organization information for the target host.
+Results also show the country, region, city, ASN, ISP and organization of the target host when that data is available. It is refreshed about once a month.
 
 ## Best Practices
 
 - **Use ICMP for infrastructure, HTTP for applications** - ICMP checks verify network reachability but cannot validate application health. Use [website checks](/monitoring/website-checks) or [API checks](/monitoring/api-checks) for application-level monitoring.
 - **Combine with other check types** - Monitor the same host with both ICMP and HTTP/TCP checks for comprehensive coverage.
-- **Set realistic response time limits** - Typical RTT varies by distance. Local hosts respond in under 10ms, while intercontinental targets may take 100-300ms.
+- **Set a realistic max response time** - RTT depends on distance. Hosts near the check region often respond in under 10 ms, while targets on another continent can take 100 to 300 ms.
 - **Monitor network devices directly** - Routers and switches often don't run HTTP services, making ICMP the ideal check type.
 
 ## Limitations
 
 - ICMP checks only verify network reachability, not application-level health
-- Some hosts and firewalls block ICMP traffic, which would cause false-negative results. If you can, [allow our IP addresses](/monitoring/check-regions#ip-addresses-to-allow)
+- Some hosts and firewalls block ICMP traffic, so the check shows them as down although they work. If you can, [allow our IP addresses](/monitoring/check-regions#ip-addresses-to-allow)
 - Response validation is not available for ICMP checks
 - SSL monitoring is not applicable to ICMP checks
-- Only one ICMP packet is sent per check (no multi-packet loss analysis)
+- The check goes down only when every packet is lost. Partial packet loss does not send an alert

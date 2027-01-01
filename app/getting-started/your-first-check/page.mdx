@@ -14,45 +14,55 @@ Click the **Add Check** button to open the check creation form.
 
 ### Basic Settings
 
-- **Name** - A descriptive name for your check (e.g., "Production Website")
-- **URL** - The full URL to monitor (e.g., `https://example.com`)
-- **Check Type** - Select from:
-  - **Website** - HTTP/HTTPS monitoring
+- **Check type** - Select from:
+  - **Web** - HTTP/HTTPS monitoring
   - **API** - REST endpoint monitoring with custom methods and headers
-  - **TCP/UDP** - Socket-level monitoring
+  - **Redirect** - Checks that a URL redirects, and where to
+  - **TCP** and **UDP** - Socket-level monitoring
+  - **Ping** - Is the host reachable
+  - **WS** - WebSocket monitoring
+  - **DNS** - DNS record monitoring (Indie and up)
+  - **Beat** - [Heartbeats](/monitoring/heartbeats) for cron jobs and workers
+  - **Domain** - Domain expiry (Nano and Pro)
+- **URL to monitor** - The full URL (e.g., `https://example.com`). Some types ask for a host or domain instead
+- **Display name** - A descriptive name for your check (e.g., "Production Website")
+
+The options below are under **Settings** in the form. The defaults are fine for most sites.
 
 ### HTTP Settings (Website & API)
 
-- **Method** - HTTP method to use (GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS)
-- **Expected Status Code** - The status code that indicates success (default: 200)
-- **Headers** - Custom request headers
-- **Body** - Request body (for POST, PUT, PATCH methods)
-- **Cache Control** - Disable caching by setting `Cache-Control: no-cache`
+- **Method** - HTTP method to use (GET, POST, PUT, PATCH, DELETE, HEAD)
+- **Expected status codes** - The codes that count as up. The default for a website is 200, 201, 202, 204 and the common redirects. For an API it is 200, 201, 202 and 204
+- **Follow redirects** - Off by default. A website that redirects counts as up, and the page behind the redirect is not tested. See [Redirect Handling](/monitoring/website-checks#redirect-handling)
+- **Request headers** - Custom request headers
+- **Request body** - JSON body (API checks with POST, PUT or PATCH)
+- **Force no-cache** - Asks caches for a fresh response
 
 ### Monitoring Settings
 
-- **Check Interval** - How often to run the check
+- **Check every** - How often to run the check
   - Free: minimum 5 minutes
   - Indie: minimum 1 minute
   - Nano: minimum 30 seconds
   - Pro: minimum 15 seconds
-- **Check Region** - Where to run the check from. The other [region](/monitoring/check-regions) confirms a failure before you get an alert.
+- **Region** - Where to run the check from. The other [region](/monitoring/check-regions) confirms a failure before you get an alert.
   - Free and Indie: Frankfurt
   - Nano and Pro: Frankfurt or Boston
-- **Consecutive Failures** - Number of consecutive failures before alerting (1-99)
+- **Confirm down after** - How many failures in a row before the check is down and you are alerted. The default is 4. See [Consecutive Failure Thresholds](/monitoring/check-intervals#consecutive-failure-thresholds)
 
 ## Step 4: Save and Monitor
 
-Click **Save** to create your check. The first check will run immediately, and you'll see results appear on the dashboard.
+Click **Add Check** to create your check. The first run follows right away, and the result appears on the Checks page.
 
 ## Understanding Results
 
 After your check runs, you'll see:
 
-- **Status indicator** - Green (up), red (down), or yellow (degraded)
+- **Status** - Online (green) or Offline (red)
 - **Response time** - How long the request took
 - **Last checked** - When the check last ran
-- **Uptime percentage** - Calculated availability over time
+
+For the uptime percentage over time, open [Reports](/analytics/reports).
 
 ## Next Steps
 

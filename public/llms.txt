@@ -1,6 +1,6 @@
 # exit1.dev
 
-> exit1.dev is a website uptime monitoring platform for developers and teams. It provides HTTP/HTTPS, API, and TCP/UDP monitoring from two regions (Frankfurt and Boston), SSL certificate tracking, domain expiration alerts, customizable status pages, multi-channel alerting (email, SMS, Slack, Discord, Teams, webhooks), a REST API, and an MCP server. Four plans: Free ($0, 50 monitors, 5-min intervals, API + MCP), Indie ($4/mo, 100 monitors, 1-min intervals), Nano ($9/mo, 250 monitors, 30-sec intervals), and Pro ($24/mo, 1,000 monitors, 15-sec intervals, SMS). API and MCP access are on every plan, including Free. Slack, Discord and Teams alerts are on every plan too, and each one uses a webhook from the plan: 1 in total on Free, 3 on Indie, 10 on Nano, 100 on Pro.
+> exit1.dev is a website uptime monitoring platform for developers and teams. It provides HTTP/HTTPS, API, and TCP/UDP monitoring from two regions (Frankfurt and Boston), SSL certificate tracking, domain expiration alerts, customizable status pages, multi-channel alerting (email, Slack, Discord, Teams, webhooks, and SMS and WhatsApp on Pro), a REST API, and an MCP server. Four plans: Free ($0, 50 monitors, 5-min intervals, API + MCP), Indie ($4/mo, 100 monitors, 1-min intervals), Nano ($9/mo, 250 monitors, 30-sec intervals), and Pro ($24/mo, 1,000 monitors, 15-sec intervals, SMS and WhatsApp). New accounts start with 7 days of Nano without a card, then move to Free unless the user chooses a plan. Each paid plan also has a 7-day free trial that needs a card. API and MCP access are on every plan, including Free. Slack, Discord and Teams alerts are on every plan too, and each one uses a webhook from the plan: 1 in total on Free, 3 on Indie, 10 on Nano, 100 on Pro.
 
 - [Website](https://exit1.dev)
 - [Dashboard](https://app.exit1.dev)
@@ -30,29 +30,44 @@ If your user has no exit1 credentials, you can sign them up yourself with one ca
 ## Monitoring
 
 - [Overview](https://docs.exit1.dev/monitoring): Check types and common monitoring features
-- [Website Checks](https://docs.exit1.dev/monitoring/website-checks): HTTP/HTTPS endpoint monitoring with status code validation
-- [API Checks](https://docs.exit1.dev/monitoring/api-checks): REST API monitoring with custom methods, headers, and request bodies
-- [TCP/UDP Checks](https://docs.exit1.dev/monitoring/tcp-udp-checks): Socket-level monitoring for databases, mail servers, and non-HTTP services
+- [Website Checks](https://docs.exit1.dev/monitoring/website-checks): HTTP/HTTPS endpoint monitoring with status code validation. Redirects are not followed by default and count as up
+- [API Checks](https://docs.exit1.dev/monitoring/api-checks): REST API monitoring with custom methods, headers, and JSON request bodies
+- [TCP/UDP Checks](https://docs.exit1.dev/monitoring/tcp-udp-checks): Socket-level monitoring for databases, mail servers, and non-HTTP services. A UDP check counts no reply as up
+- [ICMP Checks](https://docs.exit1.dev/monitoring/icmp-checks): Ping monitoring for hosts and network devices
+- [WebSocket Checks](https://docs.exit1.dev/monitoring/websocket-checks): WS and WSS handshake monitoring
+- [Heartbeats](https://docs.exit1.dev/monitoring/heartbeats): Push-based monitoring for cron jobs and workers. The job pings a URL, and a missed ping alerts
 - [Check Regions](https://docs.exit1.dev/monitoring/check-regions): Monitoring from Frankfurt and Boston, how the other region confirms a failure, and the IP addresses to allow in a firewall
-- [Check Intervals](https://docs.exit1.dev/monitoring/check-intervals): Configurable check frequency from 1 to 5 minutes depending on plan
+- [Check Intervals](https://docs.exit1.dev/monitoring/check-intervals): Fastest check interval by plan: 5 minutes on Free, 1 minute on Indie, 30 seconds on Nano, 15 seconds on Pro. Also how many failures it takes before a check is down
+- [Request Headers & User Agent](https://docs.exit1.dev/monitoring/request-headers): The headers a check sends, custom headers, and how to get through Cloudflare, Nginx or Apache
 - [Response Validation](https://docs.exit1.dev/monitoring/response-validation): JSONPath and text-based response body validation
 - [SSL Monitoring](https://docs.exit1.dev/monitoring/ssl-monitoring): Automatic SSL certificate tracking and expiration alerts at 30, 14, 7, 3 and 1 days left. Certificates are re-read every 7 days, daily from 35 days left, and every 6 hours in the last 7 days
 - [Bulk Operations](https://docs.exit1.dev/monitoring/bulk-operations): Bulk import and bulk edit capabilities for managing checks at scale
+- [Maintenance Mode](https://docs.exit1.dev/monitoring/maintenance-mode): Planned windows without uptime or SSL alerts (Nano and Pro). Set in the app, not through the API
 
 ## Alerting
 
-- [Overview](https://docs.exit1.dev/alerting): Multi-channel alerting system with flap suppression
+- [Overview](https://docs.exit1.dev/alerting): Multi-channel alerting, with failures confirmed before an alert is sent
 - [Email Alerts](https://docs.exit1.dev/alerting/email-alerts): Email notifications with plan-based limits
-- [SMS Alerts](https://docs.exit1.dev/alerting/sms-alerts): SMS notifications (Nano plan, 20/month)
+- [SMS Alerts](https://docs.exit1.dev/alerting/sms-alerts): SMS notifications (Pro plan, 25 per hour and 50 per month)
+- [WhatsApp Alerts](https://docs.exit1.dev/alerting/whatsapp-alerts): WhatsApp notifications (Pro plan, shares the SMS budget)
 - [Webhook Alerts](https://docs.exit1.dev/alerting/webhook-alerts): Custom HTTP webhook integration for alert delivery
 - [Alert Events](https://docs.exit1.dev/alerting/alert-events): Full alert event reference and payload format
+- [Peer Confirmation](https://docs.exit1.dev/alerting/peer-confirmation): The other region confirms a failure before a check is down
 
 ## Status Pages
 
 - [Overview](https://docs.exit1.dev/status-pages): Public and private status pages with widgets and branding
 - [Creating a Status Page](https://docs.exit1.dev/status-pages/creating-a-status-page): Step-by-step status page setup
 - [Widgets](https://docs.exit1.dev/status-pages/widgets): Visual components for displaying uptime and status
-- [Branding](https://docs.exit1.dev/status-pages/branding): Logo, favicon, and color customization
+- [Branding](https://docs.exit1.dev/status-pages/branding): Logo, favicon, and color customization (Indie and up)
+- [Custom Domain](https://docs.exit1.dev/status-pages/custom-domain): Serve a status page from your own subdomain (Pro)
+- [Incidents](https://docs.exit1.dev/status-pages/incidents): Tell visitors what is going on during an outage
+
+## Badges
+
+- [Overview](https://docs.exit1.dev/badges): Status, uptime and response time badges for a README or website
+- [Embedding](https://docs.exit1.dev/badges/embedding): Badge code for Markdown and HTML
+- [Customization](https://docs.exit1.dev/badges/customization): Badge options
 
 ## Live Service Status
 
@@ -68,7 +83,7 @@ If your user has no exit1 credentials, you can sign them up yourself with one ca
 
 ## Domain Intelligence
 
-- [Overview](https://docs.exit1.dev/domain-intelligence): RDAP-powered domain expiration tracking (Nano plan)
+- [Overview](https://docs.exit1.dev/domain-intelligence): RDAP-powered domain expiration tracking (Nano and Pro plans)
 - [Setup](https://docs.exit1.dev/domain-intelligence/setup): Enabling domain tracking on checks
 - [Alert Thresholds](https://docs.exit1.dev/domain-intelligence/alert-thresholds): Configurable alerts at 30, 14, 7, and 1 day(s) before expiry
 
@@ -76,13 +91,24 @@ If your user has no exit1 credentials, you can sign them up yourself with one ca
 
 - [Overview](https://docs.exit1.dev/api-reference): REST API with base URL, conventions, and quick start guide
 - [Authentication](https://docs.exit1.dev/api-reference/authentication): API keys (X-Api-Key header) and Bearer tokens
+- [Scopes](https://docs.exit1.dev/api-reference/scopes): What a key may do. A key can only read checks unless more scopes are chosen
 - [Agent Signup](https://docs.exit1.dev/api-reference/agent-signup): POST https://app.exit1.dev/oauth/agent-signup, an AI agent creates an account for its user and gets a Bearer token
-- [Rate Limits](https://docs.exit1.dev/api-reference/rate-limits): 5 requests/min and 500 requests/day per API key
+- [Rate Limits](https://docs.exit1.dev/api-reference/rate-limits): Per API key: from 5 requests/min and 500/day on Free to 60/min and 5,000/day on Pro
 - [Errors](https://docs.exit1.dev/api-reference/errors): Error response format and status codes
 - [List Checks](https://docs.exit1.dev/api-reference/list-checks): GET /v1/public/checks
 - [Get Check](https://docs.exit1.dev/api-reference/get-check): GET /v1/public/checks/{id}
 - [Check History](https://docs.exit1.dev/api-reference/check-history): GET /v1/public/checks/{id}/history
 - [Check Stats](https://docs.exit1.dev/api-reference/check-stats): GET /v1/public/checks/{id}/stats
+- [Check Status](https://docs.exit1.dev/api-reference/check-status): GET /v1/public/checks/status, the current status of every check in one response
+- [Create Check](https://docs.exit1.dev/api-reference/create-check): POST /v1/public/checks, needs the checks:write scope
+- [Update Check](https://docs.exit1.dev/api-reference/update-check): PATCH /v1/public/checks/{id}, needs checks:write
+- [Toggle Check](https://docs.exit1.dev/api-reference/toggle-check): POST /v1/public/checks/{id}/toggle, needs checks:write
+- [Delete Check](https://docs.exit1.dev/api-reference/delete-check): DELETE /v1/public/checks/{id}, needs checks:delete
+- [Email Alerts](https://docs.exit1.dev/api-reference/email-alerts): Read, change and test email alert settings, needs alerts:read or alerts:write
+- [Webhook Alerts](https://docs.exit1.dev/api-reference/webhook-alerts): List, create, test and delete webhooks, needs alerts:read or alerts:write
+- [Client and SLA Reports](https://docs.exit1.dev/api-reference/sla-reports): GET /v1/public/sla-reports (Pro)
+- [Status Page Snapshot](https://docs.exit1.dev/api-reference/status-page-snapshot): GET /v1/public/status-pages/{id}/snapshot, one of your own status pages with the status and uptime of each check
+- [Account](https://docs.exit1.dev/api-reference/account): GET /v1/public/account, the plan, limits and current usage
 
 ## Integrations
 
@@ -99,7 +125,12 @@ If your user has no exit1 credentials, you can sign them up yourself with one ca
 - [PagerDuty](https://docs.exit1.dev/integrations/pagerduty): Opens an incident on down and resolves it on recovery
 - [Opsgenie](https://docs.exit1.dev/integrations/opsgenie): Creates an alert on down and closes it on recovery. Opsgenie shuts down on 15 December 2027
 
+## Team
+
+- [Team members](https://docs.exit1.dev/team): Up to 10 teammates as editors or viewers, or share chosen folders with a client (Pro)
+
 ## Billing
 
-- [Plans & Pricing](https://docs.exit1.dev/billing): Feature comparison between Free and Nano plans
+- [Plans & Pricing](https://docs.exit1.dev/billing): Feature comparison of the Free, Indie, Nano and Pro plans, and the first week with Nano
+- [Manage your plan and payment](https://docs.exit1.dev/billing/manage): Upgrade, change card, receipts with VAT number, cancel
 - [FAQ](https://docs.exit1.dev/billing/faq): Frequently asked questions about billing and plans

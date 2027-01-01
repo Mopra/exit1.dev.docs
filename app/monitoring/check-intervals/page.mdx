@@ -4,7 +4,7 @@ Check intervals determine how frequently exit1.dev monitors your endpoints.
 
 ## Available Intervals
 
-| Plan | Minimum Interval | Checks per Hour |
+| Plan | Minimum Interval | Checks per Hour (average) |
 |---|---|---|
 | Free | 5 minutes | 12 |
 | Indie | 1 minute | 60 |
@@ -24,29 +24,35 @@ When a check fails for the first time, exit1.dev performs a **smart verification
 - DNS propagation delays
 - CDN cache refreshes
 
-Only if the verification check also fails will the check be marked as down.
+The re-check repeats every 30 seconds until the failure threshold below is reached. Only then is the check marked as down.
+
+You can turn this off with **Immediate recheck** in the check's settings. The next look is then a full interval away.
 
 ## Consecutive Failure Thresholds
 
-You can configure a **consecutive failure threshold** (1-99) for each check. The check is only marked as down after the specified number of consecutive failures.
+Set **Confirm down after** to choose how many failures in a row it takes before a check is down, from 1 to 99. New checks made in the app use 4. Checks made through the API, MCP or bulk import use 3 unless you set it.
 
-| Threshold | Behavior |
+| Confirm down after | Behavior |
 |---|---|
-| 1 (default) | Alert after the first failure (after smart verification) |
-| 2 | Alert after 2 consecutive failures |
-| 3 | Alert after 3 consecutive failures |
-| ... | ... |
-| 99 | Alert after 99 consecutive failures |
+| 1 | Down on the first failure, without a re-check |
+| 2 | Down after 2 failures in a row, about 30 seconds |
+| 3 (default for API, MCP and bulk import) | Down after 3 failures in a row, about 1 minute |
+| 4 (default in the app) | Down after 4 failures in a row, about 1.5 minutes |
+| 12 or more | Down after about 5 minutes |
+
+**Confirmation takes about 5 minutes at most.** A check that still fails after that is marked down at its next failure, even if the number has not been reached. With **Immediate recheck** off, a check with an interval over 5 minutes therefore goes down on its second failure, or on its first if you set 1.
 
 ### When to Increase the Threshold
 
 - **Flaky endpoints** - Services that occasionally return errors but recover quickly
-- **Maintenance windows** - Reduce noise during planned maintenance
-- **Non-critical checks** - When you only want to be alerted for persistent outages
+- **Non-critical checks** - When a short outage of a few minutes doesn't matter
+
+For planned work, use [maintenance mode](/monitoring/maintenance-mode) instead.
 
 ## Timing Behavior
 
-- Checks run at fixed intervals starting from the creation time
-- The interval timer starts after the previous check completes
-- Timeout is separate from the interval (a slow response doesn't delay the next check)
+- Intervals are approximate. Each run is moved by up to 20% at random, so a 5-minute check runs every 4 to 6 minutes. Below 1 minute the variation is at most 1 second
+- The timer starts when a check starts, so a slow response doesn't delay the next one
+- A check times out after 30 seconds. On intervals below 1 minute the timeout is 70% of the interval
+- [Heartbeats](/monitoring/heartbeats) have their own timing, because your job contacts us
 - Pausing a check stops the interval; resuming starts a new cycle immediately

@@ -30,9 +30,9 @@ Set how often the WebSocket check runs:
 - **Nano**: minimum 30-second intervals
 - **Pro**: minimum 15-second intervals
 
-### Response Time Limit
+### Max Response Time
 
-Set the maximum acceptable time for the WebSocket handshake to complete, in milliseconds. If the connection takes longer than this threshold, the check can be flagged for slow performance.
+Optional. Set the longest acceptable time for the WebSocket handshake in milliseconds, up to 30,000. A slower result counts as a failure, so the check goes **down** and alerts like any other outage. Leave it empty to turn it off.
 
 ## How It Works
 
@@ -40,9 +40,8 @@ Set the maximum acceptable time for the WebSocket handshake to complete, in mill
 2. The server responds with a `101 Switching Protocols` status and the connection is upgraded to WebSocket
 3. If the handshake completes successfully, the check is marked as **UP** and the connection time is recorded
 4. The connection is immediately closed after successful verification
-5. If the handshake fails or times out, the check is marked as **DOWN**
-6. On first failure, an automatic 30-second re-check is performed to prevent false alerts
-7. After consecutive failures, an alert is triggered
+5. If the handshake fails or times out, the attempt counts as a failure and the check runs again every 30 seconds
+6. After 4 failures in a row (the default in the app, 3 through the API), the check is marked as **DOWN** and an alert is triggered. See [Consecutive Failure Thresholds](/monitoring/check-intervals#consecutive-failure-thresholds)
 
 ## Performance Metrics
 
@@ -60,14 +59,14 @@ The connection time is one total. Separate DNS, connect and TLS times are record
 
 A `wss://` check does not record certificate details, and it sends no `ssl_warning` or `ssl_error` alerts. You get no reminder before the certificate expires.
 
-A bad certificate still shows. If it has expired, has a broken chain or belongs to another domain, the secure connection fails and the check goes down. You then get the normal down alert. With `ignoreSslErrors` on, the check accepts any certificate and stays up.
+A bad certificate still shows. If it has expired, has a broken chain or belongs to another domain, the secure connection fails and the check goes down. You then get the normal down alert. With `ignoreSslErrors` on, the check accepts any certificate. For a WebSocket check you can only turn it on through [Update Check](/api-reference/update-check) in the API.
 
 To get expiry reminders, add an HTTPS check for the same host and port. See [SSL Monitoring](/monitoring/ssl-monitoring).
 
 ## Best Practices
 
 - **Monitor WSS endpoints in production** - Always use `wss://` for production WebSocket services. The handshake only succeeds when the certificate is valid.
-- **Set appropriate timeout thresholds** - WebSocket handshakes are typically fast (under 500ms). Set response time limits based on your baseline performance.
+- **Set a realistic max response time** - WebSocket handshakes are typically fast (under 500ms). Set **Max response time** based on your baseline performance.
 - **Combine with HTTP checks** - If your WebSocket service also exposes REST endpoints, monitor both to distinguish between WebSocket-specific and general application issues.
 - **Monitor from the closest region** - On Nano and Pro, choose Frankfurt or Boston, whichever is closer to your users, to measure realistic connection times.
 

@@ -1,6 +1,6 @@
 # Maintenance Mode
 
-Maintenance mode lets you temporarily suppress all alerts and status changes for a check during planned maintenance windows. Unlike disabling a check, maintenance mode keeps the check running so you still collect response time and status code data, but no alerts fire, no downtime is recorded, and your uptime percentage stays clean.
+Maintenance mode lets you temporarily suppress uptime and SSL alerts, and status changes, for a check during planned maintenance windows. Unlike disabling a check, maintenance mode keeps the check running so you still collect response time and status code data, but no uptime or SSL alerts fire, no downtime is recorded, and your uptime percentage stays clean.
 
 Available on the **Nano** and **Pro** tiers.
 
@@ -10,7 +10,7 @@ Available on the **Nano** and **Pro** tiers.
 
 When you're deploying, migrating DNS, upgrading servers, or doing any planned work that will take your service down temporarily, maintenance mode prevents:
 
-- **False alarms**: no email, webhook, SMS or WhatsApp alerts during the window
+- **False alarms**: no down, recovery or SSL alerts during the window. Domain expiry alerts are still sent
 - **Polluted uptime stats**: planned downtime doesn't count against your uptime percentage
 - **Noisy logs**: no down/up status flapping while you work
 
@@ -51,14 +51,14 @@ Set a repeating maintenance window on specific days of the week. The check enter
 | Check execution | Runs normally | Runs normally |
 | Response time / status code | Recorded | Recorded |
 | Status transitions (up/down) | Frozen | Active |
-| Email, webhook, SMS and WhatsApp alerts | Suppressed | Active |
+| Down and recovery alerts (every channel) | Suppressed | Active |
 | SSL certificate alerts | Suppressed | Active |
 | Domain expiry alerts | Still sent | Active |
 | Downtime counter | Not incremented | Incremented |
 | Uptime % calculation | Not counted as downtime | Reflects actual status |
 | Consecutive failure/success counters | Frozen | Updated |
 | Log entries | Maintenance start/end logged | Normal events logged |
-| BigQuery history | Tagged with `maintenance: true` | Normal |
+| Uptime numbers and reports | Results left out | Results counted |
 
 ### Status freezing explained
 
@@ -89,7 +89,7 @@ The check runs when a window starts and when it ends, whatever its [check interv
 
 Until the run at the end of the window, the app still shows the check in maintenance. To end it sooner, click **Exit Maintenance**.
 
-[Heartbeats](/monitoring/heartbeats) are the exception. They change over at their next normal evaluation, so a heartbeat with a long interval can be late or miss a short window.
+[Heartbeats](/monitoring/heartbeats) are the exception. They change over at their next normal evaluation, so a heartbeat with a long interval can be late or miss a short window. For a daily job, [disable the check](/monitoring/heartbeats#best-practices) instead.
 
 Status pages and badges follow the start and end times you set. Badges can lag by several minutes because they are cached.
 
@@ -144,7 +144,7 @@ Checks in maintenance mode are clearly marked throughout the app:
 
 - **Status badge**: An amber "Maintenance" badge with a wrench icon replaces the normal online/offline indicator
 - **Check cards and rows**: A subtle amber border highlights checks currently in maintenance
-- **Tooltips**: Hover to see the maintenance reason and remaining time
+- **Tooltips**: Hover to see the maintenance reason
 - **Scheduled/recurring info**: Upcoming or recurring windows are shown with their next run time
 - **Logs**: Maintenance start and end events appear in your logs with amber styling, including the duration of each maintenance window
 
@@ -159,7 +159,7 @@ Maintenance mode creates log entries that appear on your Logs page:
 - **Maintenance scheduled**: logged when a future window is set
 - **Maintenance cancelled**: logged when a scheduled window is cancelled
 
-In BigQuery history exports, check results recorded during maintenance carry a `maintenance: true` flag so you can filter or include them in custom reports.
+Uptime numbers and reports leave out results recorded during maintenance. CSV exports have no column that marks them.
 
 ---
 
@@ -178,7 +178,7 @@ The `maintenanceMode` field is included in the check response when using the exi
 
 The field changes when the check runs, normally within about a minute of the window's start or end (see [Timing](#timing)).
 
-This is read-only. API-triggered maintenance toggle is planned for a future release.
+This is read-only. You can't start or end maintenance through the API.
 
 ---
 
@@ -191,7 +191,7 @@ Disabled takes priority. The scheduler won't run the check at all. When you re-e
 The offline status is frozen. When maintenance ends, the verification check determines the real status and fires alerts if the service is still down.
 
 **What if I downgrade to the Free tier?**
-Current maintenance ends, and your scheduled and recurring windows are removed. You can set up new ones when you upgrade again.
+Current maintenance ends, and your scheduled and recurring windows are removed. A recurring window comes back when you upgrade to a plan with maintenance mode, unless you made a new one. One-off windows do not. The same happens when the [Nano week](/billing#your-first-week-nano-without-a-card) of a new account ends.
 
 **How accurate is the auto-expiry timing?**
 Normally within about a minute of the end time, also for checks that run rarely. Heartbeats can take longer. See [Timing](#timing).
@@ -203,13 +203,13 @@ No. Status pages show which checks are affected and when, never the reason. To t
 No. Maintenance periods are never counted as downtime. This is intentional. Planned maintenance is a good operational practice, not downtime.
 
 **Can I extend an active maintenance window?**
-Not directly. Exit maintenance and re-enter with a new duration. Extending in-place is planned for a future release.
+Not directly. Exit maintenance and re-enter with a new duration.
 
 **How do recurring windows handle timezones?**
 Recurring windows use your specified IANA timezone (e.g., "America/New_York", "Europe/London"). The scheduler converts to your local time on each run, so recurring windows stay correct across daylight saving time changes.
 
 **Will I get a notification when maintenance starts or ends automatically?**
-Currently, scheduled and recurring windows activate and deactivate silently (beyond the log entry). Maintenance start/end notifications are planned for a future release.
+No. Scheduled and recurring windows start and end silently. You only see it in the app and in the log.
 
 ---
 

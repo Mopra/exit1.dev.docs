@@ -12,7 +12,7 @@ The ladder is **monotonic**: every tier is a strict superset of the one below it
 |---|---|---|---|---|
 | **Monthly price** | $0 | $4 | $9 | $24 |
 | **Annual price** | n/a | $36 ($3/mo) | $84 ($7/mo) | $240 ($20/mo) |
-| **Free trial** | n/a | 7 days | 7 days | 7 days |
+| **Free trial** (needs a card) | n/a | 7 days | 7 days | 7 days |
 | **Monitors** | 50 | 100 | 250 | 1,000 |
 | **Min check interval** | 5 min | 1 min | 30 sec | 15 sec |
 | **Live probe stream** | Yes | Yes | Yes | Yes |
@@ -27,7 +27,6 @@ The ladder is **monotonic**: every tier is a strict superset of the one below it
 | **DNS record monitoring** | No | Yes | Yes | Yes |
 | **Domain Intelligence** (WHOIS, expiry, DNS) | No | No | Yes | Yes |
 | **Maintenance mode** | No | No | Yes | Yes |
-| **Stats & timeline views** | No | No | Yes | Yes |
 | **[Region choice](/monitoring/check-regions)** (Frankfurt or Boston) | No | No | Yes | Yes |
 | **CSV bulk export** | No | No | No | Yes |
 | **SSL monitoring** | Yes | Yes | Yes | Yes |
@@ -40,9 +39,28 @@ The ladder is **monotonic**: every tier is a strict superset of the one below it
 
 Annual billing saves 17 to 25% depending on the plan, about 20% on average. Prices are in US dollars, and any tax is added at checkout.
 
-Every paid plan starts with a **7-day free trial**. You pick a plan, the trial
-runs for 7 days, and billing starts after that unless you cancel first. The trial
-is available once per account.
+## Your first week: Nano without a card
+
+A new account starts with **7 days of Nano**. It starts by itself when you sign
+up, and you need no card. If you don't choose a plan, nothing is charged and the
+account moves to **Free** when the week ends:
+
+- Checks that ran faster now run every 5 minutes.
+- Checks in Boston move to Frankfurt.
+- Domain Intelligence and maintenance mode are switched off.
+- Logo, colours and a custom layout are taken off status pages.
+- Monitors above 50 are paused, and so are extra webhooks, API keys and status pages.
+
+Nothing is deleted. What was paused or changed comes back if you choose a plan
+that includes it. An account that an [AI agent](/integrations/agent-signup)
+created starts on Free, without this week.
+
+## Free trial of a paid plan
+
+This is a separate trial, and you can use it during your Nano week or after it. Pick
+Indie, Nano or Pro and add a card. The trial runs for **7 days**. Nothing is
+charged until it ends, and nothing at all if you cancel first. It is
+available once per account.
 
 > **API and MCP access are on every plan, including Free.** They are the same
 > entitlement: if a plan can mint an API key, it can use the MCP server. Free
@@ -54,7 +72,7 @@ is available once per account.
 ## Free
 
 Genuinely usable monitoring with no expiry and no credit card. This is the plan
-that never runs out, as opposed to the 7-day trial that comes with the paid ones.
+your account moves to after the first week, and it never runs out.
 
 - 50 monitors, 5-minute intervals
 - Email alerts (50/hr, 300/mo)
@@ -90,7 +108,6 @@ Production monitoring for small teams.
 - Domain Intelligence (WHOIS, expiry, DNS)
 - Maintenance mode
 - Region choice: run each check from Frankfurt or Boston
-- Stats and timeline views
 - 365 days of history
 
 ## Pro: $24/mo ($20/mo annual)
@@ -152,7 +169,11 @@ everything off: the newest monitors within your new cap keep running, checks
 beyond it are disabled (not deleted), check intervals are widened to the new
 floor, and extra webhooks, API keys and status pages are disabled. Status-page
 branding and pinned regions are cleared if the new plan doesn't include them.
-Everything comes back if you re-subscribe.
+
+Your monitors, webhooks, API keys and status pages come back when you subscribe
+again, up to the limits of the plan you choose. One-off maintenance windows have
+to be set up again, and a custom domain needs a click on **Reconnect**. Webhooks
+and SMS settings you changed in the meantime stay as you left them.
 
 Leaving Pro also affects the Pro-only features:
 
@@ -168,6 +189,7 @@ Leaving Pro also affects the Pro-only features:
 Cancelling drops you to Free rather than to a cheaper paid plan. On the
 **Plans** tab, click **Cancel subscription** on the Free card, or use **Cancel
 subscription** on the Billing overview. You keep paid features until the end of
-the billing period. The same pruning rules as a downgrade apply once you land
+the billing period. If your last payment failed, the plan ends right away
+instead. The same pruning rules as a downgrade apply once you land
 on Free. See [Manage your plan and payment](/billing/manage#cancel) for the
 full steps.

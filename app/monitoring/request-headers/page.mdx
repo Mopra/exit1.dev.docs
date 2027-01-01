@@ -17,12 +17,15 @@ Along with these default headers:
 | `User-Agent` | `Exit1-Website-Monitor/1.0` |
 | `Accept` | `*/*` |
 | `Accept-Encoding` | `identity` |
+| `Range` | `bytes=0-0`, only on GET checks without response validation |
+
+With **Force no-cache** on, `Cache-Control: no-cache` and `Pragma: no-cache` are sent too.
 
 ## Why Checks Might Be Blocked
 
 Firewalls and bot-protection services often filter requests based on the `User-Agent` header. Common reasons your checks may return unexpected status codes (like `403 Forbidden` or `503 Service Unavailable`):
 
-- **Cloudflare Bot Management** blocks non-browser user agents by default on some security levels
+- **Cloudflare Bot Management** can block user agents that are not browsers
 - **AWS WAF** rules may reject requests that don't match a known browser signature
 - **Rate limiting rules** may be stricter for bot-like user agents
 - **Server-side middleware** that checks for browser-like user agents
@@ -31,7 +34,7 @@ If your check is returning errors but the site works fine in a browser, the user
 
 ### Blocked checks are reported as down
 
-A `403` is normally accepted as up, because a login wall still proves the server is reachable. A firewall block page is different: it means our request never reached your origin server, so we could not have seen a real outage behind it. When exit1.dev recognises a Cloudflare block or challenge page, the check is marked **down** with an error like:
+Checks made through the API accept a `403` as up by default, because a login wall still proves the server is reachable. Checks made in the app count a `403` as down unless you add it to the expected status codes. A firewall block page is always down, whatever codes you expect: it means our request never reached your origin server, so we could not have seen a real outage behind it. When exit1.dev recognises a Cloudflare block or challenge page, the check is marked **down** with an error like:
 
 ```
 Blocked by Cloudflare firewall (HTTP 403): the monitor never reached your origin server.
@@ -41,7 +44,7 @@ The fix is to allow the monitor through, using one of the options below. Blocks 
 
 ## Changing the User Agent
 
-You can override the default user agent by adding a `User-Agent` header in the **Request Headers** field under **Advanced Configuration** (Step 3) when creating or editing a check.
+You can override the default user agent by adding a `User-Agent` header in the **Request headers** field when creating or editing a check. Open **Settings**, then **Headers, body & validation**.
 
 ### Format
 
@@ -55,13 +58,13 @@ Any custom `User-Agent` header you set will replace the default `Exit1-Website-M
 
 ### Example: Getting Through Cloudflare
 
-To bypass Cloudflare's bot detection, use a standard browser user agent string:
+If Cloudflare blocks the check because of its user agent, a standard browser user agent can help:
 
 ```
 User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36
 ```
 
-This mimics a Chrome browser on Windows and will pass most bot-detection filters.
+This mimics a Chrome browser on Windows and gets past filters that only look at the user agent.
 
 ### Other Common User Agent Strings
 
@@ -74,7 +77,7 @@ This mimics a Chrome browser on Windows and will pass most bot-detection filters
 
 ## Adding Other Custom Headers
 
-The Request Headers field supports any valid HTTP header, not just `User-Agent`. You can combine multiple headers:
+The **Request headers** field takes almost any HTTP header, not just `User-Agent`. `Content-Length`, `Transfer-Encoding` and `Connection` are ignored. The public API does not accept headers such as `Authorization` and `Cookie`: set those in the app. You can combine multiple headers:
 
 ```
 User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36

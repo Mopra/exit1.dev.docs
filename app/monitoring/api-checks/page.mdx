@@ -1,10 +1,10 @@
 # API Checks
 
-API checks extend website checks with full support for REST endpoint monitoring, including custom HTTP methods, headers, and request bodies.
+API checks extend website checks for REST endpoints, with custom HTTP methods, headers, and JSON request bodies.
 
 ## HTTP Methods
 
-API checks support all standard HTTP methods:
+API checks support these HTTP methods:
 
 | Method | Use Case |
 |---|---|
@@ -14,14 +14,12 @@ API checks support all standard HTTP methods:
 | PATCH | Verify partial update endpoints |
 | DELETE | Test deletion endpoints (use with caution) |
 | HEAD | Check endpoint availability without body |
-| OPTIONS | Verify CORS configuration |
 
 ## Custom Headers
 
 Add custom headers to your API check requests. Common use cases:
 
 - **Authorization** - `Authorization: Bearer <token>` for authenticated endpoints
-- **Content-Type** - `Content-Type: application/json` for JSON payloads
 - **Accept** - `Accept: application/json` to request specific response formats
 - **Custom headers** - Any application-specific headers your API requires
 
@@ -29,11 +27,11 @@ Add custom headers to your API check requests. Common use cases:
 
 ## Request Body
 
-For POST, PUT, and PATCH methods, you can specify a request body. The body is sent as-is, so ensure your `Content-Type` header matches the body format.
+For POST, PUT, and PATCH methods, you can specify a request body. It must be valid JSON. exit1.dev sends it with `Content-Type: application/json`, also if you set another Content-Type. Form data and XML bodies are not supported.
 
 ### JSON Example
 
-Set `Content-Type: application/json` and provide a JSON body:
+Provide a JSON body:
 
 ```json
 {

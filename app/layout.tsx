@@ -16,6 +16,9 @@ const albertSans = Albert_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://docs.exit1.dev"),
+  // "./" resolves to the path of each page, so every page names itself.
+  alternates: { canonical: "./" },
   title: {
     default: "exit1.dev Documentation",
     template: "%s | exit1.dev Docs",
@@ -26,7 +29,7 @@ export const metadata: Metadata = {
 
 const logo = (
   <span className="flex items-center gap-2">
-    {/* Static export with `images.unoptimized` — next/image would add a wrapper
+    {/* Static export with `images.unoptimized`: next/image would add a wrapper
         and no optimization. The app renders the same mark the same way. */}
     {/* eslint-disable-next-line @next/next/no-img-element */}
     <img src="/e_.svg" alt="" className="size-6 shrink-0" />
@@ -56,7 +59,7 @@ export default async function RootLayout({
         Lightness deviates from the app's flat 37%: Nextra spends primary on
         link and active-nav *text*, where 37% only reaches 3.9:1 on cream and
         is dimmer than it needs to be on #15151B. 33/46 clears 4.5:1 in both.
-        This is `--primary-text` in globals.css — change both together.
+        This is `--primary-text` in globals.css: change both together.
       */}
       <Head
         color={{
