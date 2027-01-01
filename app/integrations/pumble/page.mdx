@@ -39,7 +39,7 @@ Open the menu on the webhook's row and click **Test webhook**. A test message wi
 
 ## Events
 
-You can select Website Down, Website Up, SSL Error, SSL Warning, Domain Expiring, Domain Expired and Domain Renewed. The domain events come from [Domain Intelligence](/domain-intelligence), which is on Nano and Pro.
+You can select Website Down, Website Up, SSL Error, SSL Warning, Domain Expiring, Domain Expired and Domain Renewed. The domain events come from [Domain Intelligence](/domain-intelligence), which is on Nano and Pro. On the paid plans you can also select DNS Changed and DNS Missing, for DNS checks.
 
 ## What the Alert Contains
 
@@ -50,13 +50,13 @@ Pumble gets the same short text message as Slack:
 - The time of the event, in the check's alert timezone
 - Response time, status code, error and target IP, when they are known
 
-SSL alerts show the error and days until expiry. Domain alerts show the domain, the days until expiry or the new expiry date, and the check name.
+SSL alerts show the error and days until expiry. Domain alerts show the domain, the days until expiry or the new expiry date, and the check name. DNS alerts show each record with its old and new values.
 
 ### Down Notification Example
 
 > 🚨 **Production Website** is DOWN
 > URL: https://example.com
-> Time: Jan 15, 2025 2:30 PM UTC
+> Time: Jan 15, 2025, 14:30:00 UTC
 > Response Time: 245ms
 > Status Code: HTTP 503
 > Error: Service Unavailable
@@ -78,6 +78,6 @@ On the **Webhooks** page, open the row menu and click **Delete**. Click **Disabl
 ## Troubleshooting
 
 - **HTTP 404**: Pumble does not know the URL, most likely because someone made a new one for the webhook. Copy the current URL from Pumble and paste it into **Endpoint URL**
-- **HTTP 400**: the channel is archived, or the webhook is disabled or deleted in Pumble
+- **HTTP 400**: the channel is archived, or the webhook is disabled or deleted in Pumble. exit1.dev does not retry the alert
 - **HTTP 403**: the webhook may not post in that channel
-- **Alerts stopped after an error**: when Pumble answers 401, 403, 404 or 410 to an alert, exit1.dev stops sending and emails you. Fix it, then open **Edit** and click **Update Webhook** to start again
+- **Alerts stopped after an error**: when Pumble answers 401, 403, 404 or 410 to an alert, exit1.dev stops sending and emails you. Fix it, then open **Edit** and click **Update Webhook** to start again, or switch the webhook off and on. A test does not restart it

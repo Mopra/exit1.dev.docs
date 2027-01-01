@@ -28,7 +28,7 @@ Docs: https://docs.exit1.dev/integrations/agent-signup
 ```bash
 curl -X POST https://app.exit1.dev/oauth/agent-signup \
   -H "Content-Type: application/json" \
-  -d '{"email": "user@example.com", "agent_name": "Claude Code"}'
+  -d '{"email": "user@your-domain.com", "agent_name": "Claude Code"}'
 ```
 
 | Field | Required | Description |
@@ -54,7 +54,7 @@ Agents that read OAuth metadata can discover the endpoint. The authorization ser
   "refresh_token": "ek_rt_…",
   "scope": "checks:read checks:write alerts:read alerts:write",
   "account": {
-    "email": "user@example.com",
+    "email": "user@your-domain.com",
     "status": "unclaimed",
     "claim_email_sent": true
   },
@@ -70,7 +70,7 @@ Store both tokens. The access token lasts 30 days (`expires_in` is in seconds). 
 
 ### REST API
 
-Send the access token as a Bearer token. It works on every [public API](/api-reference) endpoint an API key works on, at the `api_base` from the response.
+Send the access token as a Bearer token. It works on every [public API](/api-reference) endpoint an API key works on, except deleting checks: the token never has the `checks:delete` scope. Use the `api_base` from the response.
 
 ```bash
 curl -H "Authorization: Bearer ek_at_your_token" \
@@ -81,7 +81,7 @@ POST requests need an `Idempotency-Key` header, the same as with an API key. See
 
 ### Hosted MCP server
 
-Point any MCP client at `https://app.exit1.dev/mcp/v1` with the same Bearer header. In Claude Code:
+Point any MCP client at `https://app.exit1.dev/mcp/v1` with the same Bearer header. In Claude Code, from your project folder:
 
 ```bash
 claude mcp add --transport http exit1 https://app.exit1.dev/mcp/v1 --header "Authorization: Bearer ek_at_your_token"
@@ -105,7 +105,7 @@ Refresh tokens rotate on use. Save the new refresh token from each response and 
 
 The [`exit1-mcp`](https://www.npmjs.com/package/exit1-mcp) package does all of this for you.
 
-Add it to Claude Code with no API key:
+Add it to Claude Code with no API key, from your project folder:
 
 ```bash
 claude mcp add exit1 -- npx -y exit1-mcp
@@ -127,12 +127,12 @@ Every error is JSON with `error` and `error_description`.
 
 | Status | `error` | Meaning | What to do |
 |---|---|---|---|
-| 400 | `invalid_request` | The email is missing or invalid. | Check the address with the user. |
+| 400 | `invalid_request` | The email is missing, invalid, or on a domain that can't receive mail, such as example.com. | Check the address with the user. |
 | 409 | `account_exists` | That email can't be used for agent signup. It already has an exit1 account, or it can't receive mail from exit1. The reply is the same for both. | Connect with OAuth instead (below), or ask the user for an API key. |
-| 429 | `temporarily_unavailable` | Signup limits are reached for this address or for the day. | Retry later, or tomorrow for a daily limit. |
-| 503 | | Signup is temporarily unavailable. | Retry later. |
+| 429 | `temporarily_unavailable` | A signup limit is reached: for this address, its email domain, your network, or everyone. Limits are per hour or per day. | Wait the number of seconds in `retry_after` (also in the `Retry-After` header), or have the user sign up at [app.exit1.dev/sign-up](https://app.exit1.dev/sign-up). |
+| 503 | `temporarily_unavailable` | Signup is temporarily unavailable. | Retry later. |
 
-For an existing account, connect the hosted MCP server with OAuth. The user signs in through their browser:
+For an existing account, connect the hosted MCP server with OAuth. Run this in the project folder. The user signs in through their browser:
 
 ```bash
 claude mcp add --transport http exit1 https://app.exit1.dev/mcp/v1 && claude mcp login exit1

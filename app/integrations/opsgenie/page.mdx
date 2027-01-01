@@ -61,8 +61,10 @@ Open the menu on the integration's row and click **Test integration**. Opsgenie 
 | Domain Expiring | New alert | P3 |
 | Domain Expired | New alert | P1 |
 | Domain Renewed | Alert closed | |
+| DNS Changed | New alert | P3 |
+| DNS Missing | New alert | P2 |
 
-The domain events come from [Domain Intelligence](/domain-intelligence), which is on Nano and Pro.
+The domain events come from [Domain Intelligence](/domain-intelligence), which is on Nano and Pro. The DNS events are for DNS checks, which are on the paid plans.
 
 The priority follows the event. The P1 to P5 severity you set on a check does not change it.
 
@@ -75,14 +77,16 @@ Alerts are tagged, so you can use the tags in your routing rules:
 - Down: `exit1`, `uptime`, `down`
 - SSL: `exit1`, `ssl`
 - Domain: `exit1`, `domain`
+- DNS: `exit1`, `dns`
 
 ## What Happens on Recovery
 
 When the check is up again, exit1.dev closes the alert with the note "Auto-resolved by Exit1". It finds the alert by its alias, which is made from the check, so each check has its own alert. A renewed domain closes its domain alert in the same way.
 
-Two cases need you to close the alert in Opsgenie:
+Three cases need you to close the alert in Opsgenie:
 
 - **SSL alerts.** There is no event for a repaired certificate, so SSL Error and SSL Warning alerts stay open.
+- **DNS alerts.** They tell you about a change, and no event follows that closes them.
 - **A check that goes up and down quickly.** exit1.dev sends at most one Website Down and one Website Up per check in five minutes. If a second recovery falls inside those five minutes, it is not sent, and the alert stays open until you close it or a later recovery is sent.
 
 ## Managing the Integration
@@ -98,4 +102,4 @@ Open the row menu and click **Delete**. Click **Disable** instead to pause it.
 - **HTTP 401 or 403**: the `Authorization` header is missing or wrong. The value must be `GenieKey`, a space and your API key. Also check that the integration is turned on in Opsgenie, and that the address matches your region
 - **"Webhook URL already exists in your list"**: you can connect each Opsgenie address once. To send to several teams, use routing rules in Opsgenie
 - **Alerts do not close**: edit the integration and check that **Website Up** is selected
-- **Alerts stopped after an error**: when Opsgenie answers 401, 403, 404 or 410 to an alert, exit1.dev stops sending and emails you. Fix the key, then open **Edit** and click **Update Integration** to start again
+- **Alerts stopped after an error**: when Opsgenie answers 401, 403, 404 or 410 to an alert, exit1.dev stops sending and emails you. Fix the key, then open **Edit** and click **Update Integration** to start again, or switch the integration off and on. A test does not restart it

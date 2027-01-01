@@ -15,8 +15,8 @@ exit1.dev provides multi-channel alerting to keep you informed when your checks 
 Every Slack, Discord or Teams channel you connect counts as a webhook. Free has one webhook in total, so you can connect one of them, or an endpoint of your own.
 
 The hourly email cap is never smaller than the plan's monitor cap, so a
-provider outage that takes down every monitor at once still sends in full
-rather than being silently truncated.
+provider outage that takes down every monitor at once fits inside it. The monthly
+limit still applies.
 
 ## How Alerting Works
 
@@ -28,14 +28,14 @@ rather than being silently truncated.
 
 ## Flap Suppression
 
-To prevent alert fatigue from flapping services (rapidly alternating between up and down), use each check's **Confirm down after** setting, under **Settings > Alert behavior** in the check form. A check is only marked down, and alerts only go out, after that many failures in a row. Raise it for unstable endpoints. It applies to every channel at once.
+To prevent alert fatigue from flapping services (rapidly alternating between up and down), use each check's **Confirm down after** setting, under **Settings > Alert behavior** in the check form. A check is only marked down, and alerts only go out, after that many failures in a row, or when the check is still failing more than 5 minutes after the first failure, whichever comes first. Raise it for unstable endpoints. Values above about 10 make no difference. It applies to every channel at once.
 
 ## Alert Configuration
 
 Alerts can be configured at two levels:
 
 - **Account level**: each channel's page (**Emails**, **SMS & WhatsApp**, **Webhooks**) sets which checks and events alert by default
-- **Per-check level**: the check list on the same page turns a channel on or off for one check, or picks its own alert types
+- **Per-check level**: the check list on the same page turns a channel on or off for one check, or picks its own alert types. For webhooks, choose the checks inside each webhook.
 
 ## Check Severity (P1 to P5)
 

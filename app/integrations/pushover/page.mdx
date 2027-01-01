@@ -50,7 +50,7 @@ A test notification should appear on your devices within a few seconds.
 | **User or Group Key** | Yes | 30 chars, letters/digits. From your Pushover dashboard. |
 | **Default priority** | No | `Lowest`, `Low`, `Normal` (default), `High`, or `Emergency`. See *Priority handling* below. |
 | **Retry Interval** | If priority = Emergency | Seconds between retries while waiting for acknowledgement. Minimum 30s. Default 60s. |
-| **Retry Expiration** | If priority = Emergency | Seconds before Pushover stops retrying. Maximum 10,800s (3 hours). Default 3,600s. |
+| **Retry Expiration** | If priority = Emergency | Seconds before Pushover stops retrying. It also stops after 50 repeats. Maximum 10,800s (3 hours). Default 3,600s. |
 | **Time to live** | No | Seconds before Pushover auto-deletes the notification. Incompatible with Emergency. Leave blank to keep messages indefinitely. |
 | **Sound** | No | Any [built-in Pushover sound](https://pushover.net/api#sounds), or leave blank to use your device default. |
 | **Device** | No | Comma-separated device names. Leave blank to send to all your devices. |
@@ -61,13 +61,13 @@ exit1.dev never sends every event at the priority you picked. It sorts events in
 
 | Event class | Events | Ceiling |
 |---|---|---|
-| **Critical** | `website_down`, `website_error`, `ssl_error`, `domain_expired`, `dns_record_missing`, `dns_resolution_failed` | May reach **Emergency (2)** |
+| **Critical** | `website_down`, `ssl_error`, `domain_expired`, `dns_record_missing` | May reach **Emergency (2)** |
 | **Warning** | `ssl_warning`, `domain_expiring`, `dns_record_changed` | Capped at **High (1)** on the integration default; **Normal (0)** with an explicit severity |
 | **Recovery** | `website_up`, `domain_renewed` | Capped at **Normal (0)** |
 
 Three consequences worth internalising:
 
-- Only a real outage can ever page you at **Emergency** (the priority that repeats until you acknowledge).
+- Only a critical event (an outage, a bad certificate, an expired domain or a missing DNS record) can page you at **Emergency** (the priority that repeats until you acknowledge).
 - With an explicit check severity, only a critical event can bypass **quiet hours**: "your certificate expires in 30 days" waits for morning, and the loud moment comes when it actually expires (`ssl_error` at the check's full severity). On the integration default, a warning may still ride at High if your default is High or Emergency.
 - A recovery never wakes you, at any setting. Good news is not urgent.
 
@@ -83,7 +83,7 @@ Your chosen *Default priority* is the starting point, then the ceilings above ap
 | High (1) | High (1) | High (1) | Normal (0) |
 | **Emergency (2)** | **Emergency (2)** | High (1) | Normal (0) |
 
-Critical events are additionally *floored* at **High**, so quiet hours can't swallow an outage even on an integration you set to Low. Picking Emergency pages you for real outages only.
+Critical events are additionally *floored* at **High**, so quiet hours can't swallow an outage even on an integration you set to Low. Picking Emergency pages you for critical events only.
 
 ### Per-check severity (P1 to P5)
 
@@ -107,9 +107,9 @@ This lets one Pushover integration page you at Emergency for a P1 outage while a
 
 ### Emergency priority
 
-Pushover emergency notifications repeat at the **Retry Interval** until you tap acknowledge in the Pushover app, then stop after **Retry Expiration** seconds whether you acknowledge or not. Both parameters are required by Pushover for priority=2 and exit1.dev sends safe defaults (60s / 3600s) if you leave the fields blank.
+Pushover emergency notifications repeat at the **Retry Interval** until you acknowledge them in the Pushover app, until **Retry Expiration** is reached, or after 50 repeats, whichever comes first. Pushover needs both values, and exit1.dev sends 60 and 3,600 seconds if you leave the fields blank. With those defaults the alarm stops after about 50 minutes. For a longer alarm, set a longer interval.
 
-Emergency cannot be combined with **Time to live**. Pushover rejects the request. The form hides the TTL field when Emergency is selected.
+Emergency cannot be combined with **Time to live**. Pushover ignores it. The form hides the TTL field when Emergency is selected.
 
 ### Time to live (non-Emergency)
 
@@ -122,34 +122,34 @@ A typical down notification looks like this on your device:
 > **🚨 Production API is DOWN**
 > URL: https://api.example.com
 > Response Time: 8421ms
-> Status Code: 500 Internal Server Error
+> Status Code: HTTP 500
 > Error: Upstream timed out
 > Previous Status: UP
 
 The title is prefixed with an emoji for the event type (🚨 down, ✅ up, 🔒 SSL error, ⚠️ SSL warning), and the body includes the previous status.
 
-Each notification carries a **Go to Incident** link that opens the check's incident page in the exit1.dev app. (This replaces the old "open the monitored URL" behaviour, which couldn't open non-HTTP checks like `ping://`, `tcp://`, or `udp://`.) The monitored URL is still shown in the body and remains tappable for HTTP checks.
+Uptime and SSL notifications carry a **Go to Incident** link that opens the check's logs in exit1.dev. The monitored URL is also shown in the body and is tappable for HTTP checks.
 
 Pushover caps the message body at 1024 characters and the title at 250 characters; exit1.dev truncates with an ellipsis when needed.
 
 ## Managing the integration
 
 ### Updating credentials
-Open the webhook in exit1.dev and re-enter the token, user key, priority, sound, or device. Saving rebuilds the stored endpoint URL.
+On the **Integrations** page, open the row menu and click **Edit**. Change the token, user key, priority, sound or device, and click **Update Integration**.
 
 ### Disconnecting
-Delete the webhook from exit1.dev. To revoke access on Pushover's side, delete the application from [pushover.net/apps](https://pushover.net/apps).
+On the **Integrations** page, open the row menu and click **Delete**. To revoke access on Pushover's side, delete the application from [pushover.net/apps](https://pushover.net/apps).
 
 ## Troubleshooting
 
-- **Test webhook returns HTTP 400**: double-check both the API token and user key are exactly 30 characters. Pushover responds with `{"status":0,"errors":[...]}` describing which field failed.
-- **Test webhook returns HTTP 429**: you've hit the Pushover monthly message quota (10,000/month on the free tier). Reset is at 00:00 UTC-6 (Central Time) on the 1st of the month.
-- **Notifications stop arriving silently**: make sure the Pushover app on your device is signed in and notifications are allowed at the OS level. Pushover also has a 7-day device timeout on the free tier.
+- **Test integration returns HTTP 400**: double-check both the API token and user key are exactly 30 characters. Pushover responds with `{"status":0,"errors":[...]}` describing which field failed.
+- **Test integration returns HTTP 429**: you've hit the Pushover monthly message quota (10,000 a month per Pushover account). It resets at 00:00 Central Time on the 1st of the month.
+- **Notifications stop arriving silently**: make sure the Pushover app on your device is signed in and notifications are allowed at the OS level. Without a license, a device stops receiving messages when Pushover's 30-day trial ends.
 - **Wrong sound or device**: sound names are case-sensitive (`pushover`, not `Pushover`). Device names must match exactly as shown in your Pushover dashboard.
-- **Critical alerts arrive at Normal priority**: the High floor only applies to checks using the integration default. If the check has an explicit severity of **P3**, Normal is its hard ceiling for every event including outages. Turn **Use default priority** back on for that check, or raise it to P1/P2. Otherwise, confirm the webhook is subscribed to a critical event type (e.g. `website_down`) rather than a warning.
+- **Critical alerts arrive at Normal priority**: the High floor only applies to checks using the integration default. If the check has an explicit severity of **P3**, Normal is its hard ceiling for every event including outages. Turn **Use default priority** back on for that check, or raise it to P1/P2. Otherwise, confirm the integration is subscribed to a critical event type (e.g. `website_down`) rather than a warning.
 - **Recoveries arrive at Normal, not High**: this is intended. A `website_up` notification is capped at Normal at every severity and every default priority, so the all-clear can't bypass quiet hours. Outages are unaffected.
 - **Warnings arrive at Normal on a P1/P2 check**: this is intended. With an explicit severity, warnings like `ssl_warning` never bypass quiet hours; the event that pages you is the outage or the actual expiry, at the check's full severity. If you want warnings at High, use the integration's default priority (set to High) instead of a per-check severity.
 
 ## Pricing notes
 
-Pushover is a one-time purchase per platform (~$5 USD for iOS, Android, or desktop) after a 30-day free trial. exit1.dev does not bundle Pushover delivery. You pay Pushover directly. exit1.dev sends one Pushover message per event per configured webhook; the [free tier](https://pushover.net/pricing) of 10,000 messages/month per application is more than enough for typical uptime monitoring.
+Pushover is a one-time purchase per platform (~$5 USD for iOS, Android, or desktop) after a 30-day free trial. exit1.dev does not bundle Pushover delivery. You pay Pushover directly. exit1.dev sends one Pushover message per event for each Pushover integration. Pushover [allows](https://pushover.net/api#limits) 10,000 messages a month per account, and a message to a group counts once for each user in it. That is more than enough for typical uptime monitoring.

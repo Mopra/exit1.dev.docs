@@ -21,11 +21,13 @@ Delete it to make room for another.
 
 ### Custom Headers
 
-Add custom headers to authenticate requests to your endpoint:
+Add custom headers to authenticate requests to your endpoint. Open **Advanced** and enter them in **Custom headers** as JSON:
 
-```
-Authorization: Bearer your-webhook-secret
-X-Webhook-Source: exit1-dev
+```json
+{
+  "Authorization": "Bearer your-webhook-secret",
+  "X-Webhook-Source": "exit1-dev"
+}
 ```
 
 `Host`, `Content-Length`, `Transfer-Encoding` and `Connection` are set by exit1.dev. If you add them as custom headers, they are not sent.
@@ -41,14 +43,16 @@ universal:
 
 | Destination | Body |
 |---|---|
-| Webhook | exit1.dev JSON payload |
+| Generic Webhook | exit1.dev JSON payload |
 | Slack, Pumble | `{ "text": "..." }` |
 | Discord | `{ "content": "..." }` |
 | Microsoft Teams | Adaptive Card attachment |
 | PagerDuty | Events API v2 envelope, posted to PagerDuty (needs `routing_key` in the URL) |
 | Opsgenie | Opsgenie alert payload |
+| Pushover | Form-encoded message, posted to the Pushover API |
+| Telegram | Text message from the exit1 bot |
 
-Only the plain **Webhook** type receives the exit1.dev JSON documented below. Pick it
+Only **Generic Webhook** receives the exit1.dev JSON documented below. Pick it
 if you are writing your own handler.
 
 ## Event Payload
@@ -90,38 +94,31 @@ See the full [Alert Events](/alerting/alert-events) reference for all event type
 
 ## Retry Behavior
 
-Failed deliveries are retried with jittered exponential backoff starting at 5 seconds,
-doubling each attempt and capping at 5 minutes:
+A failed delivery is tried again within about a minute. After that the wait between tries
+grows, and exit1.dev keeps trying for about 24 hours before it gives the alert up.
 
-| Attempt | Delay after previous failure |
-|---|---|
-| 1 | ~5 seconds |
-| 2 | ~10 seconds |
-| 3 | ~20 seconds |
-| 4 | ~40 seconds |
-| 5 | ~80 seconds |
-| 6 | ~160 seconds |
-| 7 | 5 minutes (cap) |
-| 8 | 5 minutes (cap) |
+While a webhook is waiting to retry, new alerts for it join the queue. They are sent oldest
+first once the endpoint answers again, and a recovery never arrives before its down alert.
+Each alert keeps the time it happened, not the time it was sent. An outage that both began
+and ended while your endpoint was away is left out if it ended more than about an hour
+ago, or if the same check has gone down again since.
 
-After 8 failed attempts the delivery is abandoned; queued retries are also discarded
-after 48 hours. Endpoints that return HTTP 429 back off on a longer ceiling.
-
-A delivery is considered failed if:
+A delivery counts as failed when:
 
 - The endpoint returns a non-2xx status code
-- The connection times out (10 second timeout)
+- The request exceeds the 10-second timeout
 - The endpoint is unreachable
 
-A URL that is invalid or permanently gone is marked a permanent failure and is not
-retried.
+HTTP 400, 401, 403, 404, 405 and 410 are not retried. To get a retry, answer 429 or a 5xx.
+
+This applies to every event: status, SSL, domain and DNS.
 
 ## Testing
 
 Test your webhook configuration:
 
 1. Set up your webhook endpoint
-2. Click **Send Test** in the webhook settings
+2. Open the menu on the webhook's row and click **Test webhook**
 3. Verify your endpoint receives the test payload
 
 The test fires a sample `website_down` payload with placeholder values, in the same
@@ -130,8 +127,16 @@ shape as a real uptime alert.
 ## Health Monitoring
 
 exit1.dev records the outcome of each webhook's last delivery as `success`, `failed`,
-or `permanent_failure`. Webhooks in a failing state are flagged in the dashboard; once
-a delivery succeeds, the failure count resets automatically.
+or `permanent_failure`, and shows it as a badge on the webhook's row.
+
+If your endpoint answers 401, 403, 404 or 410, exit1.dev stops sending to that webhook and
+emails you once. The same happens when it has not accepted a single alert for more than a
+day and several alerts have used up their retries. Alerts that were still waiting are
+removed.
+
+The webhook does not start again by itself, and a successful test does not restart it. Fix
+the endpoint, then open **Edit** and click **Update Webhook**, or switch the webhook off
+and on.
 
 ## Best Practices
 

@@ -17,11 +17,11 @@ If your number is in a country that SMS does not cover (for example Belgium, Jap
 
 ## Quotas
 
-WhatsApp alerts count against the same budget as SMS alerts. A WhatsApp message and a text each use one from the same monthly total.
+WhatsApp alerts count against the same budget as SMS alerts. One alert uses one from the shared total, no matter how many numbers it goes to, and also when it goes out by both SMS and WhatsApp. The monthly limit covers a fixed 30 day period, not a calendar month.
 
 | Plan | Hourly Limit | Monthly Limit |
 |---|---|---|
-| Pro | 25 messages/hour | 50 messages/month (SMS and WhatsApp combined) |
+| Pro | 25 alerts/hour | 50 alerts/month (SMS and WhatsApp combined) |
 
 ## Setup
 
@@ -66,7 +66,7 @@ A number can be in both lists. Add it under SMS and under **WhatsApp Numbers** i
 WhatsApp alerts use the same settings as SMS alerts:
 
 - The same alert types: down, up, SSL error and SSL warning
-- The same per-check and per-folder settings
+- The same per-check settings
 - The same limits
 
 Domain expiry alerts are not sent by WhatsApp yet. They go by SMS and email.
@@ -81,6 +81,8 @@ Messages come from the business account **Exit1.dev**, number **+1 844 623 5510*
 | Up | The check name, the status and the URL. |
 | SSL | The check name, the problem (for example "expires in 7 days") and the URL. |
 
+Up alerts are off by default. Turn on **Up** if you want the message that follows a down alert.
+
 Each message ends with the footer "Manage alerts at app.exit1.dev".
 
 ## Stopping WhatsApp Alerts
@@ -93,5 +95,5 @@ Replying STOP in WhatsApp does not unsubscribe you.
 
 - **No test message arrives:** check that WhatsApp is installed and active on that number.
 - **The number is rejected or nothing arrives:** check the format. It needs the plus sign and country code, no spaces, and no 0 after the country code.
-- **Alerts stopped during the month:** you may have used the monthly budget, which SMS and WhatsApp share.
+- **Alerts stopped for a while:** you may have used the monthly budget, which SMS and WhatsApp share.
 - **No domain expiry alerts in WhatsApp:** these are not sent by WhatsApp yet. They go by SMS and email.

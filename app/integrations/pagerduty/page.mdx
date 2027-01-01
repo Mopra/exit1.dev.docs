@@ -52,8 +52,10 @@ Open the menu on the integration's row and click **Test integration**. PagerDuty
 | Domain Expiring | Trigger | `warning` |
 | Domain Expired | Trigger | `critical` |
 | Domain Renewed | Resolve | |
+| DNS Changed | Trigger | `warning` |
+| DNS Missing | Trigger | `error` |
 
-The domain events come from [Domain Intelligence](/domain-intelligence), which is on Nano and Pro.
+The domain events come from [Domain Intelligence](/domain-intelligence), which is on Nano and Pro. The DNS events are for DNS checks, which are on the paid plans.
 
 The severity follows the event. The P1 to P5 severity you set on a check does not change it.
 
@@ -64,15 +66,16 @@ A down alert has the summary `Production Website is DOWN`, the monitored URL as 
 - `url`, `previous_status` and `check_type`
 - `response_time_ms`, `status_code`, `error` and `target_ip`, when they are known
 
-SSL alerts carry the error, days until expiry, issuer, subject and expiry date. Domain alerts carry the domain, the check name, the days or dates, and the registrar.
+SSL alerts carry the error, days until expiry, issuer, subject and expiry date. Domain alerts carry the domain, the check name, the days or dates, and the registrar. DNS alerts carry each record with its old and new values.
 
 ## What Happens on Recovery
 
 When the check is up again, exit1.dev sends a resolve with the same `dedup_key` as the down alert, and PagerDuty resolves the incident. The key is made from the check, so each check has its own incident. A renewed domain resolves its domain incident in the same way.
 
-Two cases need you to resolve the incident in PagerDuty:
+Three cases need you to resolve the incident in PagerDuty:
 
 - **SSL alerts.** There is no event for a repaired certificate, so SSL Error and SSL Warning incidents stay open.
+- **DNS alerts.** They tell you about a change, and no event follows that closes them.
 - **A check that goes up and down quickly.** exit1.dev sends at most one Website Down and one Website Up per check in five minutes. If a second recovery falls inside those five minutes, it is not sent, and the incident stays open until you resolve it or a later recovery is sent.
 
 ## EU Accounts

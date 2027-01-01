@@ -11,7 +11,7 @@ If you turned on email alerts during the sign-up flow (**Where should we reach y
 3. Leave the check filter on **All checks** so every check, including ones you add later, sends email. Pick **Selected only** if you want to turn checks on one by one in the list below.
 4. Press **Test Email** to confirm the address works. You can send 5 test emails an hour.
 
-Until at least one alert channel is on, the Checks page shows a red banner that says no one will be told when a check goes down.
+While any running check has no channel for down alerts, the Checks page shows a red banner about it.
 
 ### Recipients
 
@@ -29,7 +29,7 @@ The list holds up to 10 addresses. To reach more people, add a distribution list
 
 ### Per-Check Recipients
 
-Add extra recipients to individual checks, up to 10 per check. They get that check's alerts in addition to the main recipient list. This is useful for:
+On Pro, you can add extra recipients to individual checks, up to 10 per check. They get that check's alerts in addition to the main recipient list. This is useful for:
 
 - Routing alerts to the team responsible for a specific service
 - Sending critical check alerts to on-call addresses
@@ -43,32 +43,34 @@ Add extra recipients to individual checks, up to 10 per check. They get that che
 | Nano | 250 emails/hour | 2,500 emails/month |
 | Pro | 1,000 emails/hour | 10,000 emails/month |
 
+One alert counts as one email, however many addresses it goes to.
+
 The hourly cap always matches your plan's monitor cap. That is deliberate: if
 one provider outage takes down every monitor you have, the alerts for it must
-all get through. An hourly cap below the monitor cap would silently drop them
-during the exact incident you need to hear about.
+all get through. An hourly cap below the monitor cap would hold some of them
+back during the exact incident you need to hear about.
 
 When you reach a quota limit:
 
-- No more email alerts are sent until the limit resets
+- Email alerts wait until the limit resets. A down alert is sent then if the check is still down
 - Other alert channels (webhooks, Slack, Discord) continue to work
-- A **Limit reached** warning shows on the Emails page
-- Hourly limits reset every hour; monthly limits reset on the 1st
+- A **Limit reached** warning shows on the Emails page when the monthly limit is used up
+- Hourly limits reset every hour; monthly limits reset every 30 days. The Emails page shows the next reset date
 
 ## Email Content
 
 Alert emails include:
 
 - **Check name** and URL
-- **Status change** (e.g., "DOWN" or "RECOVERED")
+- **Status change** (e.g., "DOWN" or "UP")
 - **Timestamp** of the event
 - **Response time** and status code (if applicable)
 - **Error details** for failed checks
-- **Direct link** to the check in the dashboard
+- **Direct link** to the check's logs
 
 ## Best Practices
 
 - Add a team distribution list rather than individual emails
-- Use per-check recipients to route alerts to responsible teams
+- On Pro, use per-check recipients to route alerts to responsible teams
 - Check your monthly usage on the Emails page
 - Combine email alerts with webhooks for critical services

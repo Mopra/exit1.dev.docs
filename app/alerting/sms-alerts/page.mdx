@@ -25,7 +25,9 @@ If you already saved an SMS number in a country exit1 does not text, the **SMS &
 |---|---|---|
 | Pro | 25 SMS/hour | 50 SMS/month |
 
-WhatsApp alerts count against the same monthly budget as texts.
+WhatsApp alerts count against the same budget. One alert uses one, no matter how many numbers it goes to, and also when it goes out by both SMS and WhatsApp.
+
+The monthly limit covers a fixed 30 day period, not a calendar month.
 
 ## Setup
 
@@ -58,11 +60,11 @@ SMS alerts are sent through **Twilio**. When a check status change triggers an a
 2. The message is sent through Twilio's API
 3. Every saved number gets a copy. If one number fails, the others are still tried.
 
-The **SMS Usage** card on the SMS page shows how many texts you have used this month. On the [Logs](/analytics/logs) page, a bell next to a status change shows that an alert went out for it. There is no per-text delivery report.
+The **SMS Usage** card on the SMS page shows how many SMS and WhatsApp alerts you have used in the current 30 day period. On the [Logs](/analytics/logs) page, a bell next to a status change shows that an alert went out for it. There is no per-text delivery report.
 
 ## SMS Content
 
-Each alert is one short line: what happened, the check name, the status and the URL.
+Each alert is one short line: what happened, the check name, the status and the URL. After it comes "Reply STOP to opt out."
 
 A check goes down:
 
@@ -82,6 +84,12 @@ An SSL certificate is about to expire:
 Exit1 SSL warning: Production Website https://example.com Expires in 7d
 ```
 
+A domain is about to expire ([Domain Intelligence](/domain-intelligence)):
+
+```
+Domain example.com expires in 7 days. Renew soon.
+```
+
 When there is no HTTP status, the brackets say `Timeout` or `Connection Error`. For ping and WebSocket checks they hold the reason the check failed.
 
 ## Limitations
@@ -96,4 +104,4 @@ When there is no HTTP status, the brackets say `Timeout` or `Connection Error`. 
 - Only enable SMS for critical, production checks
 - Verify phone numbers are in E.164 format
 - Use SMS alongside email and webhooks for redundancy
-- Keep an eye on the **SMS Usage** card so you do not run out of texts mid-month
+- Keep an eye on the **SMS Usage** card so you do not run out of texts before the limit resets

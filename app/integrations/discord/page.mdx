@@ -42,8 +42,8 @@ Discord notifications are a short text message:
 
 > 🚨 **Production Website** is DOWN
 > URL: https://example.com
-> Time: Jan 15, 2025 2:30 PM UTC
-> **Status Code: 503**
+> Time: Jan 15, 2025, 14:30:00 UTC
+> **Status Code: HTTP 503**
 > **Error: Service Unavailable**
 
 ## Managing the Integration
@@ -57,5 +57,6 @@ On the **Webhooks** page, open the webhook's row menu and click **Delete**. Opti
 ## Troubleshooting
 
 - **Notifications not appearing** - Verify the webhook URL is correct and the webhook hasn't been deleted in Discord
-- **Rate limiting** - Discord has rate limits on webhooks; exit1.dev handles this automatically with retries
+- **Rate limiting** - Discord has rate limits on webhooks; exit1.dev waits and sends the message again
 - **Permission errors** - Ensure the webhook has permission to post in the target channel
+- **Alerts stopped after an error** - when Discord answers 401, 403, 404 or 410 to an alert, or has not accepted an alert for more than a day, exit1.dev stops sending and emails you. A test does not restart it. Fix the cause, then open **Edit** and click **Update Webhook**, or switch the webhook off and on

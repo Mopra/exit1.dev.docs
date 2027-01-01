@@ -42,17 +42,17 @@ Slack notifications are a short text message:
 
 > 🚨 **Production Website** is DOWN
 > URL: https://example.com
-> Time: Jan 15, 2025 2:30 PM UTC
-> Status Code: 503
+> Time: Jan 15, 2025, 14:30:00 UTC
+> Status Code: HTTP 503
 > Error: Service Unavailable
 
 ### Recovery Notification Example
 
 > ✅ **Production Website** is UP
 > URL: https://example.com
-> Time: Jan 15, 2025 2:35 PM UTC
+> Time: Jan 15, 2025, 14:35:00 UTC
 > Response Time: 245ms
-> Status Code: 200
+> Status Code: HTTP 200
 
 ## Managing the Integration
 
@@ -67,3 +67,4 @@ On the **Webhooks** page, open the webhook's row menu and click **Delete** to st
 - **Notifications not appearing** - Verify the webhook URL is correct and the Slack app still has access to the channel
 - **Invalid webhook URL** - Ensure the URL starts with `https://hooks.slack.com/`
 - **Delayed notifications** - Check the exit1.dev status page for any service issues
+- **Alerts stopped after an error** - when Slack answers 401, 403, 404 or 410 to an alert, or has not accepted an alert for more than a day, exit1.dev stops sending and emails you. A test does not restart it. Fix the cause, then open **Edit** and click **Update Webhook**, or switch the webhook off and on

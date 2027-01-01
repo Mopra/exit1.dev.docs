@@ -6,14 +6,19 @@ Available on every plan, including Free. Each Teams channel uses one webhook fro
 
 ## Setup
 
-### Step 1: Create a Teams Incoming Webhook
+### Step 1: Create a Webhook with the Workflows App
 
-1. Open the Teams channel where you want to receive alerts
-2. Click the **...** (more options) menu next to the channel name
-3. Select **Connectors** (or **Workflows** depending on your Teams version)
-4. Find **Incoming Webhook** and click **Configure**
-5. Name the webhook (e.g., "exit1.dev Alerts") and optionally upload an icon
-6. Click **Create** and copy the generated webhook URL
+1. In Teams, click **More options (...)** next to the channel where you want to receive alerts
+2. Select **Workflows**
+3. Search for and select the template **Send webhook alerts to a channel**
+4. Choose the team and channel, and click **Save**
+5. Copy the webhook URL
+
+Microsoft describes the same steps in [Create an Incoming Webhook](https://learn.microsoft.com/en-us/microsoftteams/platform/webhooks-and-connectors/how-to/add-incoming-webhook).
+
+A workflow belongs to the person who made it, not to the team. Add a co-owner, so the alerts do not depend on one person's account.
+
+**Did you set this up before May 2026?** Microsoft retired the old Incoming Webhook connectors that month, so URLs with `webhook.office.com` no longer work. Workflow URLs with `logic.azure.com` stopped on 30 November 2025. Create a new workflow, or copy the new URL from the one you have, and paste it into exit1.dev.
 
 ### Step 2: Add the Webhook to exit1.dev
 
@@ -31,30 +36,34 @@ Open the menu on the webhook's row and click **Test webhook**. A test message wi
 
 ## Notification Format
 
-Teams notifications are sent as **Adaptive Cards** (v1.2), providing a structured and readable layout:
+Teams notifications are sent as **Adaptive Cards** (v1.4), providing a structured and readable layout:
 
 - **Status indicator** with emoji (red alert for down, green check for recovery, lock for SSL errors, warning for SSL warnings)
 - **Check name** and current status as the card title
-- **Fact set** with key-value pairs: URL, Time, Response Time, Status Code
+- **Fact set** with key-value pairs: URL, Time, Response Time and Status Code, plus Error and Target IP when they are known
 - **Formatted timestamp** in your configured timezone
 
 ### Down Notification
 
 An Adaptive Card with:
 - Title: "🚨 Production Website is DOWN"
-- Facts: URL, Time, Response Time, Status Code
+- Facts: URL, Time, Response Time, Status Code, and Error and Target IP when they are known
 
 ### Recovery Notification
 
 An Adaptive Card with:
 - Title: "✅ Production Website is UP"
-- Facts: URL, Time, Response Time, Status Code
+- Facts: URL, Time, Response Time, Status Code, and Target IP when it is known
 
 ### SSL Alert Notification
 
 An Adaptive Card with:
 - Title: "🔒 Production Website - SSL ERROR" or "⚠️ Production Website - SSL WARNING"
-- Facts: URL, Time, Error details, Days until expiry
+- Facts: URL, Time, Error and Expires in, when they are known
+
+### Domain and DNS Notifications
+
+Domain cards show the domain and its expiry. DNS cards show the check and each changed record with its old and new values.
 
 ### Adaptive Card Payload Structure
 
@@ -63,6 +72,7 @@ Teams webhooks receive a payload in this format:
 ```json
 {
   "type": "message",
+  "summary": "🚨 Production Website is DOWN",
   "attachments": [
     {
       "contentType": "application/vnd.microsoft.card.adaptive",
@@ -70,21 +80,30 @@ Teams webhooks receive a payload in this format:
       "content": {
         "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
         "type": "AdaptiveCard",
-        "version": "1.2",
+        "version": "1.4",
+        "msteams": { "width": "Full" },
         "body": [
           {
-            "type": "TextBlock",
-            "text": "🚨 Production Website is DOWN",
-            "weight": "Bolder",
-            "size": "Medium"
+            "type": "Container",
+            "style": "attention",
+            "items": [
+              {
+                "type": "TextBlock",
+                "text": "🚨 Production Website is DOWN",
+                "weight": "Bolder",
+                "size": "Medium",
+                "wrap": true
+              }
+            ]
           },
           {
             "type": "FactSet",
             "facts": [
               { "title": "URL", "value": "https://example.com" },
-              { "title": "Time", "value": "Jan 15, 2025 2:30 PM UTC" },
+              { "title": "Time", "value": "Jan 15, 2025, 14:30:00 UTC" },
               { "title": "Response Time", "value": "2450ms" },
-              { "title": "Status Code", "value": "503 Service Unavailable" }
+              { "title": "Status Code", "value": "HTTP 503" },
+              { "title": "Error", "value": "Service Unavailable" }
             ]
           }
         ]
@@ -96,19 +115,20 @@ Teams webhooks receive a payload in this format:
 
 ## URL Detection
 
-exit1.dev automatically detects Teams webhooks by URL pattern. Webhook URLs containing `.webhook.office.com` or `.logic.azure.com` are treated as Teams format. You can also explicitly select **Microsoft Teams** as the webhook type during setup.
+Set **Platform** to **Microsoft Teams** and the alerts are sent as cards. exit1.dev also recognises a Teams workflow URL on its own: current ones are on `api.powerplatform.com`.
 
 ## Managing the Integration
 
 ### Changing Channel
-Create a new incoming webhook in Teams for the desired channel. Then, on the **Webhooks** page, open the webhook's row menu, click **Edit** and paste the new URL.
+Create a new workflow in Teams for the desired channel. Then, on the **Webhooks** page, open the webhook's row menu, click **Edit** and paste the new URL.
 
 ### Removing
 On the **Webhooks** page, open the webhook's row menu and click **Delete** to stop Teams notifications.
 
 ## Troubleshooting
 
-- **Notifications not appearing** - Verify the webhook URL is correct and the connector hasn't been removed from the Teams channel
-- **Invalid webhook URL** - Ensure the URL contains `.webhook.office.com` or `.logic.azure.com`
-- **Adaptive Card not rendering** - Teams requires Adaptive Card schema v1.2 or compatible; exit1.dev uses v1.2 by default
+- **Notifications not appearing** - Verify the webhook URL is correct and the workflow is turned on. In Teams, open the **Workflows** app and look under **Your workflows**
+- **Invalid webhook URL** - Copy the URL again from the workflow's details page. URLs with `webhook.office.com` or `logic.azure.com` have stopped working
+- **Adaptive Card not rendering** - exit1.dev sends cards in schema v1.4. Check that **Platform** is set to **Microsoft Teams**, otherwise the channel gets plain JSON instead of a card
 - **Delayed notifications** - Check the exit1.dev status page for any service issues
+- **Alerts stopped after an error** - when Teams answers 401, 403, 404 or 410 to an alert, or has not accepted an alert for more than a day, exit1.dev stops sending and emails you. A test does not restart it. Fix the cause, then open **Edit** and click **Update Webhook**, or switch the webhook off and on

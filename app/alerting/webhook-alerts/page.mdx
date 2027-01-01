@@ -26,11 +26,13 @@ Slack, Discord, Teams and other integrations count toward the same limit. On Fre
 
 ### Custom Headers
 
-Add custom headers to authenticate webhook requests:
+Add custom headers to authenticate webhook requests. Open **Advanced** and enter them in **Custom headers** as JSON:
 
-```
-Authorization: Bearer your-secret-token
-X-Custom-Header: your-value
+```json
+{
+  "Authorization": "Bearer your-secret-token",
+  "X-Custom-Header": "your-value"
+}
 ```
 
 `Host`, `Content-Length`, `Transfer-Encoding` and `Connection` are set by exit1.dev. If you add them as custom headers, they are not sent.
@@ -59,7 +61,10 @@ function verify(rawBody, signatureHeader, secret) {
     .createHmac('sha256', secret)
     .update(rawBody)
     .digest('hex')
-  return crypto.timingSafeEqual(Buffer.from(signatureHeader), Buffer.from(expected))
+  const received = Buffer.from(signatureHeader ?? '')
+  const wanted = Buffer.from(expected)
+  // timingSafeEqual throws when the lengths differ, so check that first
+  return received.length === wanted.length && crypto.timingSafeEqual(received, wanted)
 }
 ```
 
@@ -68,15 +73,15 @@ JSON can reorder keys and change the digest.
 
 ## Payload Format
 
-The payloads below are what a plain **webhook** endpoint receives. Slack, Discord,
-Microsoft Teams, Pumble, PagerDuty and Opsgenie destinations receive that
-provider's own message format instead. See [Integrations](/integrations/webhooks).
+The payloads below are what a **Generic Webhook** endpoint receives. Slack, Discord,
+Microsoft Teams, Pumble, PagerDuty, Opsgenie, Pushover and Telegram destinations receive
+that provider's own message format instead. See [Integrations](/integrations/webhooks).
 
 `timestamp` is **Unix epoch milliseconds** on every payload.
 
 ### Uptime events
 
-`website_down`, `website_up`, `website_error`:
+`website_down` and `website_up`:
 
 ```json
 {
@@ -107,7 +112,7 @@ provider's own message format instead. See [Integrations](/integrations/webhooks
 | `website.status` | `online`, `offline` or `unknown` (not `up`/`down`) |
 | `website.error` | Present only on `website_down` |
 | `website.statusCodeInfo` | Human-readable form of the status code: `HTTP 503`, or `Timeout` (-1), `Connection Error` (0), `WS Connected` (101). Never sent for `ping` and `websocket` checks |
-| `website.lastStatusCode` | The raw numeric code. Present only when the probe recorded one, so absent for check types that have no HTTP status |
+| `website.lastStatusCode` | The raw numeric code. Checks without an HTTP status send a stand-in: 0 (no status), -1 (timeout), or 200 for a healthy DNS check. Use `website.status` to decide if the check is up |
 | `website.targetIp` | The IP the probe actually dialed; omitted when unknown |
 | `previousStatus` | The status before this transition |
 
@@ -147,16 +152,20 @@ When the certificate has expired or is not valid yet, `sslCertificate.valid` is 
 
 ### Domain events
 
-`domain_expiring` and `domain_expired` use a flatter shape with no `website` object:
+`domain_expiring` and `domain_expired` use a flatter shape with no `website` object. `notice` says which
+situation it is, and `message` says what to do about it:
 
 ```json
 {
   "event": "domain_expiring",
+  "summary": "⏰ Domain EXPIRING SOON: example.com",
   "checkId": "abc123",
   "checkName": "Production Website",
   "checkUrl": "https://example.com",
   "checkSeverity": 3,
   "domain": "example.com",
+  "notice": "expiring",
+  "message": "Renew your domain before it expires to avoid service disruption.",
   "daysUntilExpiry": 14,
   "expiryDate": 1790000000000,
   "registrar": "Example Registrar Inc.",
@@ -164,6 +173,17 @@ When the certificate has expired or is not valid yet, `sslCertificate.valid` is 
   "timestamp": 1785945946203
 }
 ```
+
+| `notice` | Event | Meaning |
+|---|---|---|
+| `expiring` | `domain_expiring` | The expiry date is within one of your thresholds |
+| `registry_extended` | `domain_expiring` | The registry extended the date by itself. The renewal is not confirmed yet |
+| `expired` | `domain_expired` | The expiry date has passed |
+| `redemption` | `domain_expired` | The domain was deleted at the registry, and can still be bought back for a short time |
+| `pending_delete` | `domain_expired` | The registry is about to release the domain |
+
+`threshold` is `0` for every notice except `expiring`. `daysUntilExpiry` is negative once the
+date has passed, and is left out when the registry gives no date.
 
 `domain_renewed` reports the change instead of a countdown:
 
@@ -183,7 +203,7 @@ When the certificate has expired or is not valid yet, `sslCertificate.valid` is 
 
 ### DNS events
 
-`dns_record_changed` and `dns_record_missing`:
+`dns_record_changed` and `dns_record_missing`. You can choose them on the paid plans, like DNS checks:
 
 ```json
 {
@@ -218,24 +238,11 @@ Each entry in `changes` has:
 The event is `dns_record_missing` when any entry has `changeType: "missing"`, and
 `dns_record_changed` otherwise.
 
-`dns_resolution_failed` carries an `error` string in place of `changes`:
-
-```json
-{
-  "event": "dns_resolution_failed",
-  "checkId": "abc123",
-  "checkName": "example.com DNS",
-  "domain": "example.com",
-  "error": "queryA ETIMEOUT",
-  "timestamp": 1785945946203
-}
-```
-
 `checkSeverity` is included only when the check has an explicit severity set.
 
 ## Testing
 
-Use **Send Test** in the webhook settings to fire a sample `website_down` payload
+Use **Test webhook** in the row menu to fire a sample `website_down` payload
 at your endpoint. The test payload uses the same shape as a real uptime alert with
 placeholder values, so you can wire up and verify your handler before a real
 incident.
@@ -250,25 +257,14 @@ if (payload.test) return acknowledgeOnly()
 
 ## Retry Logic
 
-If a delivery fails, exit1.dev retries with jittered exponential backoff, starting
-at 5 seconds, doubling each attempt, and capping at 5 minutes:
+A failed delivery is tried again within about a minute. After that the wait between tries
+grows, and exit1.dev keeps trying for about 24 hours before it gives the alert up.
 
-| Attempt | Delay after previous failure |
-|---|---|
-| 1 | ~5 seconds |
-| 2 | ~10 seconds |
-| 3 | ~20 seconds |
-| 4 | ~40 seconds |
-| 5 | ~80 seconds |
-| 6 | ~160 seconds |
-| 7 | 5 minutes (cap) |
-| 8 | 5 minutes (cap) |
-
-Each delay is jittered, so actual timings vary slightly. Rate-limited endpoints
-(HTTP 429) back off on a longer ceiling.
-
-After **8** failed attempts the delivery is abandoned. Queued retries are also
-discarded after 48 hours.
+While a webhook is waiting to retry, new alerts for it join the queue. They are sent oldest
+first once the endpoint answers again, and a recovery never arrives before its down alert.
+Each alert keeps the time it happened, not the time it was sent. An outage that both began
+and ended while your endpoint was away is left out if it ended more than about an hour
+ago, or if the same check has gone down again since.
 
 A delivery counts as failed when:
 
@@ -276,8 +272,9 @@ A delivery counts as failed when:
 - The request exceeds the 10-second timeout
 - The endpoint is unreachable
 
-A URL that is invalid or permanently gone is marked a permanent failure and is not
-retried.
+HTTP 400, 401, 403, 404, 405 and 410 are not retried. To get a retry, answer 429 or a 5xx.
+
+This applies to every event: status, SSL, domain and DNS.
 
 ## Health Tracking
 
@@ -287,16 +284,28 @@ Each webhook records the outcome of its last delivery:
 |---|---|
 | `success` | The last delivery succeeded |
 | `failed` | The last delivery failed and may be retried |
-| `permanent_failure` | The endpoint is invalid or unreachable in a way retries cannot fix |
+| `permanent_failure` | exit1.dev has stopped sending to this webhook |
 
-Webhooks in a failing state are flagged in the dashboard. Once a delivery succeeds
-the failure count resets automatically.
+The **Webhooks** page shows the state as a badge on each row.
+
+If your endpoint answers 401, 403, 404 or 410, exit1.dev stops sending to that webhook and
+emails you once. The same happens when it has not accepted a single alert for more than a
+day and several alerts have used up their retries. Alerts that were still waiting are
+removed.
+
+The webhook does not start again by itself, and a successful test does not restart it. Fix
+the endpoint, then open **Edit** and click **Update Webhook**, or switch the webhook off
+and on.
 
 ## Alert Suppression
 
 Webhooks are not sent for every raw probe failure. A check must first pass its
 per-check **Down confirmation** before any alert fires, which absorbs single-probe
-blips and flapping endpoints. See [Alert Events](/alerting/alert-events).
+blips and flapping endpoints.
+
+A webhook also gets the same event for the same check at most once every 5 minutes for
+down and up. Repeats inside that time are not sent later. See
+[Alert Events](/alerting/alert-events#alert-suppression).
 
 ## Best Practices
 
