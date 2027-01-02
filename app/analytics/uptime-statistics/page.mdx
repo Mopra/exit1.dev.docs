@@ -10,7 +10,30 @@ Uptime is calculated as:
 Uptime % = time up / (time up + confirmed downtime) * 100
 ```
 
-Uptime is measured in time, not in number of checks. Only confirmed downtime counts. [Badges](/badges), [status pages](/status-pages), [Reports](/analytics/reports) and [SLA reports](/analytics/sla-reports#how-availability-is-calculated) all use this formula.
+Uptime is measured in time, not in number of checks. Only confirmed downtime counts. Badges, status pages and Reports round the percentage down, so 100% means no confirmed downtime at all.
+
+### Where This Formula Is Used
+
+These all follow the same rules:
+
+- [Reports](/analytics/reports)
+- [Client and SLA reports](/analytics/sla-reports#how-availability-is-calculated). An SLA report can also be set to count blocked probes as down
+- [Status pages](/status-pages) and the uptime [badge](/badges)
+- `uptime30d` in the [List Checks API](/api-reference/list-checks#including-uptime)
+- `ranges` in the [Check Stats API](/api-reference/check-stats#multi-range-mode), and `get_check_stats` in the [MCP server](/integrations/mcp)
+
+The numbers can still differ a little, because each covers its own period and is refreshed at its own time.
+
+For several checks, Reports adds the time of all of them together. The overall uptime on a status page is the average of each check's percentage.
+
+### Where Another Measure Is Used
+
+Two API figures are also measured in time, but they do not leave out maintenance, blocked or paused time:
+
+- `uptime24h` in the [List Checks API](/api-reference/list-checks#including-uptime)
+- Check Stats with `from` and `to`, or without any range
+
+There, maintenance counts as up and a probe blocked by a firewall counts as down. Time without results keeps the last known status. For figures that match Reports, use `ranges` or `uptime30d`.
 
 ### What Counts as a Failure
 
@@ -24,7 +47,7 @@ A check result is a failure when:
 
 ### What Doesn't Count
 
-The following are excluded from uptime calculations:
+The formula above leaves this time out. It counts neither as up nor as down:
 
 - **Paused periods**: time when the check is switched off
 - **Maintenance mode**: time the check spends in [maintenance mode](/monitoring/maintenance-mode) (**Nano** and **Pro**). Comments and manual log entries do not exclude time

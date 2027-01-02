@@ -1,48 +1,135 @@
 # Reports
 
-The Reports page opens with the answer in words: who had a clean period, who went down, for how long, and how that compares with the period before. Below it you see every check day by day, every outage, and the certificates and domains that expire soon.
+The Reports page opens with the answer in words: which checks were up, which went down, for how long, and how that compares with the days before. Below it come five key numbers, a chart, every day of every check, every outage, response times and expiry dates.
 
-It covers all your checks at once. To narrow it down, pick a folder or a single check.
+## Choose What to See
 
-## What the Page Shows
+### Checks
 
-| Part | What it tells you |
+The page covers all your checks, one folder with its subfolders, or one check. The picker has a search field and is there once you have more than one check. **Show all** takes you back to all of them.
+
+### Time Range
+
+| Range | What it covers |
 |---|---|
-| **The answer** | One or two sentences about the period. Underlined words open the details |
-| **Worth knowing** | Urgent expiry dates and checks that block our probes. Only shown when there is something to say |
-| **Needs a look** or **Day by day** | One line of days per check, with its down time and uptime. Checks that stand out come first. Click a day to see what happened hour by hour |
-| **Outages** | Every outage in the period, most down time first. Outages that began within 5 minutes of each other and overlap are shown as one event. Open one to replay it step by step |
-| **Coming up** | Certificates and domains that expire soon |
+| **1 hour**, **24 hours** | Up to this moment, hour by hour. Only for one check |
+| **7**, **30**, **60** or **90 days** | Whole calendar days, today included |
+| **Your own dates** | Whole calendar days from the calendar, at most 90 days |
 
-With one check, the days are shown as a calendar, together with its uptime, its last outage and how many days it has gone without one.
+Calendar days follow your browser's time zone. Today counts as far as we have counted it, see [How Fresh the Numbers Are](#how-fresh-the-numbers-are).
 
-**Copy summary** copies the answer and the uptime per check as plain text, ready to paste into a mail or a chat.
+1 hour and 24 hours show the answer, the key numbers and the chart. The other parts of the page need whole days. Domain-only checks do not have these two ranges.
 
-DNS checks have no uptime figure. Domain-only checks appear only under **Coming up**.
+Your plan decides [how far back](/analytics#data-retention) the history goes. Free keeps 60 days, so 90 days needs a paid plan.
 
-## How Uptime Is Counted
+### Your Choice Is Remembered
 
-Uptime is the time up, divided by the time measured. It comes from the same source as [badges](/badges), [status pages](/status-pages) and [SLA reports](/analytics/sla-reports#how-availability-is-calculated), and is counted by the same rules. This time is not counted, neither as up nor as down:
+The first time, the page shows all checks over 30 days. After that, your browser remembers the check or folder and the range you picked last. Your own dates are not remembered.
+
+The address of the page holds the full choice. A link you share with a [team member](/team) opens the same checks and the same range, and the Back button returns to the previous choice.
+
+## Key Numbers
+
+| Number | How it is worked out |
+|---|---|
+| **Uptime** | Time up, divided by the time measured. For several checks, the time of all of them is added together first |
+| **Incidents** | How many outages were going on in the period. One that began before the period and ran into it counts too |
+| **Total downtime** | All confirmed down time inside the period. For several checks it is added up, so two checks down for the same 10 minutes give 20 minutes |
+| **MTBI** | Mean time between incidents: the time measured, divided by the number of incidents. Empty when there was no incident |
+| **Avg response** | For one check: the average response time of the successful checks. Days with failures can be left out, and the page then says how many |
+| **Typical response** | Takes the place of Avg response for several checks. Each check has a typical response time, and this is the one in the middle: half of the checks are faster |
+
+A dash means there is no number to show, and the text under it says why. It never means zero. Uptime is rounded down, so 100% means no confirmed down time at all.
+
+Under a number you can see how it was in the same number of days before. That comparison is left out when it would be unfair, for example because many of the checks are newer than that. Avg response has no comparison.
+
+**DNS checks** are left out of the uptime of a group. A DNS check on its own does show its uptime. **Heartbeats** have no response time. **Domain-only checks** are never up or down, so they only appear under [Coming Up](#coming-up).
+
+### What Counts as Uptime
+
+This time counts neither as up nor as down:
 
 - [Maintenance](/monitoring/maintenance-mode)
 - Time a firewall blocked our check
 - Time without data, for example while the check was disabled
 
-Days like that have their own look in the day by day view.
+For one check, a line under the numbers says how much time was left out.
 
-Only confirmed outages count. An outage runs from its first failed check to its first good one, and belongs to the period it started in. Uptime counts the time within the period.
+Only confirmed outages count. An outage starts when the failure is [confirmed](/alerting/peer-confirmation) and ends at the next good check. The failed checks before the confirmation count as up. When it crosses the edge of the period, only the time inside the period counts as down time.
 
-A check is called **clean** when it had no confirmed outage and was measured at least 90% of the time.
+[Uptime Statistics](/analytics/uptime-statistics) explains the formula and where else it is used.
 
-The numbers refresh 4 times a day, at 02:10, 08:10, 14:10 and 20:10 UTC. The bottom of the page says how far they go.
+## The Chart
 
-## Time Ranges
+**Over time** shows incidents, downtime, uptime and response time under each other. Each has its own scale, and you can switch each one on or off.
 
-Choose the last 7, 30 or 90 days, or pick your own dates in the calendar. Days follow your browser's time zone.
+There is one point per day. 1 hour, 24 hours and a single day are shown hour by hour. Time we did not measure is a gap, not a zero.
 
-One report covers at most **90 days**. Your plan also decides [how far back](/analytics#data-retention) the history goes: Free keeps 60 days, so the 90 day view needs a paid plan.
+For several checks, the response time line is the typical response, and it is only there per day.
 
-The comparison with the period before is left out when it would be unfair, for example because the checks are newer than that.
+## Day by Day
+
+Each check has a line of days with its down time and uptime. Checks that stand out come first. With more than 8 checks they get their own list, **Needs a look**, and the rest are folded below it. One check is shown as a calendar, together with its last outage and how many days it has gone without one.
+
+Click a day to see what happened.
+
+## Outages
+
+Every outage in the period, most down time first. Outages that began within 5 minutes of each other and overlap are shown as one event. Open an outage to replay it step by step.
+
+### Causes
+
+When we know it, each outage shows what our check met, for example:
+
+- No answer in time
+- Server error (500) or Bad gateway (502)
+- Connection refused
+- Name lookup failed
+- Certificate expired
+- Content check failed
+
+The replay also says which region saw the failure, what the second region saw when it tried, and whether an alert was sent.
+
+For checks that went down together, the page can show what they share, such as the same host, provider, CDN or server address. Use it as a place to start looking. A cause here is what our check saw, not why it happened on your side.
+
+### Alarms Held Back
+
+When a check fails, our second region tries too. If it gets a good answer, no alert is sent and nothing counts as down time. See [Peer Confirmation](/alerting/peer-confirmation).
+
+Reports lists these as **alarms held back**, each with its time. Visitors near the first region can still have had trouble. When one check has many of them, the page says it may be hard to reach from one region.
+
+## Speed
+
+Speed shows how fast each check got a good answer. Failed checks are left out.
+
+- **Typical**: half of the answers were faster
+- **Slow**: about 1 in 10 answers took longer than this
+
+The page says a check got **slower** or **faster** when a typical answer changed by at least 30% and at least 100 ms. It compares the last 7 days of the period with the same number of days before the period, and gives the day it changed. A move to a new address or another region also shows up here.
+
+When we know it, you also see how much of the wait was for the first byte.
+
+Speed is measured per UTC day, while the rest of the page uses your time zone.
+
+## Coming Up
+
+Certificates that expire within 30 days and domains that expire within 60 days. Certificates with a short lifetime are listed later, in the last third of it.
+
+Only dates we looked up in the last 8 days are listed. If a date is older, the page says so.
+
+## Copy Summary
+
+**Copy summary** copies the answer and the uptime per check as plain text, ready to paste into a mail or a chat.
+
+## How Fresh the Numbers Are
+
+Outages and the running day are counted about once an hour. The bottom of the page says how far the numbers go.
+
+Each UTC day gets a last count after 02:00 UTC the next day, to catch results that came in late.
+
+If the numbers are more than 3 hours behind, the page says **Our numbers are delayed** and shows when we last counted. A check that is down now but not counted yet is mentioned too.
+
+1 hour and 24 hours do not wait for the hourly count. They come straight from the stored check results.
 
 ## Reports for Clients
 

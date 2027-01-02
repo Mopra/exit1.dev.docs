@@ -48,7 +48,7 @@ If your user has no exit1 credentials, you can sign them up yourself with one ca
 
 - [Overview](https://docs.exit1.dev/alerting): Multi-channel alerting, with failures confirmed before an alert is sent
 - [Email Alerts](https://docs.exit1.dev/alerting/email-alerts): Email notifications with plan-based limits
-- [SMS Alerts](https://docs.exit1.dev/alerting/sms-alerts): SMS notifications (Pro plan, 25 per hour and 50 per month)
+- [SMS Alerts](https://docs.exit1.dev/alerting/sms-alerts): SMS notifications (Pro plan, 25 alerts per hour and 50 per 30 days, shared with WhatsApp). An alert counts once, however many numbers it goes to
 - [WhatsApp Alerts](https://docs.exit1.dev/alerting/whatsapp-alerts): WhatsApp notifications (Pro plan, shares the SMS budget)
 - [Webhook Alerts](https://docs.exit1.dev/alerting/webhook-alerts): Custom HTTP webhooks: payloads, signing, and retries for 24 hours
 - [Alert Events](https://docs.exit1.dev/alerting/alert-events): Full alert event reference and payload format
@@ -77,9 +77,9 @@ If your user has no exit1 credentials, you can sign them up yourself with one ca
 
 - [Overview](https://docs.exit1.dev/analytics): Analytics features and data retention policies
 - [Logs](https://docs.exit1.dev/analytics/logs): Each check's status changes, failures and about one result an hour, with CSV and Excel export
-- [Reports](https://docs.exit1.dev/analytics/reports): What happened across all your checks: outages, downtime and uptime, day by day, up to 90 days per report
+- [Reports](https://docs.exit1.dev/analytics/reports): Uptime, incidents, downtime, MTBI and response time for all checks, a folder or one check, from the last hour up to 90 days. With a chart, outage causes and alarms held back
 - [Client and SLA Reports](https://docs.exit1.dev/analytics/sla-reports): A monthly email to each client with your logo and company name. A client report has percent online, downtime, outages and response time; an SLA report measures the month against a target (Pro)
-- [Uptime Statistics](https://docs.exit1.dev/analytics/uptime-statistics): Uptime calculations with DNS, TLS, and TTFB timing breakdowns
+- [Uptime Statistics](https://docs.exit1.dev/analytics/uptime-statistics): How uptime is calculated, which figures use that formula and which do not, and what the DNS, TLS and TTFB timings mean
 
 ## Domain Intelligence
 
