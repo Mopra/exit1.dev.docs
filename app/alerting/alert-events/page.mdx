@@ -71,5 +71,5 @@ If 50 or more accounts see a check go down within 3 minutes, the fault may be
 ours. exit1.dev then holds all alerts for about 10 minutes before it sends them.
 
 Recovery (`website_up`) is reported once the check succeeds again. If a `website_down`
-alert could not be sent before the check recovered, exit1.dev tries it once more
-together with the recovery.
+email or text could not be sent before the check recovered, exit1.dev tries it once more
+together with the recovery. Webhooks have [their own retries](/alerting/webhook-alerts#retry-logic).

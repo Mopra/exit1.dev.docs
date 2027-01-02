@@ -26,11 +26,15 @@ Most monitoring tools are either too bloated or too basic. exit1 sits in the swe
 This is the source for the exit1 documentation site, built with [Next.js](https://nextjs.org) and [Nextra](https://nextra.site). It covers:
 
 - **Getting Started**: Account setup, creating your first check, navigating the dashboard
-- **Monitoring**: Website, API, TCP/UDP, and SSL checks with configurable intervals and regions
+- **Monitoring**: Website, API, TCP/UDP, ICMP, WebSocket, heartbeat and SSL checks with configurable intervals and regions
 - **Alerting**: Email, SMS, WhatsApp, webhook, and integration-based notifications
-- **Status Pages**: Public status pages with branding
-- **API Reference**: Full REST API documentation for programmatic access
-- **Integrations**: Slack, Discord, Microsoft Teams, Pushover, Telegram, Pumble, PagerDuty, Opsgenie, and webhook integrations
+- **Status Pages and Badges**: Public and private status pages with widgets, branding, incidents and custom domains, and badges to embed
+- **Live Service Status**: Free live status of third-party services
+- **Analytics**: Logs, reports, client and SLA reports, and how uptime is calculated
+- **Domain Intelligence**: Domain expiry tracking and alerts
+- **API Reference**: Full REST API documentation for programmatic access, including status page snapshots
+- **Integrations**: MCP, agent signup, Slack, Discord, Microsoft Teams, Pushover, Telegram, Pumble, PagerDuty, Opsgenie, and webhook integrations
+- **Team and Billing**: Team members, plans, payment and FAQ
 
 ## AI training permission
 

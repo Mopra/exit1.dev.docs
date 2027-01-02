@@ -102,4 +102,5 @@ Open the row menu and click **Delete**. Click **Disable** instead to pause it.
 - **HTTP 401 or 403**: the `Authorization` header is missing or wrong. The value must be `GenieKey`, a space and your API key. Also check that the integration is turned on in Opsgenie, and that the address matches your region
 - **"Webhook URL already exists in your list"**: you can connect each Opsgenie address once. To send to several teams, use routing rules in Opsgenie
 - **Alerts do not close**: edit the integration and check that **Website Up** is selected
-- **Alerts stopped after an error**: when Opsgenie answers 401, 403, 404 or 410 to an alert, exit1.dev stops sending and emails you. Fix the key, then open **Edit** and click **Update Integration** to start again, or switch the integration off and on. A test does not restart it
+- **"Sent late" in an alert**: Opsgenie did not accept the alert at first. exit1.dev keeps trying for 24 hours, and the text shows when it happened. See [Retry Behavior](/integrations/webhooks#retry-behavior)
+- **Alerts stopped after an error**: when Opsgenie answers 401, 403, 404 or 410 to an alert, or nothing could be delivered for two days or more, exit1.dev stops sending and emails you. Fix the key, then open **Edit** and click **Update Integration** to start again, or switch the integration off and on. A test does not restart it

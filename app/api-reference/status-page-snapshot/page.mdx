@@ -65,7 +65,7 @@ GET /v1/public/status-pages/{id}/snapshot
 | `folder` | string \| null | Folder the check is in |
 | `maintenanceEndsAt` | number \| null | Epoch ms when the current maintenance ends. `null` outside maintenance or when it has no end |
 | `upcomingMaintenance` | object \| null | The next planned window: `startsAt` and `endsAt` in epoch ms |
-| `map` | object | Only on pages with a Map widget, and only when the server's location is known: `latitude`, `longitude`, `city`, `country`, `checkRegion` and `statusCode` |
+| `map` | object | Only on pages with a Map widget, and only when the server's approximate location is known: `latitude`, `longitude`, `city`, `country`, `checkRegion` and `statusCode` |
 
 A key [restricted to checks or folders](/api-reference/authentication#restricting-a-key-to-checks-or-folders) only sees its own checks on the page.
 

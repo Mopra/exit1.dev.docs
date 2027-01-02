@@ -131,4 +131,5 @@ On the **Webhooks** page, open the webhook's row menu and click **Delete** to st
 - **Invalid webhook URL** - Copy the URL again from the workflow's details page. URLs with `webhook.office.com` or `logic.azure.com` have stopped working
 - **Adaptive Card not rendering** - exit1.dev sends cards in schema v1.4. Check that **Platform** is set to **Microsoft Teams**, otherwise the channel gets plain JSON instead of a card
 - **Delayed notifications** - Check the exit1.dev status page for any service issues
-- **Alerts stopped after an error** - when Teams answers 401, 403, 404 or 410 to an alert, or has not accepted an alert for more than a day, exit1.dev stops sending and emails you. A test does not restart it. Fix the cause, then open **Edit** and click **Update Webhook**, or switch the webhook off and on
+- **"Sent late" in a message** - Teams did not accept the alert at first. exit1.dev keeps trying for 24 hours, and the message shows when it happened. See [Retry Behavior](/integrations/webhooks#retry-behavior)
+- **Alerts stopped after an error** - when Teams answers 401, 403, 404 or 410 to an alert, or nothing could be delivered for two days or more, exit1.dev stops sending and emails you. A test does not restart it. Fix the cause, then open **Edit** and click **Update Webhook**, or switch the webhook off and on

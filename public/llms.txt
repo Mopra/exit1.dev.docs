@@ -50,7 +50,7 @@ If your user has no exit1 credentials, you can sign them up yourself with one ca
 - [Email Alerts](https://docs.exit1.dev/alerting/email-alerts): Email notifications with plan-based limits
 - [SMS Alerts](https://docs.exit1.dev/alerting/sms-alerts): SMS notifications (Pro plan, 25 per hour and 50 per month)
 - [WhatsApp Alerts](https://docs.exit1.dev/alerting/whatsapp-alerts): WhatsApp notifications (Pro plan, shares the SMS budget)
-- [Webhook Alerts](https://docs.exit1.dev/alerting/webhook-alerts): Custom HTTP webhook integration for alert delivery
+- [Webhook Alerts](https://docs.exit1.dev/alerting/webhook-alerts): Custom HTTP webhooks: payloads, signing, and retries for 24 hours
 - [Alert Events](https://docs.exit1.dev/alerting/alert-events): Full alert event reference and payload format
 - [Peer Confirmation](https://docs.exit1.dev/alerting/peer-confirmation): The other region confirms a failure before a check is down
 
@@ -76,14 +76,14 @@ If your user has no exit1 credentials, you can sign them up yourself with one ca
 ## Analytics
 
 - [Overview](https://docs.exit1.dev/analytics): Analytics features and data retention policies
-- [Logs](https://docs.exit1.dev/analytics/logs): Detailed check history powered by BigQuery
-- [Reports](https://docs.exit1.dev/analytics/reports): Uptime, incidents, downtime and average response time for one check, up to 90 days per report
+- [Logs](https://docs.exit1.dev/analytics/logs): Each check's status changes, failures and about one result an hour, with CSV and Excel export
+- [Reports](https://docs.exit1.dev/analytics/reports): What happened across all your checks: outages, downtime and uptime, day by day, up to 90 days per report
 - [Client and SLA Reports](https://docs.exit1.dev/analytics/sla-reports): A monthly email to each client with your logo and company name. A client report has percent online, downtime, outages and response time; an SLA report measures the month against a target (Pro)
 - [Uptime Statistics](https://docs.exit1.dev/analytics/uptime-statistics): Uptime calculations with DNS, TLS, and TTFB timing breakdowns
 
 ## Domain Intelligence
 
-- [Overview](https://docs.exit1.dev/domain-intelligence): RDAP-powered domain expiration tracking (Nano and Pro plans)
+- [Overview](https://docs.exit1.dev/domain-intelligence): Domain expiration tracking through RDAP and WHOIS (Nano and Pro plans), and the endings without an expiry date
 - [Setup](https://docs.exit1.dev/domain-intelligence/setup): Enabling domain tracking on checks
 - [Alert Thresholds](https://docs.exit1.dev/domain-intelligence/alert-thresholds): Configurable alerts at 30, 14, 7, and 1 day(s) before expiry
 
@@ -101,7 +101,7 @@ If your user has no exit1 credentials, you can sign them up yourself with one ca
 - [Check Stats](https://docs.exit1.dev/api-reference/check-stats): GET /v1/public/checks/{id}/stats
 - [Check Status](https://docs.exit1.dev/api-reference/check-status): GET /v1/public/checks/status, the current status of every check in one response
 - [Create Check](https://docs.exit1.dev/api-reference/create-check): POST /v1/public/checks, needs the checks:write scope
-- [Update Check](https://docs.exit1.dev/api-reference/update-check): PATCH /v1/public/checks/{id}, needs checks:write
+- [Update Check](https://docs.exit1.dev/api-reference/update-check): PATCH /v1/public/checks/{id}, needs checks:write. Also regenerate a heartbeat token and accept a DNS baseline
 - [Toggle Check](https://docs.exit1.dev/api-reference/toggle-check): POST /v1/public/checks/{id}/toggle, needs checks:write
 - [Delete Check](https://docs.exit1.dev/api-reference/delete-check): DELETE /v1/public/checks/{id}, needs checks:delete
 - [Email Alerts](https://docs.exit1.dev/api-reference/email-alerts): Read, change and test email alert settings, needs alerts:read or alerts:write

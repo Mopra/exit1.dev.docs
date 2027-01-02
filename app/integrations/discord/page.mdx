@@ -59,4 +59,5 @@ On the **Webhooks** page, open the webhook's row menu and click **Delete**. Opti
 - **Notifications not appearing** - Verify the webhook URL is correct and the webhook hasn't been deleted in Discord
 - **Rate limiting** - Discord has rate limits on webhooks; exit1.dev waits and sends the message again
 - **Permission errors** - Ensure the webhook has permission to post in the target channel
-- **Alerts stopped after an error** - when Discord answers 401, 403, 404 or 410 to an alert, or has not accepted an alert for more than a day, exit1.dev stops sending and emails you. A test does not restart it. Fix the cause, then open **Edit** and click **Update Webhook**, or switch the webhook off and on
+- **"Sent late" in a message** - Discord did not accept the alert at first. exit1.dev keeps trying for 24 hours, and the message shows when it happened. See [Retry Behavior](/integrations/webhooks#retry-behavior)
+- **Alerts stopped after an error** - when Discord answers 401, 403, 404 or 410 to an alert, or nothing could be delivered for two days or more, exit1.dev stops sending and emails you. A test does not restart it. Fix the cause, then open **Edit** and click **Update Webhook**, or switch the webhook off and on

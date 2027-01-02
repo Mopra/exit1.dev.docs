@@ -80,4 +80,5 @@ On the **Webhooks** page, open the row menu and click **Delete**. Click **Disabl
 - **HTTP 404**: Pumble does not know the URL, most likely because someone made a new one for the webhook. Copy the current URL from Pumble and paste it into **Endpoint URL**
 - **HTTP 400**: the channel is archived, or the webhook is disabled or deleted in Pumble. exit1.dev does not retry the alert
 - **HTTP 403**: the webhook may not post in that channel
-- **Alerts stopped after an error**: when Pumble answers 401, 403, 404 or 410 to an alert, exit1.dev stops sending and emails you. Fix it, then open **Edit** and click **Update Webhook** to start again, or switch the webhook off and on. A test does not restart it
+- **"Sent late" in a message**: Pumble did not accept the alert at first. exit1.dev keeps trying for 24 hours, and the text shows when it happened. See [Retry Behavior](/integrations/webhooks#retry-behavior)
+- **Alerts stopped after an error**: when Pumble answers 401, 403, 404 or 410 to an alert, or nothing could be delivered for two days or more, exit1.dev stops sending and emails you. Fix it, then open **Edit** and click **Update Webhook** to start again, or switch the webhook off and on. A test does not restart it

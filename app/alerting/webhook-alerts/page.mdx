@@ -258,13 +258,17 @@ if (payload.test) return acknowledgeOnly()
 ## Retry Logic
 
 A failed delivery is tried again within about a minute. After that the wait between tries
-grows, and exit1.dev keeps trying for about 24 hours before it gives the alert up.
+grows to at most an hour. exit1.dev keeps trying for 24 hours before it gives the alert up.
 
-While a webhook is waiting to retry, new alerts for it join the queue. They are sent oldest
-first once the endpoint answers again, and a recovery never arrives before its down alert.
-Each alert keeps the time it happened, not the time it was sent. An outage that both began
-and ended while your endpoint was away is left out if it ended more than about an hour
-ago, or if the same check has gone down again since.
+While your endpoint is away, new alerts join the queue. They are sent oldest first once it
+answers again. A down alert and its recovery are both sent, in that order, also when the
+outage is long over. At most one such pair waits per check: if the check goes down again,
+the new outage replaces the finished one. A newer SSL or domain alert replaces a waiting one
+of the same kind, and at most 5 DNS alerts wait per check.
+
+An alert that goes out 10 minutes late or more says "Sent late" in the message, with the
+time it happened. The JSON of a **Generic Webhook** has no such note. There, `timestamp`
+holds the time it happened, so compare it with the current time.
 
 A delivery counts as failed when:
 
@@ -274,7 +278,7 @@ A delivery counts as failed when:
 
 HTTP 400, 401, 403, 404, 405 and 410 are not retried. To get a retry, answer 429 or a 5xx.
 
-This applies to every event: status, SSL, domain and DNS.
+All of this applies to every event: status, SSL, domain and DNS.
 
 ## Health Tracking
 
@@ -289,9 +293,9 @@ Each webhook records the outcome of its last delivery:
 The **Webhooks** page shows the state as a badge on each row.
 
 If your endpoint answers 401, 403, 404 or 410, exit1.dev stops sending to that webhook and
-emails you once. The same happens when it has not accepted a single alert for more than a
-day and several alerts have used up their retries. Alerts that were still waiting are
-removed.
+emails you once. The same happens when alerts keep running out of their 24 hours and nothing
+has been delivered in between, which takes at least two days. Alerts that were still waiting
+are removed.
 
 The webhook does not start again by itself, and a successful test does not restart it. Fix
 the endpoint, then open **Edit** and click **Update Webhook**, or switch the webhook off
