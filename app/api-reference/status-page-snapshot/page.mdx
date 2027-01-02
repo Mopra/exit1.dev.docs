@@ -61,7 +61,7 @@ GET /v1/public/status-pages/{id}/snapshot
 | `status` | string | `online`, `offline`, `degraded` or `unknown`, `disabled` when the check is paused, or `maintenance` during a maintenance window |
 | `lastChecked` | number | Epoch ms of the last synced check result. `0` if there is none |
 | `responseTime` | number \| null | Response time in milliseconds from the last synced result |
-| `uptimePercentage` | number \| null | Uptime over the last 60 days, as shown on the page. `null` without data |
+| `uptimePercentage` | number \| null | Uptime over the last 30 days, today included, counted in UTC days. The page itself can show another period next to a check, so the two can differ. `null` without data |
 | `folder` | string \| null | Folder the check is in |
 | `maintenanceEndsAt` | number \| null | Epoch ms when the current maintenance ends. `null` outside maintenance or when it has no end |
 | `upcomingMaintenance` | object \| null | The next planned window: `startsAt` and `endsAt` in epoch ms |
